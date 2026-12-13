@@ -48,7 +48,7 @@ git merge --no-ff origin/proxima-version -m "McKay System 3.6.0"
 git push origin main
 ```
 
-Si la fecha real de publicación no es la que figura en `app/novedades.json` (2026-12-15), cambiala antes del push. La de `privacidad.html` también.
+Si la fecha real de publicación no es la que figura en `app/novedades.json` (2026-12-13), cambiala antes del push. La de `privacidad.html` también.
 
 Al subir a `main` con `app/version.txt` cambiado, GitHub Actions (`publicar.yml`) hace todo solo:
 
