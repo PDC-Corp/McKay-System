@@ -1,7 +1,7 @@
 ﻿[
   {
     "Version": "3.6.0",
-    "Fecha": "2026-12-15",
+    "Fecha": "2026-12-13",
     "Cambios": [
       "Nuevo «Reportar un problema» (en Acerca de y cuando algo sale mal): contás qué pasó y se abre tu correo con el reporte listo para mandar. Antes de enviarlo ves todo lo que va, sin tus archivos ni tu nombre de usuario.",
       "Si te vas a otra sección mientras una revisión trabaja, el menú muestra «en curso» y te avisa cuando termina.",
