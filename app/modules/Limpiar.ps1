@@ -189,6 +189,7 @@ if ($Modo -eq 'Analizar') {
     try {
         $rb = (New-Object -ComObject Shell.Application).NameSpace(10)
         $tam = 0.0; foreach ($i in $rb.Items()) { $tam += [double]$i.ExtendedProperty('Size') }
+        Log ("   Papelera de {0}: {1}, {2}" -f [Security.Principal.WindowsIdentity]::GetCurrent().Name, (Plural $rb.Items().Count 'elemento' 'elementos'), (Format-Tamano $tam))
         if ($rb.Items().Count) { Add-Item -Id 'papelera' -Grupo 'Programas' -Titulo 'Papelera de reciclaje' -Detalle ("{0}. Son archivos que borraste vos: revisala antes, porque una vez vaciada no se recuperan." -f (Plural $rb.Items().Count 'elemento' 'elementos')) -Tamano (Format-Tamano $tam) -Marcado $false }
     } catch {}
 
@@ -372,7 +373,19 @@ foreach ($id in $Ids) {
                 if ($dato -eq 'wu_cache') { Start-Service bits, wuauserv -ErrorAction SilentlyContinue }
                 Log ("   Liberado: {0}" -f (Format-Tamano $b)) 'Green'
             }
-            'papelera' { Paso 'Vaciando la papelera' $total; Clear-RecycleBin -Force -ErrorAction Stop; Log '   Papelera vacía.' 'Green' }
+            'papelera' {
+                Paso 'Vaciando la papelera' $total
+                $quien = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+                $antes = (New-Object -ComObject Shell.Application).NameSpace(10).Items().Count
+                Log ("   Vaciando la papelera de {0} ({1} antes)" -f $quien, $antes)
+                Clear-RecycleBin -Force -ErrorAction Stop
+                $despues = (New-Object -ComObject Shell.Application).NameSpace(10).Items().Count
+                if ($despues) {
+                    Log ("   Todavía quedan {0} en la papelera: Windows no la vació del todo." -f $despues) 'Yellow'
+                    $saltado = $true; Add-Aviso ('quedaron {0} elementos en la papelera de {1}.' -f $despues, $quien)
+                }
+                else { Log '   Papelera vacía.' 'Green' }
+            }
             'memorydump' {
                 Paso 'Borrando el volcado completo de memoria' $total
                 Remove-Item "$env:windir\MEMORY.DMP" -Force -ErrorAction Stop
