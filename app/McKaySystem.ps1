@@ -218,7 +218,7 @@ $ModInfo = @{
     Ficha      = @{ T = 'Ficha técnica'; S = 'Ficha.ps1'; D = 'Una página para imprimir o mandar con todo el equipo: procesador, placa madre, cada memoria RAM (marca, modelo y ranura), placa de video, pantalla, red, discos (marca, modelo, salud, desgaste y horas de uso), batería con su historial, licencia de Windows y el último puntaje. Ideal para vender o comprar una PC usada.' }
     Rendimiento = @{ T = 'Rendimiento'; S = 'Rendimiento.ps1'; D = 'Prueba de velocidad del procesador, la memoria y el disco, comparada con valores típicos y con tus mediciones anteriores. Además busca lo que frena la PC. Tarda alrededor de un minuto; conviene tener el cargador enchufado y no usar la PC mientras mide.' }
     Seguridad  = @{ T = 'Seguridad'; S = 'Seguridad.ps1'; D = 'No hace análisis de virus (para eso está Windows Defender): revisa lo que Defender no te muestra. Las amenazas que encontró y los rastros que dejaron, programas de acceso remoto (AnyDesk, TeamViewer...) y cuentas de administrador que no son la tuya, carpetas compartidas y red, escondites típicos de virus (tareas, servicios, registro), navegador secuestrado, macros de Office y protecciones de Windows apagadas. Antes de cambiar algo guarda una copia.' }
-    Optimizar  = @{ T = 'Optimizar'; S = 'Optimizar.ps1'; D = 'Programas y tareas programadas que arrancan solos, actualizadores que quedan corriendo de fondo, apps que siguen activas cerradas, apps que vienen con Windows y casi nadie usa, funciones de IA, Edge de fondo, publicidad, privacidad básica y efectos visuales. Cada ajuste se puede deshacer desde acá, y después de reiniciar ves el antes y después.' }
+    Optimizar  = @{ T = 'Optimizar'; S = 'Optimizar.ps1'; D = 'Programas y tareas programadas que arrancan solos, actualizadores que quedan corriendo de fondo, apps que siguen activas cerradas, apps que vienen con Windows y casi nadie usa, funciones de IA, Edge de fondo, publicidad, privacidad básica y efectos visuales. Cada ajuste se puede deshacer desde el Historial de cambios, y después de reiniciar ves el antes y después.' }
     Espacio    = @{ T = 'Qué ocupa el disco'; S = 'Espacio.ps1'; D = 'Elegís qué discos revisar y te muestra qué ocupa lugar, separado en: lo que se puede borrar, lo tuyo (videos, descargas, capturas), juegos y Windows. Lo seguro se borra desde acá y va a la papelera.' }
     Historial  = @{ T = 'Historial de cambios'; S = 'Historial.ps1'; D = 'Todo lo que cambió McKay System y se puede deshacer, del más nuevo al más viejo: ajustes de Optimizar, actualizaciones, restos de programas desinstalados, configuración que quitó Limpiar o Seguridad y drivers respaldados.' }
     Drivers    = @{ T = 'Drivers'; S = 'Drivers.ps1'; D = 'Dispositivos con problemas, drivers nuevos de Windows Update y links a la web de tu fabricante y de tu placa de video. Antes de instalar respalda todos tus drivers.' }
@@ -235,7 +235,7 @@ $ModSub = @{
     Ficha = 'Todo el hardware (RAM, placa, discos, video) en una página.'
     Rendimiento = 'Velocidad real del procesador, la memoria y el disco.'
     Seguridad = 'Rastros de virus, acceso remoto, red y protecciones de Windows.'
-    Optimizar = 'Arranque, segundo plano, publicidad y privacidad. Todo se puede deshacer.'
+    Optimizar = 'Arranque, segundo plano, publicidad y privacidad. Todo se deshace desde el Historial de cambios.'
     Drivers = 'Dispositivos con problemas y drivers nuevos, con respaldo antes.'
     Historial = 'Lo que cambió la app, con su botón para volver atrás.'
     Espacio = 'Qué ocupa lugar en tus discos, y borrar desde acá lo que es seguro.'
@@ -252,7 +252,7 @@ $ModCorto = @{
     Ficha = 'Arma una página con todo el hardware de la PC, lista para imprimir o mandar. Sirve para vender o comprar una PC usada.'
     Rendimiento = 'Mide la velocidad real del procesador, la memoria y el disco, y la compara con valores típicos y con tus mediciones anteriores.'
     Seguridad = 'Revisa lo que Defender no te muestra: rastros de virus, acceso remoto, cuentas, red y protecciones apagadas. No es un antivirus.'
-    Optimizar = 'Encuentra lo que frena el arranque y lo que queda corriendo de fondo, más publicidad y privacidad. Cada cambio se puede deshacer.'
+    Optimizar = 'Encuentra lo que frena el arranque y lo que queda corriendo de fondo, más publicidad y privacidad. Cada cambio se deshace desde el Historial de cambios.'
     Espacio = 'Te muestra qué ocupa lugar en tus discos, separado en lo que se puede borrar, lo que es tuyo, juegos y Windows. Lo seguro se borra desde acá mismo y va a la papelera.'
     Drivers = 'Busca dispositivos con problemas y drivers nuevos en Windows Update. Antes de instalar, respalda los tuyos.'
     Historial = 'Junta en una lista todo lo que cambió McKay System y se puede deshacer. Elegís qué volver atrás y vuelve a como estaba.'
@@ -261,7 +261,7 @@ $ModCorto = @{
 $ModNota = @{
     Limpiar = 'Tus carpetas personales tienen candado: nunca se tocan.'
     Actualizar = 'Antes de instalar se crea un punto de restauración.'
-    Optimizar = 'Cada cambio queda anotado y se puede deshacer.'
+    Optimizar = 'Cada cambio queda anotado y se deshace desde el Historial de cambios.'
     Desinstalar = 'Los restos van a una carpeta de respaldo, no se borran.'
     Reparar = 'Antes de reparar se crea un punto de restauración.'
     Drivers = 'Antes de instalar se respaldan todos tus drivers.'

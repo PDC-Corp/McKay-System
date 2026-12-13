@@ -9,7 +9,7 @@
               reiniciaste, muestra el antes y después (arranque, RAM, procesos).
     Ejecutar: aplica lo marcado y anota cada valor anterior en
               %LOCALAPPDATA%\McKaySystem\optimizar.json. La próxima vez que analices,
-              aparece la opción "Deshacer" para volver todo como estaba.
+              se puede volver todo atrás desde "Historial de cambios".
     Los programas de inicio se desactivan igual que desde el Administrador de
     tareas: no se borran y se pueden volver a activar ahí mismo.
 #>
@@ -238,12 +238,7 @@ function Get-ProgramasInicio {
 }
 
 if ($Modo -eq 'Analizar') {
-    Paso 'Revisando cambios anteriores' 8
-    $prev = @(Get-Cambios)
-    if ($prev.Count) {
-        Add-Item -Id 'deshacer' -Grupo 'Deshacer' -Titulo $(if ($prev.Count -eq 1) { 'Volver atrás el cambio que hizo McKay System' } else { "Volver atrás los $($prev.Count) cambios que hizo McKay System" }) -Detalle ("Hechos {0}. Si marcás esto, se restaura todo como estaba antes." -f (Format-Fecha "$(($prev | Select-Object -Last 1).Fecha)")) -Marcado $false
-    }
-
+    Paso 'Revisando el antes y después' 8
     $antes = Get-MedicionGuardada
     if ($antes) {
         $ahora = Get-Medicion
@@ -531,7 +526,7 @@ if ($cambios.Count) {
     if ('deshacer' -notin $Ids) { foreach ($c in (Get-Cambios)) { $todos.Add($c) } }
     foreach ($c in $cambios) { $todos.Add($c) }
     [IO.File]::WriteAllText($ArchivoCambios, (ConvertTo-Json @($todos.ToArray()) -Depth 4), (New-Object System.Text.UTF8Encoding($true)))
-    $res.Add('Todo quedó anotado: si querés volver atrás, analizá de nuevo y marcá "Deshacer".')
+    $res.Add('Todo quedó anotado: si querés volver atrás, usá "Historial de cambios".')
 }
 $txt = ($res.ToArray()) -join "`n"
 if ($Ids | Where-Object { $_ -ne 'deshacer' }) { $txt += "`nReiniciá la PC (Reiniciar, no Apagar) y volvé a Optimizar para ver el antes y después: arranque, RAM y procesos." }
