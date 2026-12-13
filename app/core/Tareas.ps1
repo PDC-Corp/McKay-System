@@ -107,13 +107,15 @@ function Format-Tamano { param([double]$Bytes)
 function Get-TamanoCarpeta { param([string[]]$Rutas, [int]$DiasMin = 0, [string]$Filtro = '*', [switch]$SoloBorrables)
     $limite = (Get-Date).AddDays(-$DiasMin)
     $total = 0.0
+    # La prueba de "¿está en uso?" va en C# para no llenar de errores a PowerShell con cada archivo abierto
+    if ($SoloBorrables -and -not ('McKayArchivoLibre' -as [type])) {
+        Add-Type -TypeDefinition 'public static class McKayArchivoLibre { public static bool Si(string ruta) { try { using (var f = System.IO.File.Open(ruta, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.None)) { return true; } } catch { return false; } } }'
+    }
     foreach ($r in $Rutas) {
         if (-not (Test-Path -LiteralPath $r)) { continue }
         foreach ($f in (Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue)) {
             if ($DiasMin -gt 0 -and $f.LastWriteTime -ge $limite) { continue }
-            if ($SoloBorrables) {
-                try { $h = [IO.File]::Open($f.FullName, 'Open', 'Read', 'None'); $h.Close() } catch { continue }
-            }
+            if ($SoloBorrables -and -not [McKayArchivoLibre]::Si($f.FullName)) { continue }
             $total += $f.Length
         }
     }
