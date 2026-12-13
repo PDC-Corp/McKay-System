@@ -180,7 +180,7 @@ if ($Modo -eq 'Analizar') {
     foreach ($k in $Categorias.Keys) {
         $c = $Categorias[$k]
         $filtro = if ($c.Filtro) { $c.Filtro } else { '*' }
-        $b = Get-TamanoCarpeta -Rutas $c.R -DiasMin $c.Dias -Filtro $filtro
+        $b = Get-TamanoCarpeta -Rutas $c.R -DiasMin $c.Dias -Filtro $filtro -SoloBorrables
         if ($b -ge 1MB) { Add-Item -Id "cat:$k" -Grupo $c.G -Titulo $c.T -Detalle $c.D -Tamano (Format-Tamano $b) -Marcado $c.M; Log ("   {0}: {1}" -f $c.T, (Format-Tamano $b)) }
     }
     $md = Get-Item "$env:windir\MEMORY.DMP" -Force -ErrorAction SilentlyContinue
@@ -188,7 +188,14 @@ if ($Modo -eq 'Analizar') {
     # Papelera
     try {
         $rb = (New-Object -ComObject Shell.Application).NameSpace(10)
-        $tam = 0.0; foreach ($i in $rb.Items()) { $tam += [double]$i.ExtendedProperty('Size') }
+        # Tamaño real: los archivos que hay en la carpeta de la papelera de este usuario, en cada disco fijo
+        $sidU = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+        $tam = 0.0
+        foreach ($d in [IO.DriveInfo]::GetDrives()) {
+            if ($d.DriveType -ne 'Fixed' -or -not $d.IsReady) { continue }
+            $carp = Join-Path $d.RootDirectory.FullName ('$Recycle.Bin\' + $sidU)
+            if (Test-Path -LiteralPath $carp) { $tam += Get-TamanoCarpeta -Rutas @($carp) }
+        }
         Log ("   Papelera de {0}: {1}, {2}" -f [Security.Principal.WindowsIdentity]::GetCurrent().Name, (Plural $rb.Items().Count 'elemento' 'elementos'), (Format-Tamano $tam))
         if ($rb.Items().Count) { Add-Item -Id 'papelera' -Grupo 'Programas' -Titulo 'Papelera de reciclaje' -Detalle ("{0}. Son archivos que borraste vos: revisala antes, porque una vez vaciada no se recuperan." -f (Plural $rb.Items().Count 'elemento' 'elementos')) -Tamano (Format-Tamano $tam) -Marcado $false }
     } catch {}
@@ -197,7 +204,7 @@ if ($Modo -eq 'Analizar') {
     foreach ($n in $Navegadores) {
         $rutas = @(Get-CacheNavegador $n)
         if (-not $rutas.Count) { continue }
-        $b = Get-TamanoCarpeta -Rutas $rutas
+        $b = Get-TamanoCarpeta -Rutas $rutas -SoloBorrables
         Log ("   {0}: {1} de caché" -f $n.N, (Format-Tamano $b))
         if ($b -lt 20MB) { continue }
         $abierto = [bool](Get-Process $n.P -ErrorAction SilentlyContinue)
@@ -209,7 +216,7 @@ if ($Modo -eq 'Analizar') {
     foreach ($a in $AppsCache) {
         $rutas = @(Get-CacheApp $a)
         if (-not $rutas.Count) { continue }
-        $b = Get-TamanoCarpeta -Rutas $rutas
+        $b = Get-TamanoCarpeta -Rutas $rutas -SoloBorrables
         Log ("   {0}: {1} de caché" -f $a.N, (Format-Tamano $b))
         if ($b -lt 50MB) { continue }
         $abierta = [bool](Get-Process -Name $a.P -ErrorAction SilentlyContinue)
@@ -257,7 +264,7 @@ if ($Modo -eq 'Analizar') {
     if ($hib -and $hib.Length -ge 2GB) {
         $tipoHib = "$((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Power' -ErrorAction SilentlyContinue).HiberFileType)"
         if ($tipoHib -ne '1') {
-            Add-Item -Id 'hiber' -Grupo 'Windows' -Titulo 'Achicar el archivo de hibernación' -Detalle ("Hoy ocupa {0}. En modo reducido el inicio rápido de Windows sigue andando, pero desaparece la opción Hibernar del menú de apagado. Se vuelve atrás con: powercfg /h /type full" -f (Format-Tamano $hib.Length)) -Tamano (Format-Tamano ($hib.Length / 2)) -Marcado $false
+            Add-Item -Id 'hiber' -Grupo 'Windows' -Titulo 'Achicar el archivo de hibernación' -Detalle ("Hoy ocupa {0}. En modo reducido el inicio rápido de Windows sigue andando, pero desaparece la opción Hibernar del menú de apagado. Se vuelve atrás con: powercfg /h /type full" -f (Format-Tamano $hib.Length)) -Tamano 'según Windows' -Marcado $false
         }
     }
     # Comprimir los archivos de Windows (función oficial de Microsoft): solo si el disco está justo
@@ -268,7 +275,7 @@ if ($Modo -eq 'Analizar') {
         $estado = ($script:SalidaExterna.ToArray()) -join ' '
         $yaComprimido = $estado -and $estado -notmatch '(?i)\b(not|no)\b'
         if (-not $yaComprimido) {
-            Add-Item -Id 'compactos' -Grupo 'Windows' -Titulo 'Comprimir los archivos de Windows' -Detalle 'Función oficial de Windows (CompactOS) pensada para discos chicos: comprime Windows y sus programas sin borrar nada. Tarda de 10 a 20 minutos; la PC puede andar apenas más lenta al abrir algunos programas. Se vuelve atrás con: compact /CompactOS:never' -Tamano '2-4 GB' -Marcado $false
+            Add-Item -Id 'compactos' -Grupo 'Windows' -Titulo 'Comprimir los archivos de Windows' -Detalle 'Función oficial de Windows (CompactOS) pensada para discos chicos: comprime Windows y sus programas sin borrar nada. Tarda de 10 a 20 minutos; la PC puede andar apenas más lenta al abrir algunos programas. Se vuelve atrás con: compact /CompactOS:never' -Tamano 'según Windows' -Marcado $false
         }
     }
     $vss = Get-EspacioRestauracion
@@ -278,7 +285,7 @@ if ($Modo -eq 'Analizar') {
         if ($sinTope -or $vss.Maximo -gt $vss.Disco * 0.08) {
             $libera = [math]::Max([double]0, [double]($vss.Usado - $limite))
             $tope = if ($sinTope) { 'sin límite' } else { '{0:N0} % del disco' -f (100 * $vss.Maximo / $vss.Disco) }
-            Add-Item -Id 'restauracion' -Grupo 'Windows' -Titulo "Limitar los puntos de restauración al $LimiteRestauracion % del disco" -Detalle ("Hoy ocupan {0} y pueden crecer hasta {1}. Con el límite, Windows borra solo los más viejos cuando no entran; el más nuevo siempre queda." -f (Format-Tamano $vss.Usado), $tope) -Tamano $(if ($libera -gt 0) { Format-Tamano $libera } else { '' }) -Marcado ($libera -gt 0)
+            Add-Item -Id 'restauracion' -Grupo 'Windows' -Titulo "Limitar los puntos de restauración al $LimiteRestauracion % del disco" -Detalle ("Hoy ocupan {0} y pueden crecer hasta {1}. Con el límite, Windows borra solo los más viejos cuando no entran; el más nuevo siempre queda." -f (Format-Tamano $vss.Usado), $tope) -Tamano $(if ($libera -gt 0) { 'según Windows' } else { '' }) -Marcado ($libera -gt 0)
         }
     }
     if (Test-Path "$env:SystemDrive\Windows.old") {
@@ -337,7 +344,7 @@ if ($Modo -eq 'Analizar') {
             $tit = if ($r.Tipo -eq 'instalador') { "$(Format-NombreResto $r.Nombre): instaladores que quedaron" } else { "Resto de «$(Format-NombreResto $r.Nombre)»" }
             $nLnk = @(Get-AccesosHacia $r.Ruta).Count
             if ($nLnk) { $uso += " · también se $(if ($nLnk -eq 1) { 'va su acceso directo' } else { "van sus $nLnk accesos directos" }) del menú Inicio" }
-            Add-Item -Id "resto:$($r.Ruta)" -Grupo 'Restos de programas que ya no tenés' -Titulo $tit -Detalle ("{0}{1} · {2} · Va a la papelera: si algo deja de andar, lo recuperás desde ahí." -f $r.Motivo, $uso, $r.Ruta) -Tamano (Format-Tamano $r.Bytes) -Marcado ($r.Tipo -eq 'instalador')
+            Add-Item -Id "resto:$($r.Ruta)" -Grupo 'Restos de programas que ya no tenés' -Titulo $tit -Detalle ("{0}{1} · {2} · Se borra del todo: no va a la papelera." -f $r.Motivo, $uso, $r.Ruta) -Tamano (Format-Tamano $r.Bytes) -Marcado ($r.Tipo -eq 'instalador')
             Log ("   {0}: {1}" -f $r.Ruta, (Format-Tamano $r.Bytes))
         }
     } catch { Log "   No se pudieron revisar los restos de programas: $($_.Exception.Message)" 'Yellow' }
@@ -359,6 +366,17 @@ function Respaldo-Reg { param([string]$Clave, [string]$Nombre)
     [void](Invoke-Externo 'reg.exe' "export `"$Clave`" `"$f`" /y" -Silencioso)
 }
 
+$script:Borrado = 0.0
+# Cuenta lo realmente borrado y avisa si quedó algo atrás (por ejemplo, archivos en uso)
+function Informar-Borrado { param([string]$Que, [double]$Antes, [double]$Libero)
+    $script:Borrado += $Libero
+    Log ("   Liberado: {0} de {1}" -f (Format-Tamano $Libero), (Format-Tamano $Antes)) 'Green'
+    if ($Antes -gt 0 -and ($Antes - $Libero) -ge [math]::Max(1MB, $Antes * 0.1)) {
+        Log ("   Quedaron {0}: estaban en uso." -f (Format-Tamano ($Antes - $Libero))) 'Yellow'
+        Add-Aviso ("se liberaron {0} de {1}; el resto estaba en uso (cerrá los programas o reiniciá y volvé a limpiar)." -f (Format-Tamano $Libero), (Format-Tamano $Antes)) $Que
+    }
+}
+
 foreach ($id in $Ids) {
     $tipo, $dato = $id -split ':', 2
     $saltado = $false
@@ -369,9 +387,10 @@ foreach ($id in $Ids) {
                 if ($dato -eq 'wu_cache') { Stop-Service wuauserv, bits -Force -ErrorAction SilentlyContinue }
                 if ($dato -eq 'do_cache') { try { Delete-DeliveryOptimizationCache -Force -ErrorAction Stop } catch {} }
                 $filtro = if ($c.Filtro) { $c.Filtro } else { '*' }
+                $antes = Get-TamanoCarpeta -Rutas $c.R -DiasMin $c.Dias -Filtro $filtro -SoloBorrables
                 $b = Clear-Carpeta -Rutas $c.R -DiasMin $c.Dias -Filtro $filtro
                 if ($dato -eq 'wu_cache') { Start-Service bits, wuauserv -ErrorAction SilentlyContinue }
-                Log ("   Liberado: {0}" -f (Format-Tamano $b)) 'Green'
+                Informar-Borrado $c.T $antes $b
             }
             'papelera' {
                 Paso 'Vaciando la papelera' $total
@@ -416,15 +435,20 @@ foreach ($id in $Ids) {
                 $n = $Navegadores | Where-Object { $_.N -eq $dato } | Select-Object -First 1
                 if (Get-Process $n.P -ErrorAction SilentlyContinue) { Log "   $dato está abierto: se saltea. Cerralo y volvé a limpiar." 'Yellow'; $saltado = $true; Add-Aviso 'estaba abierto. Cerralo y volvé a limpiar.' }
                 else {
+                    $antes = Get-TamanoCarpeta -Rutas @(Get-CacheNavegador $n) -SoloBorrables
                     $b = Clear-Carpeta -Rutas @(Get-CacheNavegador $n)
-                    Log ("   Liberado: {0}" -f (Format-Tamano $b)) 'Green'
+                    Informar-Borrado "Caché de $dato" $antes $b
                 }
             }
             'appc' {
                 $a = $AppsCache | Where-Object { $_.N -eq $dato } | Select-Object -First 1
                 Paso "Caché de $dato" $total
                 if (Get-Process -Name $a.P -ErrorAction SilentlyContinue) { Log "   $dato está abierta: se saltea. Cerrala y volvé a limpiar." 'Yellow'; $saltado = $true; Add-Aviso 'estaba abierta. Cerrala y volvé a limpiar.' }
-                else { $b = Clear-Carpeta -Rutas @(Get-CacheApp $a); Log ("   Liberado: {0}" -f (Format-Tamano $b)) 'Green' }
+                else {
+                    $antes = Get-TamanoCarpeta -Rutas @(Get-CacheApp $a) -SoloBorrables
+                    $b = Clear-Carpeta -Rutas @(Get-CacheApp $a)
+                    Informar-Borrado "Caché de $dato" $antes $b
+                }
             }
             'respaldos' {
                 Paso 'Borrando respaldos viejos de McKay System' $total
@@ -491,7 +515,7 @@ foreach ($id in $Ids) {
                 Log '   Quitado (con copia de respaldo).' 'Green'
             }
             'resto' {
-                Paso ("Mandando a la papelera: {0}" -f (Split-Path $dato -Leaf)) $total
+                Paso ("Borrando: {0}" -f (Split-Path $dato -Leaf)) $total
                 # Solo carpetas de los lugares donde se buscan restos (nunca tus carpetas personales)
                 $raices = @($env:ProgramFiles, ${env:ProgramFiles(x86)}, $env:ProgramData, $env:APPDATA, $env:LOCALAPPDATA, (Join-Path $env:USERPROFILE 'AppData\LocalLow')) | Where-Object { $_ }
                 $permitida = [bool]($raices | Where-Object { $dato.StartsWith($_.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase) })
@@ -499,17 +523,21 @@ foreach ($id in $Ids) {
                 if (-not $permitida -and $dato -match ('^(?i)' + [regex]::Escape($env:SystemDrive) + '\\(autodesk|msocache|swsetup|drivers|intel|onedrivetemp|pertemp|(dell|hp|lenovo|asus|acer)\\.*retaildemo.*)$')) { $permitida = $true }
                 if (-not $permitida -or (Test-RutaProtegida $dato)) { throw 'No es un lugar donde McKay System borre carpetas.' }
                 if (-not (Test-Path -LiteralPath $dato)) { Log '   Ya no estaba.'; break }
-                Add-Type -AssemblyName Microsoft.VisualBasic
-                [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($dato, [Microsoft.VisualBasic.FileIO.UIOption]::OnlyErrorDialogs, [Microsoft.VisualBasic.FileIO.RecycleOption]::SendToRecycleBin)
-                if (Test-Path -LiteralPath $dato) { throw 'Algún archivo está en uso: cerrá el programa (o reiniciá) y volvé a probar.' }
-                $script:aPapelera++
-                Log '   Enviada a la papelera.' 'Green'
-                # Sus accesos directos del menú Inicio quedaron apuntando a nada: también a la papelera
+                $antes = Get-TamanoCarpeta -Rutas @($dato)
+                Remove-Item -LiteralPath $dato -Recurse -Force -ErrorAction SilentlyContinue
+                $queda = if (Test-Path -LiteralPath $dato) { Get-TamanoCarpeta -Rutas @($dato) } else { 0.0 }
+                $script:Borrado += [math]::Max([double]0, $antes - $queda)
+                if (Test-Path -LiteralPath $dato) {
+                    Log ("   Se borraron {0} de {1}; el resto está en uso." -f (Format-Tamano ([math]::Max([double]0, $antes - $queda))), (Format-Tamano $antes)) 'Yellow'
+                    throw 'Algún archivo está en uso: cerrá el programa (o reiniciá) y volvé a probar.'
+                }
+                Log ("   Borrada: {0}" -f (Format-Tamano $antes)) 'Green'
+                # Sus accesos directos del menú Inicio quedaron apuntando a nada: se borran también
                 foreach ($l in @(Get-AccesosHacia $dato)) {
                     try {
                         $carpetaLnk = Split-Path $l -Parent
-                        [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($l, [Microsoft.VisualBasic.FileIO.UIOption]::OnlyErrorDialogs, [Microsoft.VisualBasic.FileIO.RecycleOption]::SendToRecycleBin)
-                        Log "   Acceso directo a la papelera: $([IO.Path]::GetFileNameWithoutExtension($l))" 'Green'
+                        Remove-Item -LiteralPath $l -Force -ErrorAction Stop
+                        Log "   Acceso directo borrado: $([IO.Path]::GetFileNameWithoutExtension($l))" 'Green'
                         # Si su carpeta del menú Inicio quedó vacía, también se va
                         $esBase = [bool]@($CarpetasInicio | Where-Object { $_.TrimEnd('\') -ieq $carpetaLnk.TrimEnd('\') }).Count
                         if (-not $esBase -and -not @(Get-ChildItem -LiteralPath $carpetaLnk -Force -ErrorAction SilentlyContinue).Count) { Remove-Item -LiteralPath $carpetaLnk -Force -ErrorAction SilentlyContinue }
@@ -536,7 +564,7 @@ foreach ($id in $Ids) {
 $libreDespues = Get-EspacioLibre
 $ganado = [math]::Max([double]0, [double]$libreDespues - [double]$libreAntes)
 $txt = "Liberaste {0} en {1}. Ahora hay {2} libres." -f (Format-Tamano $ganado), $env:SystemDrive, (Format-Tamano $libreDespues)
+if ($script:Borrado -gt 0) { Log ("Borrado medido: {0}. Espacio libre ganado en {1}: {2}." -f (Format-Tamano $script:Borrado), $env:SystemDrive, (Format-Tamano $ganado)) }
 if (Test-Path $respaldo) { $txt += " Copia de respaldo de lo quitado: $respaldo" }
-if ($script:aPapelera) { $txt += $(if ($script:aPapelera -eq 1) { ' 1 carpeta de un programa desinstalado fue a la papelera: ese espacio se libera cuando la vacíes (si algo deja de andar, la recuperás desde ahí).' } else { " $($script:aPapelera) carpetas de programas desinstalados fueron a la papelera: ese espacio se libera cuando la vacíes (si algo deja de andar, las recuperás desde ahí)." }) }
 Write-McKayLog 'Limpiar' $txt
 Set-Resumen -Titulo 'Limpieza terminada' -Texto $txt

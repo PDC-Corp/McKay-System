@@ -2641,7 +2641,7 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
         Items = $null; Resumen = $null; Error = $null; Terminado = $false; Cancelado = $false; PidExterno = 0; Fase = ''; DirElevado = ''
     })
     # Aplicar siempre pide permisos (salvo la ficha); algunas revisiones también, porque Windows solo se las muestra a un administrador
-    $elevar = -not (Test-Admin) -and (($Modo -eq 'Ejecutar' -and $script:ModActual -ne 'Ficha') -or ($Modo -eq 'Analizar' -and $script:ModActual -in 'Reparar', 'Seguridad', 'Mantenimiento', 'Rendimiento'))
+    $elevar = -not (Test-Admin) -and (($Modo -eq 'Ejecutar' -and $script:ModActual -ne 'Ficha') -or ($Modo -eq 'Analizar' -and $script:ModActual -in 'Limpiar', 'Reparar', 'Seguridad', 'Mantenimiento', 'Rendimiento'))
     if ($elevar) { $txtModPaso.Text = 'Windows te va a pedir permiso de administrador...' }
     $btnModCancelar.IsEnabled = $true
     $iss = [initialsessionstate]::CreateDefault()

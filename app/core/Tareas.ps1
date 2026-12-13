@@ -102,13 +102,19 @@ function Format-Tamano { param([double]$Bytes)
 }
 
 # Tamaño de una carpeta (o de varias). $DiasMin: solo archivos sin tocar hace al menos N días.
-function Get-TamanoCarpeta { param([string[]]$Rutas, [int]$DiasMin = 0, [string]$Filtro = '*')
+# -SoloBorrables: no cuenta los archivos que están en uso (abiertos por algún programa) ni los que no se pueden abrir,
+# porque la limpieza tampoco los puede borrar. Así lo que se anuncia es lo que de verdad se libera.
+function Get-TamanoCarpeta { param([string[]]$Rutas, [int]$DiasMin = 0, [string]$Filtro = '*', [switch]$SoloBorrables)
     $limite = (Get-Date).AddDays(-$DiasMin)
     $total = 0.0
     foreach ($r in $Rutas) {
         if (-not (Test-Path -LiteralPath $r)) { continue }
         foreach ($f in (Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue)) {
-            if ($DiasMin -le 0 -or $f.LastWriteTime -lt $limite) { $total += $f.Length }
+            if ($DiasMin -gt 0 -and $f.LastWriteTime -ge $limite) { continue }
+            if ($SoloBorrables) {
+                try { $h = [IO.File]::Open($f.FullName, 'Open', 'Read', 'None'); $h.Close() } catch { continue }
+            }
+            $total += $f.Length
         }
     }
     return $total
