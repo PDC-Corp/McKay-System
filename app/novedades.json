@@ -1,5 +1,14 @@
 ﻿[
   {
+    "Version": "3.6.1",
+    "Fecha": "2026-12-13",
+    "Cambios": [
+      "Las barras de puntaje de Inicio y Diagnóstico ahora muestran la proporción real de cada categoría.",
+      "Abrir con permisos: si Windows no lo deja, la app te explica por qué y sigue abierta como estaba.",
+      "Acerca de: más sobria, sin enlaces de código; quedan la página, la privacidad y las licencias."
+    ]
+  },
+  {
     "Version": "3.6.0",
     "Fecha": "2026-12-13",
     "Cambios": [

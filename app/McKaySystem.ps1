@@ -1701,7 +1701,7 @@ $Xaml = @'
               <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="Actualizaciones" Style="{StaticResource H2}"/>
-                  <TextBlock x:Name="txtAct" Style="{StaticResource Mute}" Margin="0,3,0,12" Text="McKay System se descarga siempre desde GitHub. Podés ver si hay una versión nueva."/>
+                  <TextBlock x:Name="txtAct" Style="{StaticResource Mute}" Margin="0,3,0,12" Text="McKay System se descarga desde su página oficial. Podés ver si hay una versión nueva."/>
                   <WrapPanel>
                     <Button x:Name="btnBuscarAct" Style="{StaticResource BtnAcc}" Content="Buscar actualizaciones" Margin="0,0,8,0"/>
                     <Button x:Name="btnInstalarAct" Style="{StaticResource Btn}" Content="Actualizar ahora" Visibility="Collapsed" Margin="0,0,8,0"/>
@@ -1765,25 +1765,13 @@ $Xaml = @'
                   </WrapPanel>
                 </StackPanel>
               </ContentControl>
-              <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
-                <StackPanel>
-                  <TextBlock Text="Código a la vista" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" Text="Todo el código está en GitHub para que cualquiera pueda revisar qué hace cada módulo. Leerlo es libre; modificarlo o reutilizarlo, solo con autorización de Juan."/>
-                  <WrapPanel>
-                    <Button x:Name="btnGitHub" Style="{StaticResource Btn}" Content="Ver en GitHub" Margin="0,0,8,0"/>
-                    <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página de McKay System"/>
-                    <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="8,0,0,0"/>
-                  </WrapPanel>
-                </StackPanel>
-              </ContentControl>
-              <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
+                            <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="© 2026 Juan. Todos los derechos reservados. McKay System lo creó Juan, con la asistencia de Claude (Anthropic). Licencia Orión 1.0: uso libre y gratis; modificarlo o redistribuirlo modificado, solo con autorización."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="La búsqueda de restos de Desinstalar a fondo está adaptada de Bulk Crap Uninstaller, de Marcin Szeniak (licencia Apache 2.0)."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="McKay System · © 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Incluye componentes de terceros bajo licencia Apache 2.0. Detalles en los avisos de licencia."/>
                   <WrapPanel>
-                    <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias" Margin="0,0,8,0"/>
-                    <Button x:Name="btnBCU" Style="{StaticResource Btn}" Content="Bulk Crap Uninstaller"/>
+                    <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias"/>
                   </WrapPanel>
                 </StackPanel>
               </ContentControl>
@@ -2019,9 +2007,12 @@ function Set-Barra { param($A, $B, [double]$Pct)
     $A.Width = New-Object System.Windows.GridLength($p, [System.Windows.GridUnitType]::Star)
     $B.Width = New-Object System.Windows.GridLength((100 - $p), [System.Windows.GridUnitType]::Star)
 }
+# Los anchos van como texto ("84*"): WPF no puede leer un GridLength que llega por enlace de datos
+# y dejaba todas las barras al 50 %.
 function New-Proporcion { param([double]$Pct)
     $p = [math]::Min(100, [math]::Max(0, $Pct))
-    @((New-Object System.Windows.GridLength($p, [System.Windows.GridUnitType]::Star)), (New-Object System.Windows.GridLength((100 - $p), [System.Windows.GridUnitType]::Star)))
+    $ci = [Globalization.CultureInfo]::InvariantCulture
+    @(("{0}*" -f $p.ToString($ci)), ("{0}*" -f (100 - $p).ToString($ci)))
 }
 
 function Format-Bytes { param([double]$Bytes)
@@ -3102,7 +3093,6 @@ $txtVersion.Text = "Versión $McKayVersion · Windows 10 y 11 · © 2026 Juan"
 $txtDatos.Text = "Los informes, el historial y el registro de acciones se guardan solo en esta PC, en $McKayDatos."
 $btnDatos.Add_Click({ Start-Process explorer.exe $McKayDatos })
 $btnLogs.Add_Click({ Start-Process explorer.exe (Join-Path $McKayDatos 'logs') })
-$btnGitHub.Add_Click({ Start-Process "https://github.com/$McKayRepo" })
 $btnWeb.Add_Click({ Start-Process $McKayWeb })
 $btnPrivacidad.Add_Click({ Start-Process ($McKayWeb.TrimEnd('/') + '/privacidad.html') })
 
@@ -3151,7 +3141,6 @@ $btnRepEnviar.Add_Click({
     }
 })
 $btnLicencias.Add_Click({ $l = Join-Path $AppDir 'licencias'; if (Test-Path $l) { Start-Process explorer.exe $l } else { Start-Process "https://github.com/$McKayRepo/tree/main/app/licencias" } })
-$btnBCU.Add_Click({ Start-Process 'https://github.com/Klocman/Bulk-Crap-Uninstaller' })
 . (Join-Path $AppDir 'ui\Version.ps1')
 if ($McKayStore) {
     # Desde Microsoft Store: la Store actualiza sola; no se busca en GitHub ni se cambia de versión a mano
@@ -3170,11 +3159,22 @@ $btnBuscarAct.Add_Click({
         } else { $txtAct.Text = "Tenés la última versión ($McKayVersion)." }
     } catch { $txtAct.Text = 'No se pudo consultar GitHub. ¿Hay conexión a internet?' }
 })
+# Vuelve a abrir la app con permisos de administrador. Si no se puede (dijeron que no en el aviso de
+# Windows, o Windows no deja hacerlo), la app sigue abierta y se explica por qué.
 function Restart-ConPermisos {
+    if ($script:TrabajoMod -or $script:Trabajo) {
+        Show-Dialogo -Titulo 'Esperá a que termine' -Texto 'Hay algo trabajando. Cuando termine, podés reabrir con permisos.' -Si 'Entendido' -No '' -Icono 'E916'
+        return
+    }
     try {
-        $null = Start-PSOculto $PSCommandPath '' -Admin
+        $p = Start-PSOculto $PSCommandPath '' -Admin
+        Write-McKayLog 'App' "Pidió reabrir con permisos de administrador"
         $Win.Close()
-    } catch {}   # dijo que no: sigue abierta como está
+    } catch {
+        Write-McKayLog 'App' "No se pudo reabrir con permisos: $($_.Exception.Message)"
+        $extra = if ($McKayStore) { ' Desde la versión de Microsoft Store, Windows puede no dejar pedir permisos desde adentro de la app.' } else { '' }
+        Show-Dialogo -Titulo 'No se pudo abrir con permisos' -Texto "Windows no dejó abrirla con permisos de administrador. Si cancelaste el aviso de Windows (UAC), probá de nuevo y aceptalo.$extra Mientras tanto, la app sigue abierta como estaba." -Si 'Entendido' -No '' -Icono 'E7BA' -Tono 'Ambar'
+    }
 }
 $btnReabrirAdmin.Add_Click({ Restart-ConPermisos })
 
