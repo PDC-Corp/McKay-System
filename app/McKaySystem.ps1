@@ -1769,7 +1769,7 @@ $Xaml = @'
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="McKay System · © 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Incluye componentes de terceros bajo licencia Apache 2.0. Detalles en los avisos de licencia."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Desinstalar a fondo usa código de Bulk Crap Uninstaller, © Marcin Szeniak, bajo licencia Apache 2.0. Gracias a su proyecto."/>
                   <WrapPanel>
                     <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias"/>
                   </WrapPanel>
