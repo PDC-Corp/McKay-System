@@ -78,6 +78,32 @@ foreach ($c in $casos) {
     if ($p.ExitCode -ne 0) { Write-Host "::error::$nombre falló (código $($p.ExitCode), $seg s)."; $fallas++ } else { Write-Host "   OK $nombre ($seg s)"; $okMods.Add("$nombre $seg s") }
 }
 
+Write-Host '== 5. Ayudante con permisos (varios trabajos con un solo arranque)'
+try {
+    . (Join-Path $app 'core\ElevadoCliente.ps1')
+    $ayu = Join-Path $app 'core\Elevado.ps1'
+    $global:Lanzamientos = 0
+    $lanzar = { param($Ayu, $Dir, $Padre) $global:Lanzamientos++; Start-Process powershell.exe -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$Ayu`" -Dir `"$Dir`" -Padre $Padre" }
+    $ses = [hashtable]::Synchronized(@{ Dir = ''; N = 0 })
+    function Nuevo-Sync { [hashtable]::Synchronized(@{ Log = (New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'); Paso = 0; Total = 1; Estado = ''; Items = $null; Resumen = $null; Error = $null; Cancelado = $false; DirElevado = ''; Fase = '' }) }
+    $mod = Join-Path $app 'modules\Historial.ps1'
+    $s1 = Nuevo-Sync; Invoke-ConPermisos -Ruta $mod -Modo 'Analizar' -Ids @() -Desm @() -Sync $s1 -Ses $ses -Ayudante $ayu -Lanzar $lanzar
+    $dir1 = $ses.Dir
+    $s2 = Nuevo-Sync; Invoke-ConPermisos -Ruta $mod -Modo 'Analizar' -Ids @() -Desm @() -Sync $s2 -Ses $ses -Ayudante $ayu -Lanzar $lanzar
+    $s3 = Nuevo-Sync; Invoke-ConPermisos -Ruta (Join-Path $raiz 'ci\Probar.ps1') -Modo 'Analizar' -Ids @() -Desm @() -Sync $s3 -Ses $ses -Ayudante $ayu -Lanzar $lanzar
+    $mal = @()
+    if ($s1.Error) { $mal += "el primer trabajo falló: $($s1.Error)" }
+    if ($s2.Error) { $mal += "el segundo trabajo falló: $($s2.Error)" }
+    if ($global:Lanzamientos -ne 1) { $mal += "el ayudante se lanzó $($global:Lanzamientos) veces (debía ser 1)" }
+    if ($ses.Dir -ne $dir1 -or [int]$ses.N -ne 3) { $mal += 'los pedidos no usaron la misma sesión' }
+    if (-not $s3.Error) { $mal += 'el ayudante aceptó correr un script que no es un módulo' }
+    Stop-AyudanteConPermisos $ses
+    $t = Get-Date; while ((Test-Path -LiteralPath $dir1) -and ((Get-Date) - $t).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 300 }
+    if (Test-Path -LiteralPath $dir1) { $mal += 'el ayudante no se cerró al pedírselo' }
+    if ($mal) { foreach ($m in $mal) { Write-Host "::error::Ayudante con permisos: $m"; $fallas++ } } else { Write-Host '   OK dos trabajos con un solo arranque, rechaza lo que no es un módulo y se cierra' }
+}
+catch { Write-Host "::error::Ayudante con permisos: $($_.Exception.Message)"; $fallas++ }
+
 Write-Host "::notice::Módulos sin errores: $($okMods -join ' · ')"
 Write-Host ''
 Write-Host "Total: $fallas $(if ($fallas -eq 1) { 'falla' } else { 'fallas' })"

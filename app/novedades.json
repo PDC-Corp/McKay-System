@@ -8,7 +8,8 @@
       "Acerca de: más sobria, sin enlaces de código; quedan la página, la privacidad y las licencias.",
       "Limpiar: el total \"Podés liberar\" solo suma lo que de verdad se libera. Lo que depende de Windows (hibernación, compresión, puntos de restauración) ya no muestra un número inventado.",
       "Limpiar: los restos de programas se borran del todo, sin pasar por la papelera. La papelera solo se vacía si la marcás.",
-      "Limpiar: al terminar se ve cuánto se liberó de cada cosa, y avisa si algo quedó porque estaba en uso. La papelera se mide con sus archivos reales y Limpiar revisa con permisos de administrador."
+      "Limpiar: al terminar se ve cuánto se liberó de cada cosa, y avisa si algo quedó porque estaba en uso. La papelera se mide con sus archivos reales y Limpiar revisa con permisos de administrador.",
+      "Windows pide el permiso de administrador una sola vez: el mismo ayudante sirve para analizar y para limpiar, hasta que cierres la app."
     ]
   },
   {

@@ -2652,59 +2652,17 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     $ps = [powershell]::Create()
     $ps.Runspace = $rs
     [void]$ps.AddScript({
-        param($Ruta, $Modo, $Ids, $Desm, $Sync, $Elevar, $Ayudante)
+        param($Ruta, $Modo, $Ids, $Desm, $Sync, $Elevar, $Ayudante, $Ses)
         try { [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo('es-AR') } catch {}
         if ($Elevar) {
-            # Lo corre core\Elevado.ps1 con permisos; acá solo se pasa su progreso a la ventana
-            $utf8 = New-Object System.Text.UTF8Encoding($false)
-            $dir = Join-Path $env:TEMP ('mckay_' + [guid]::NewGuid().ToString('N').Substring(0, 12))
+            # Lo corre core\Elevado.ps1 con permisos (Windows pregunta una sola vez: el mismo ayudante sirve para los
+            # trabajos siguientes); acá solo se pasa su progreso a la ventana
             try {
-                New-Item -ItemType Directory -Path $dir -Force | Out-Null
-                [IO.File]::WriteAllText((Join-Path $dir 'pedido.json'), (ConvertTo-Json @{ Ruta = $Ruta; Modo = $Modo; Ids = @($Ids); Desmarcados = @($Desm) } -Depth 3), $utf8)
-                $Sync.DirElevado = $dir
-                $exeApp = Join-Path (Split-Path -Parent (Split-Path -Parent $Ayudante)) 'McKay System.exe'
-                try {
-                    $p = if (Test-Path -LiteralPath $exeApp) { Start-Process -FilePath $exeApp -Verb RunAs -PassThru -ErrorAction Stop -ArgumentList "--ps `"$Ayudante`" --esperar -Dir `"$dir`"" }
-                         else { Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -PassThru -ErrorAction Stop -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -WindowStyle Hidden -File `"$Ayudante`" -Dir `"$dir`"" }
-                }
-                catch { $Sync.Error = 'PERMISO_NEGADO'; return }
-                $Sync.Log.Enqueue('   Trabajando con permisos de administrador.')
-                $log = Join-Path $dir 'log.txt'; $pos = 0L; $resto = ''
-                $leer = {
-                    if (-not (Test-Path $log)) { return }
-                    try {
-                        $fs = New-Object IO.FileStream($log, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)
-                        try {
-                            if ($fs.Length -gt $pos) {
-                                [void]$fs.Seek($pos, 'Begin'); $buf = New-Object byte[] ($fs.Length - $pos); $n = $fs.Read($buf, 0, $buf.Length); $pos = $pos + $n
-                                $txt = $resto + $utf8.GetString($buf, 0, $n)
-                                $partes = $txt -split "`r?`n"; $resto = $partes[-1]
-                                if ($partes.Count -gt 1) { foreach ($l in $partes[0..($partes.Count - 2)]) { $Sync.Log.Enqueue($l) } }
-                            }
-                        } finally { $fs.Dispose() }
-                    } catch {}
-                }
-                while (-not (Test-Path (Join-Path $dir 'fin'))) {
-                    if ($Sync.Cancelado -and -not (Test-Path (Join-Path $dir 'cancelar'))) { [IO.File]::WriteAllText((Join-Path $dir 'cancelar'), '1') }
-                    . $leer
-                    try { $e = Get-Content (Join-Path $dir 'estado.json') -Raw -ErrorAction Stop | ConvertFrom-Json; $Sync.Paso = [int]$e.Paso; $Sync.Total = [int]$e.Total; $Sync.Estado = "$($e.Estado)" } catch {}
-                    $vivo = $true; try { $vivo = -not $p.HasExited } catch {}
-                    if (-not $vivo) { Start-Sleep -Milliseconds 800; if (-not (Test-Path (Join-Path $dir 'fin'))) { $Sync.Error = 'El proceso con permisos se cerró antes de terminar.'; break } }
-                    Start-Sleep -Milliseconds 350
-                }
-                . $leer
-                if ($resto) { $Sync.Log.Enqueue($resto) }
-                $r = $null; try { $r = Get-Content (Join-Path $dir 'resultado.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch {}
-                if ($r) {
-                    if ($r.Error -and -not $Sync.Error) { $Sync.Error = "$($r.Error)" }
-                    if ($r.Resumen) { $Sync.Resumen = [pscustomobject]@{ Titulo = "$($r.Resumen.Titulo)"; Texto = "$($r.Resumen.Texto)"; Reinicio = [bool]$r.Resumen.Reinicio; Avisos = @($r.Resumen.Avisos | Where-Object { $_ }) } }
-                    if ($r.Items) { $Sync.Items = @($r.Items | Where-Object { $_ }) }
-                    if ($r.Fase) { $Sync.Fase = "$($r.Fase)" }
-                }
-            } finally {
-                Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
-                $Sync.Terminado = $true
+                . (Join-Path (Split-Path -Parent $Ayudante) 'ElevadoCliente.ps1')
+                Invoke-ConPermisos -Ruta $Ruta -Modo $Modo -Ids $Ids -Desm $Desm -Sync $Sync -Ses $Ses -Ayudante $Ayudante
             }
+            catch { $Sync.Error = '{0} | {1}' -f $_.Exception.Message, ("$($_.InvocationInfo.PositionMessage)" -replace '\s+', ' ') }
+            finally { $Sync.Terminado = $true }
             return
         }
         try { & $Ruta -Modo $Modo -Ids $Ids -Desmarcados $Desm -Sync $Sync | Out-Null }
@@ -2718,10 +2676,14 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     [void]$ps.AddArgument($script:SyncMod)
     [void]$ps.AddArgument([bool]$elevar)
     [void]$ps.AddArgument((Join-Path $AppDir 'core\Elevado.ps1'))
+    [void]$ps.AddArgument($script:SesionElev)
     $script:TrabajoMod = @{ PS = $ps; RS = $rs; H = $ps.BeginInvoke(); Inicio = Get-Date }
     Write-McKayLog $script:ModActual ("{0} iniciado ({1})" -f $Modo, (Plural @($Ids).Count 'ítem' 'ítems'))
     $TimerMod.Start()
 }
+
+# Ayudante con permisos compartido: Windows pide permiso una sola vez y sirve para los trabajos siguientes
+$script:SesionElev = [hashtable]::Synchronized(@{ Dir = ''; N = 0 })
 
 function Complete-Modulo {
     Set-Badge $script:ModActual $script:BadgeAntes
@@ -3287,7 +3249,10 @@ try {
 } catch {}
 
 $Win.Add_ContentRendered({ Close-Splash; Send-VentanaLista; Start-Vivo; if (-not $Prueba) { Show-Novedades } })
-$Win.Add_Closed({ $script:Vivo.Fin = $true; try { $script:VivoTimer.Stop() } catch {} })
+$Win.Add_Closed({
+    $script:Vivo.Fin = $true; try { $script:VivoTimer.Stop() } catch {}
+    try { . (Join-Path $AppDir 'core\ElevadoCliente.ps1'); Stop-AyudanteConPermisos $script:SesionElev } catch {}
+})
 
 $Win.Add_SourceInitialized({
     # Esquinas redondeadas de Windows 11 (en Windows 10 no hace nada)
