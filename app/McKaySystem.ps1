@@ -3172,8 +3172,12 @@ function Restart-ConPermisos {
         $Win.Close()
     } catch {
         Write-McKayLog 'App' "No se pudo reabrir con permisos: $($_.Exception.Message)"
-        $extra = if ($McKayStore) { ' Desde la versión de Microsoft Store, Windows puede no dejar pedir permisos desde adentro de la app.' } else { '' }
-        Show-Dialogo -Titulo 'No se pudo abrir con permisos' -Texto "Windows no dejó abrirla con permisos de administrador. Si cancelaste el aviso de Windows (UAC), probá de nuevo y aceptalo.$extra Mientras tanto, la app sigue abierta como estaba." -Si 'Entendido' -No '' -Icono 'E7BA' -Tono 'Ambar'
+        if ($McKayStore) {
+            $texto = "Esta versión es de Microsoft Store, y Windows no le deja pedir permisos desde adentro de la app. Para abrirla con permisos: cerrala, buscala en el menú Inicio, tocá el botón derecho del mouse y elegí «Ejecutar como administrador» (puede estar dentro de «Más»). Si esa opción no aparece, es una limitación de la versión de la Store."
+        } else {
+            $texto = "Windows no dejó abrirla con permisos de administrador. Si cancelaste el aviso de Windows (UAC), tocá el botón de nuevo y aceptalo. Mientras tanto, la app sigue abierta como estaba."
+        }
+        Show-Dialogo -Titulo 'No se pudo abrir con permisos' -Texto $texto -Si 'Entendido' -No '' -Icono 'E7BA' -Tono 'Ambar'
     }
 }
 $btnReabrirAdmin.Add_Click({ Restart-ConPermisos })
