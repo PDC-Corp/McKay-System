@@ -130,6 +130,10 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .ver ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 .ver li{margin:4px 0}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.opt.tienda{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.opt.tienda .tx{flex:1 1 320px;min-width:0}
+.opt.tienda h3{margin-bottom:6px}
+.opt.tienda .hash{margin-top:8px}
 .opt{background:var(--srf);border:1px solid var(--line);border-radius:12px;padding:26px}
 .opt h3{font-size:21px;margin-bottom:8px}
 .opt>p{margin:0;color:var(--mute)}
@@ -333,6 +337,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <div class="center rv"><div class="kick">Descargar</div><h2>Empezá en un minuto</h2>
       <p class="lead">Bajás un archivo, lo abrís y listo. Gratis y sin registrarte.</p></div>
     <div class="opts">
+      <div class="opt tienda"><div class="tx"><h3>Descargar desde Microsoft Store</h3><p>Se instala desde la tienda de Windows y se actualiza sola. El botón te lleva siempre a la versión publicada en la Store.</p>
+        <div class="hash">Microsoft revisa cada versión antes de publicarla, así que la Store puede tener la última con unos días de demora. Si querés la más nueva ya mismo, usá las opciones de abajo.</div></div>
+        <a class="btn pri" href="https://apps.microsoft.com/detail/9P3FZHGJWW7B" rel="noopener"><svg class="i"><use href="#i-save"/></svg>Abrir en Microsoft Store</a></div>
       <div class="opt" style="border-color:var(--acc)"><h3>Descargar McKay System</h3><p>Un solo archivo. Lo abrís y se instala solo, sin consolas ni pasos raros.</p>
         <ol><li>Descargá «McKay-System.exe».</li><li>Abrilo. Si Windows muestra «Windows protegió tu PC», tocá «Más información» y «Ejecutar de todas formas».</li><li>Se instala, crea el acceso en el menú Inicio y en el Escritorio, y se abre.</li></ol>
         <a class="btn pri" href="https://github.com/juancelularmotog-hash/McKay-System/releases/latest/download/McKay-System.exe"><svg class="i"><use href="#i-save"/></svg>Descargar McKay System <span class="vNum" style="font-weight:500;opacity:.85"></span></a>
