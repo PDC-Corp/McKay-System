@@ -36,10 +36,22 @@ en su PC. Que se pueda leer no quiere decir que se pueda cambiar ni reutilizar.
 
 3. CÓDIGO DE TERCEROS
 
-   Una parte de app/core/BuscaRestos.cs está adaptada de Bulk Crap Uninstaller,
-   Copyright (c) Marcin Szeniak, con licencia Apache 2.0. Esa parte sigue bajo su
-   propia licencia (ver AVISOS-DE-TERCEROS.md y Apache-2.0.txt): esta licencia no
-   limita los derechos que la licencia Apache 2.0 da sobre ese código.
+   Desinstalar a fondo © Marcin Szeniak, Apache 2.0
+
+   La búsqueda de restos de programas desinstalados (app/core/BuscaRestos.cs: puntaje
+   de confianza y comparación de nombres) está adaptada de Bulk Crap Uninstaller,
+   https://github.com/Klocman/Bulk-Crap-Uninstaller, Copyright (c) Marcin Szeniak,
+   con licencia Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). El texto
+   completo de esa licencia está en Apache-2.0.txt, en esta misma carpeta.
+
+   Se tomó como base UninstallTools/Junk/Confidence, CommonDriveJunkScanner.cs,
+   SoftwareRegKeyScanner.cs y KlocTools/Tools/Sift4.cs. Cambios hechos: se tradujo a
+   C# 5 sin LINQ para que compile dentro de Windows PowerShell 5.1, se redujo a lo
+   necesario, los motivos se escribieron en castellano y se agregaron reglas propias
+   para no ofrecer carpetas del sistema ni de controladores.
+
+   Esa parte sigue bajo su propia licencia: esta licencia no limita los derechos que
+   la licencia Apache 2.0 da sobre ese código.
 
 
 4. SIN GARANTÍA

@@ -1,5 +1,12 @@
 ﻿[
   {
+    "Version": "3.6.3",
+    "Fecha": "2026-12-14",
+    "Cambios": [
+      "Créditos y licencia: \"Ver licencias\" ahora muestra el texto dentro de la app, sin abrir carpetas ni el Bloc de notas. El aviso de terceros pasó a la propia licencia."
+    ]
+  },
+  {
     "Version": "3.6.2",
     "Fecha": "2026-12-13",
     "Cambios": [

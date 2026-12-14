@@ -1818,6 +1818,17 @@ $Xaml = @'
     </Grid>
 
     <!-- Reportar un problema: la persona escribe qué pasó, ve todo lo que se envía y lo manda desde su correo -->
+    <!-- Créditos y licencia, dentro de la app (sin abrir carpetas ni el Bloc de notas) -->
+    <Grid x:Name="ovLic" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
+      <Border Width="600" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
+        <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>
+        <StackPanel>
+          <TextBlock Text="Créditos y licencia" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          <TextBox x:Name="txtLicTexto" Margin="0,14,0,0" Height="360" IsReadOnly="True" FontSize="12.5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="10,8" Foreground="{{INK}}" BorderBrush="{{LINE}}" Background="{{SUR}}"/>
+          <Button x:Name="btnLicCerrar" Style="{StaticResource BtnAcc}" Content="Cerrar" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="110"/>
+        </StackPanel>
+      </Border>
+    </Grid>
     <Grid x:Name="ovRep" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
       <Border Width="580" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
         <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>
@@ -2841,7 +2852,7 @@ $TimerMod.Add_Tick({
 function Show-AvisoTermino {
     $nom = $ModInfo[$script:ModActual].T
     if (-not $Win.IsActive) { try { Show-Aviso -Titulo "McKay System: terminó $nom" -Texto "$($txtModFin.Text)" } catch {} }
-    if ($ovDlg.Visibility -eq 'Visible' -or $ovRep.Visibility -eq 'Visible') { return }
+    if ($ovDlg.Visibility -eq 'Visible' -or $ovRep.Visibility -eq 'Visible' -or $ovLic.Visibility -eq 'Visible') { return }
     $tit = if ($script:ModEstado -eq 'fin') { "$nom`: $($txtModFin.Text)" } else { "Terminó $nom" }
     Show-Dialogo -Titulo $tit -Texto 'Mientras tanto estabas en otra parte de la app.' -Si 'Ver el resultado' -No 'Después' -Icono 'E73E' -Tono 'Verde' -AlAceptar { Go-To $script:ModActual }
 }
@@ -2909,6 +2920,7 @@ $btnDlgNo.Add_Click({ Close-Dialogo; $script:DlgAccion = $null })
 $Win.Add_PreviewKeyDown({
     param($s, $e)
     if ($ovRep.Visibility -eq 'Visible' -and $ovDlg.Visibility -ne 'Visible' -and $e.Key -eq 'Escape') { $e.Handled = $true; $ovRep.Visibility = 'Collapsed' }
+    if ($ovLic.Visibility -eq 'Visible' -and $e.Key -eq 'Escape') { $e.Handled = $true; $ovLic.Visibility = 'Collapsed' }
 })
 $Win.Add_PreviewKeyDown({
     param($s, $e)
@@ -3102,7 +3114,16 @@ $btnRepEnviar.Add_Click({
         Show-Dialogo -Titulo 'No hay un programa de correo' -Texto "Copiamos el reporte. Mandalo desde tu correo a ${McKaySoporte}: pegalo, o adjuntá el archivo que quedó en tu Escritorio." -Si 'Abrir Gmail' -No 'Listo' -Icono 'E715' -Tono 'Ambar' -AlAceptar { Open-GmailReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo }
     }
 })
-$btnLicencias.Add_Click({ $l = Join-Path $AppDir 'licencias'; if (Test-Path $l) { Start-Process explorer.exe $l } else { Start-Process "https://github.com/$McKayRepo/tree/main/app/licencias" } })
+function Show-Licencia {
+    $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
+    $t = $null; try { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) } } catch {}
+    if (-not $t) { $t = "McKay System · © 2026 Juan. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor.`r`n`r`nDesinstalar a fondo © Marcin Szeniak, Apache 2.0" }
+    $txtLicTexto.Text = $t.Trim()
+    $ovLic.Visibility = 'Visible'
+    $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()
+}
+$btnLicencias.Add_Click({ Show-Licencia })
+$btnLicCerrar.Add_Click({ $ovLic.Visibility = 'Collapsed' })
 . (Join-Path $AppDir 'ui\Version.ps1')
 if ($McKayStore) {
     # Desde Microsoft Store: la Store actualiza sola; no se busca en GitHub ni se cambia de versión a mano
