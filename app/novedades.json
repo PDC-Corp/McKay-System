@@ -1,5 +1,12 @@
 ﻿[
   {
+    "Version": "3.6.4",
+    "Fecha": "2026-12-14",
+    "Cambios": [
+      "Licencia más clara y corta: uso, restricciones, garantía, Microsoft Store y privacidad."
+    ]
+  },
+  {
     "Version": "3.6.3",
     "Fecha": "2026-12-14",
     "Cambios": [

@@ -3117,7 +3117,7 @@ $btnRepEnviar.Add_Click({
 function Show-Licencia {
     $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
     $t = $null; try { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) } } catch {}
-    if (-not $t) { $t = "McKay System · © 2026 Juan. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor.`r`n`r`nDesinstalar a fondo © Marcin Szeniak, Apache 2.0" }
+    if (-not $t) { $t = "McKay System · © 2026 Juan. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor.`r`n`r`nMcKay System no recopila ni envía datos personales." }
     $txtLicTexto.Text = $t.Trim()
     $ovLic.Visibility = 'Visible'
     $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()

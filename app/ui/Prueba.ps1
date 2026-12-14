@@ -59,7 +59,7 @@ Probar 'Reportar un problema' {
 }
 Probar 'Créditos y licencia' {
     Show-Pagina 'Acerca'; Show-Licencia
-    if ($ovLic.Visibility -ne 'Visible' -or $txtLicTexto.Text -notmatch 'LICENCIA ORI' -or $txtLicTexto.Text -notmatch 'Marcin Szeniak') { throw [System.Management.Automation.MethodException]::new('La licencia no se muestra completa dentro de la app') }
+    if ($ovLic.Visibility -ne 'Visible' -or $txtLicTexto.Text -notmatch 'LICENCIA ORI' -or $txtLicTexto.Text -notmatch 'no recopila') { throw [System.Management.Automation.MethodException]::new('La licencia no se muestra completa dentro de la app') }
     $btnLicCerrar.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     if ($ovLic.Visibility -ne 'Collapsed') { throw [System.Management.Automation.MethodException]::new('El botón Cerrar de la licencia no cierra el cuadro') }
 }

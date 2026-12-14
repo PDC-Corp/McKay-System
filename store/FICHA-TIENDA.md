@@ -140,7 +140,7 @@ Texto de cada captura (opcional): "Tu PC de un vistazo", "Un puntaje de salud co
 
 ## Revisión de derechos (hecha antes de publicar)
 
-- **Código propio:** todo es de Juan (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0). Eso está permitido mientras se mantenga el aviso: está en `app/licencias` y en Acerca de.
+- **Código propio:** todo es de Juan (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0). Eso está permitido mientras se mantenga el aviso: el crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias`.
 - **Logo, pantalla de carga e íconos:** son dibujos propios. Los íconos de la app son los de Windows (Segoe Fluent Icons), que vienen con el sistema.
 - **Nombres:** "McKay" es un apellido común. El color Dédalo y la Licencia Orión usan nombres de la mitología griega. En la ficha, la página y la app no se nombran series, personajes ni marcas ajenas, y así tiene que seguir.
 - **Marcas de terceros:** Windows, Microsoft Defender, Cloudflare, Google y los fabricantes aparecen solo para decir con qué funciona la app o adónde lleva un enlace. Es un uso descriptivo y no da a entender que la recomienden.

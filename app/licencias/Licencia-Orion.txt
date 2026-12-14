@@ -1,83 +1,43 @@
 LICENCIA ORIÓN 1.0
 McKay System
-
-Copyright (c) 2026 Juan. Todos los derechos reservados.
-
-McKay System (el programa, su código, su nombre, su logo, su página y sus textos) es
-una obra de Juan, creada con la asistencia de Claude, un asistente de inteligencia
-artificial de Anthropic. Los derechos de autor son de Juan.
-
-El código está a la vista para que cualquiera pueda revisar qué hace el programa
-en su PC. Que se pueda leer no quiere decir que se pueda cambiar ni reutilizar.
+© 2026 Juan. Todos los derechos reservados.
 
 
-1. QUÉ PODÉS HACER, SIN PEDIR PERMISO
+1. USO
 
-   a. Instalar y usar McKay System gratis, en todas tus PC, y en las de otras
-      personas para ayudarlas.
-   b. Leer y revisar el código para entender qué hace.
-   c. Compartir los enlaces oficiales (la página juancelularmotog-hash.github.io/McKay-System,
-      el repositorio github.com/juancelularmotog-hash/McKay-System y la ficha de McKay System
-      en Microsoft Store) o copias SIN MODIFICAR, completas y con esta licencia, sin cobrar por ellas.
+   Podés instalar y usar McKay System gratis, en tus equipos y en los de otras
+   personas para ayudarlas. Podés compartir los enlaces oficiales (la página de
+   McKay System y su ficha en Microsoft Store) o copias sin modificar, completas
+   y sin cobrar por ellas.
 
 
-2. QUÉ NO PODÉS HACER SIN AUTORIZACIÓN ESCRITA DE JUAN
+2. RESTRICCIONES
 
-   a. Modificar el programa o cualquier parte del código.
-   b. Publicar, distribuir o compartir versiones modificadas.
-   c. Usar partes del código, los textos, el nombre "McKay System" o el logo en
-      otros programas o proyectos.
-   d. Vender el programa, cobrar por él o incluirlo en un producto pago.
-   e. Quitar o cambiar este aviso de derechos de autor y esta licencia.
+   Sin autorización escrita del autor no podés:
 
-   Las propuestas de cambios (issues o pull requests en GitHub) son bienvenidas,
-   pero solo pasan a formar parte de McKay System si Juan las aprueba.
+   a. Modificar el programa ni ninguna de sus partes.
+   b. Distribuir versiones modificadas.
+   c. Usar su código, textos, nombre o logo en otros programas o proyectos.
+   d. Venderlo, cobrar por él o incluirlo en un producto pago.
+   e. Quitar o cambiar este aviso.
 
 
-3. CÓDIGO DE TERCEROS
+3. SIN GARANTÍA
 
-   Desinstalar a fondo © Marcin Szeniak, Apache 2.0
-
-   La búsqueda de restos de programas desinstalados (app/core/BuscaRestos.cs: puntaje
-   de confianza y comparación de nombres) está adaptada de Bulk Crap Uninstaller,
-   https://github.com/Klocman/Bulk-Crap-Uninstaller, Copyright (c) Marcin Szeniak,
-   con licencia Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0). El texto
-   completo de esa licencia está en Apache-2.0.txt, en esta misma carpeta.
-
-   Se tomó como base UninstallTools/Junk/Confidence, CommonDriveJunkScanner.cs,
-   SoftwareRegKeyScanner.cs y KlocTools/Tools/Sift4.cs. Cambios hechos: se tradujo a
-   C# 5 sin LINQ para que compile dentro de Windows PowerShell 5.1, se redujo a lo
-   necesario, los motivos se escribieron en castellano y se agregaron reglas propias
-   para no ofrecer carpetas del sistema ni de controladores.
-
-   Esa parte sigue bajo su propia licencia: esta licencia no limita los derechos que
-   la licencia Apache 2.0 da sobre ese código.
+   McKay System se entrega "tal como está", sin garantías. El autor no se hace
+   responsable por daños o pérdidas derivados de su uso. Antes de aplicar
+   cambios importantes, hacé una copia de tus archivos.
 
 
-4. SIN GARANTÍA
+4. MICROSOFT STORE
 
-   McKay System se entrega "tal como está", sin garantías de ningún tipo. Juan no
-   se hace responsable por daños o pérdidas que resulten de usarlo. Antes de
-   aplicar cambios importantes, hacé una copia de tus archivos.
-
-
-5. MICROSOFT STORE
-
-   La copia que se instala desde Microsoft Store se rige por esta licencia y, además, por
-   las condiciones de uso de la Store. Si alguna de esas condiciones da más derechos al
-   usuario, prevalecen para esa copia.
+   La copia instalada desde Microsoft Store se rige también por las condiciones
+   de la Store. Si alguna da más derechos al usuario, prevalece para esa copia.
 
 
-6. PRIVACIDAD
+5. PRIVACIDAD
 
-   McKay System no recopila ni envía datos personales. El detalle está en
-   https://juancelularmotog-hash.github.io/McKay-System/privacidad.html
-
-
-7. VERSIONES ANTERIORES
-
-   Las versiones hasta la 3.0.0 se publicaron con licencia MIT. Esta licencia
-   rige desde la versión 3.1.0.
+   McKay System no recopila ni envía datos personales.
 
 
-Para pedir autorización: abrí un issue en el repositorio de GitHub.
+Contacto y autorizaciones: mckaysystem.soporte@gmail.com

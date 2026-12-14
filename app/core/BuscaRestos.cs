@@ -7,7 +7,7 @@
 //   - KlocTools/Tools/Sift4.cs (comparación de nombres)
 // Cambios respecto del original: traducido y reducido a C# 5 (sin LINQ) para que compile con el
 // Add-Type de Windows PowerShell 5.1, motivos en castellano y reglas de exclusión propias.
-// Detalle de licencias de terceros: app/licencias/Licencia-Orion.txt (sección 3) y Apache-2.0.txt.
+// Texto completo de la licencia Apache 2.0: app/licencias/Apache-2.0.txt.
 using System;
 using System.Collections.Generic;
 using System.IO;

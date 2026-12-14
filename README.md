@@ -69,7 +69,7 @@ app/
   McKaySystem.ps1              la app (WPF)
   McKaySystem.ico              ícono de la app y de los accesos directos
   logo.png                  logo (pantalla de carga, barra de título y Acerca de)
-  licencias\                Licencia Orión 1.0 (con el aviso de terceros) y texto de Apache 2.0
+  licencias\                Licencia Orión 1.0 y texto de Apache 2.0
   ui\                       partes de la ventana (Inicio, Qué ocupa el disco, versión, prueba automática)
   ..\store\               paquete y ficha para Microsoft Store (FICHA-TIENDA.md, identidad.json, ArmarMsix.ps1)
   core\Elevado.ps1          ayudante que corre una sección con permisos de administrador
@@ -111,7 +111,7 @@ Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliad
 Se distribuye con la **Licencia Orión 1.0** (ver `LICENSE`): se puede usar gratis y leer el código, pero no se puede modificar, reutilizar ni redistribuir modificado sin autorización escrita de Juan. Las versiones hasta la 3.0.0 salieron con licencia MIT.
 La búsqueda de restos de **Desinstalar a fondo** (`app/core/BuscaRestos.cs`) está adaptada de
 [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller), de Marcin Szeniak, con licencia Apache 2.0.
-El aviso está en la sección 3 de la licencia y el texto de Apache 2.0 en `app/licencias/`.
+El crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias/`.
 
 ## Cómo se publica una versión
 
