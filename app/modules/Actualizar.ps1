@@ -5,9 +5,9 @@
     Analizar: programas con fallas de seguridad conocidas o sin soporte,
               componentes que algún programa pidió y no están (Visual C++, .NET,
               WebView2: solo si hay evidencia de que faltan), programas con
-              versión nueva (winget), firmas de Defender y la opción de volver a
-              la versión anterior de lo que se actualizó. Windows Update no se
-              toca: de eso ya se encarga Windows solo.
+              versión nueva (winget) y firmas de Defender. Volver a la versión
+              anterior de algo que se actualizó se hace desde el Historial de
+              cambios. Windows Update no se toca: de eso ya se encarga Windows solo.
     Ejecutar: instala solo lo marcado. Lo que desmarcás queda recordado y la
               próxima vez aparece sin marcar. Cada actualización queda anotada
               (versiones.json) para poder volver atrás.
@@ -193,20 +193,12 @@ if ($Modo -eq 'Analizar') {
         Add-Item -Id 'link:winget' -Grupo 'Programas' -Titulo 'Instalar winget (Instalador de aplicación)' -Detalle 'Hace falta para actualizar programas. Se instala gratis desde la Microsoft Store.' -Url 'ms-windows-store://pdp/?productid=9NBLGGH4NNS1' -Marcado $false
     }
 
-    # 4. Defender y volver atrás
+    # 4. Defender
     Paso 'Revisando las firmas de Microsoft Defender' $pasos
     $mp = $null; try { $mp = Get-MpComputerStatus -ErrorAction Stop } catch {}
     if ($mp) {
         $edad = [math]::Round(((Get-Date) - $mp.AntivirusSignatureLastUpdated).TotalHours)
         Add-Item -Id 'defender' -Grupo 'Seguridad' -Titulo 'Firmas de Microsoft Defender' -Detalle ("Última actualización hace {0} horas" -f $edad) -Marcado ($edad -ge 12)
-    }
-    if ($winget) {
-        $hace = (Get-Date).AddDays(-60)
-        $ult = @{}
-        foreach ($r in (Get-Versiones)) { try { if ([datetime]$r.Fecha -ge $hace) { $ult[$r.Id] = $r } } catch {} }
-        foreach ($r in $ult.Values) {
-            Add-Item -Id "volver:$($r.Id)|$($r.Antes)" -Grupo 'Volver a la versión anterior' -Titulo ("{0}: volver de la {1} a la {2}" -f $r.Nombre, $r.Despues, $r.Antes) -Detalle ("Se actualizó el {0:dd/MM/yyyy}. Marcalo solo si la versión nueva te trae problemas; después McKay System no lo vuelve a actualizar hasta que lo marques de nuevo." -f [datetime]$r.Fecha) -Marcado $false
-        }
     }
     Publish-Items
     Write-McKayLog 'Actualizar' ("Análisis: {0}" -f (Plural $Items.Count 'ítem' 'ítems'))
@@ -325,7 +317,7 @@ foreach ($id in @(@($Ids | Where-Object { $_ -like 'fix:*' }) + @($Ids | Where-O
     Write-McKayLog 'Actualizar' ("{0}: código {1}" -f $pkg, $code)
 }
 
-# 4. Volver a la versión anterior
+# 4. Volver a la versión anterior (lo pide el Historial de cambios; este módulo ya no lo ofrece en su lista)
 foreach ($id in ($Ids | Where-Object { $_ -like 'volver:*' })) {
     $pkg, $ver = $id.Substring(7) -split '\|', 2
     Paso "Volviendo $pkg a la versión $ver" $total
