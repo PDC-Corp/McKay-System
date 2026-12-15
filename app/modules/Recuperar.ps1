@@ -216,9 +216,9 @@ if ($Modo -eq 'Analizar') {
     $nVer = 0
     $vols = @{}
     foreach ($v in @(Get-CimInstance Win32_Volume -ErrorAction SilentlyContinue)) { if ($v.DriveLetter) { $vols["$($v.DeviceID)"] = "$($v.DriveLetter)" } }
-    $sombras = @(Get-CimInstance Win32_ShadowCopy -ErrorAction SilentlyContinue | Where-Object { $vols.ContainsKey("$($_.VolumeName)") } | Sort-Object InstallDate -Descending)
+    $copiasWin = @(Get-CimInstance Win32_ShadowCopy -ErrorAction SilentlyContinue | Where-Object { $vols.ContainsKey("$($_.VolumeName)") } | Sort-Object InstallDate -Descending)
     $porRelativa = @{}
-    foreach ($sc in $sombras) {
+    foreach ($sc in $copiasWin) {
         $letra = $vols["$($sc.VolumeName)"]
         if (-not @($discos | Where-Object { $_.DeviceID -eq $letra }).Count) { continue }
         $link = Open-Sombra "$($sc.DeviceObject)"
@@ -243,7 +243,7 @@ if ($Modo -eq 'Analizar') {
         }
     }
     Close-Sombras
-    Log "   En copias de Windows: $nVer ($($sombras.Count) copias revisadas)"
+    Log "   En copias de Windows: $nVer ($($copiasWin.Count) copias revisadas)"
 
     # --- 4. En el disco: archivos borrados que todavía figuran
     $nRec = 0; $nParte = 0; $nNo = 0
