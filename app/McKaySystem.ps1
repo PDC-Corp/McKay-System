@@ -1730,7 +1730,7 @@ $Xaml = @'
                     <TextBlock Text="Cómo te saluda" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                       <TextBox x:Name="txtAjNombre" Foreground="{{INK}}" CaretBrush="{{INK}}" Width="220" Height="30" Padding="8,5,8,0" FontSize="13" BorderBrush="{{LINE}}" Background="{{SUR}}" VerticalContentAlignment="Top"/>
-                      <TextBlock Text="vacío = el nombre de Windows · un guion (-) = sin nombre" Style="{StaticResource Mute}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                      <TextBlock Text="Vacío: tu nombre de Windows. Un guion (-): sin nombre." Style="{StaticResource Mute}" FontSize="12" VerticalAlignment="Center" Margin="10,0,0,0" MaxWidth="250" TextWrapping="Wrap"/>
                     </StackPanel>
                   </Grid>
                   <Grid Margin="0,10,0,0">
