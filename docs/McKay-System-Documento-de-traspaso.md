@@ -2,7 +2,7 @@
 
 - **Autor y dueño del proyecto:** Juan (Buenos Aires, Argentina)
 - **Fecha de este documento:** 15 de diciembre de 2026
-- **Versión actual de la app:** 3.6.4 publicada en GitHub; la 3.6.5 está lista en la rama `ajustes-3.6.5`, esperando que Juan diga que se publique. En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
+- **Versión actual de la app:** 3.6.5 (publicada en GitHub el 15/12/2026). En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
 
 **Para qué sirve este documento:** guardar en un solo lugar qué es McKay System, cómo está hecho, qué decisiones se tomaron, cómo trabajamos con Claude y en qué estado quedó. Sirve para retomar el proyecto en una conversación nueva, con otra cuenta o con otra IA. La sección 13 trae un mensaje listo para pegar.
 
@@ -118,7 +118,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **Módulos en runspaces**, para que la ventana no se congele.
 - **Motor común** (`core/Tareas.ps1`): analizar → lista marcable → aplicar → registrar. `Get-TamanoCarpeta -SoloBorrables` mide sin contar archivos en uso.
 - **Partes en C#** compiladas al vuelo: `core/Escaner.cs` y `core/BuscaRestos.cs`.
-- **`core/Common.ps1`:** `$McKayVersion`, `$McKayRepo` (`PDC-Corp/McKay-System`), `$McKayWeb`, `$McKaySoporte`, `$McKayStore`, ajustes, registro (`Write-McKayLog`) y `Start-PSOculto`.
+- **`core/Common.ps1`:** `$McKayVersion`, `$McKayRepo` (`PDC-Corp/McKay-System`), `$McKayWeb`, `$McKaySoporte`, `$McKayBuzon` (URL del buzón de reportes), `$McKayStore`, ajustes, registro (`Write-McKayLog`) y `Start-PSOculto`.
 - **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 10 minutos sin pedidos. El lado de la ventana es `core/ElevadoCliente.ps1`. Errores: `PERMISO_NEGADO` (la persona canceló el aviso de Windows) y `SIN_ELEVACION|...` (Windows no dejó: rechazo instantáneo, error al lanzar, el ayudante no arrancó o arrancó sin permisos y dejó `sin_permisos`).
 - **Reportar un problema:** `core/Reporte.ps1` arma el informe, oculta datos personales, revisa los adjuntos (`Test-AdjuntoReporte`) y arma el envío (`New-EnvioReporte`). La ventana lo manda al buzón en otro hilo; si falla o `$McKayBuzon` está vacío, usa el correo de la persona (mailto o Gmail).
 - **Rueda del mouse:** `PreviewMouseWheel` de la ventana + `$TimerRueda` en `McKaySystem.ps1`; las listas con estilo `Lista` usan `CanContentScroll=False`.
@@ -208,8 +208,8 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 ## 12. Pendientes
 
-- **3.6.5:** publicada en GitHub el 15/12/2026. El buzón está activado y probado (llegan los reportes de la app). Falta: en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
-- **Partner Center:** cambiar el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.4 y enviar.
+- **Partner Center (3.6.5):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.5 (ya verificado: versión 3.6.5.0, identidad correcta) y enviar. El buzón ya está activado y probado.
+- Probar la 3.6.5 en la PC donde Optimizar fallaba (el arreglo y el aviso de permisos).
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.
 - "Qué ocupa el disco" sigue mandando a la papelera (se dejó así a propósito; cambiarlo solo si Juan lo pide).
