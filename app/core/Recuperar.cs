@@ -227,7 +227,10 @@ namespace McKay
 
         static void RevisarCabecera(RecLector L, RecArchivo a)
         {
-            if (a.Recuperable <= 0) return;
+            // Si el lugar figura como usado, igual se mira: a veces el comienzo del original sigue ahí
+            // (el lugar se marcó pero todavía no se escribió encima) y algo se puede rescatar
+            bool intento = a.Recuperable <= 0 && a.Residente == null && a.Tramos.Count > 0 && a.Motivo.Contains("ocupó ese lugar");
+            if (a.Recuperable <= 0 && !intento) return;
             byte[] cab;
             int n;
             if (a.Residente != null) { cab = a.Residente; n = (int)Math.Min(a.Residente.Length, Math.Min(4096, a.Tamano)); }
@@ -241,6 +244,16 @@ namespace McKay
                 try { L.Leer(t.Inicio, cab, 0, n); } catch { return; }
             }
             a.Estado = Juzgar(cab, n, a.Extension);
+            if (intento)
+            {
+                if (a.Estado == "sano")
+                {
+                    a.Recuperable = 5;
+                    a.Motivo = "El lugar figura como usado por otro archivo, pero el comienzo del original sigue ahí. Se puede intentar: en fotos y PDF a veces se rescata una parte.";
+                }
+                else a.Estado = "";
+                return;
+            }
             if (a.Estado == "vacio")
             {
                 a.Recuperable = 0;
@@ -834,6 +847,27 @@ namespace McKay
             return l.ToArray();
         }
 
+        uint ElegirInicio(uint bajo, RecArchivo a)
+        {
+            uint mejor = bajo; int puntos = -1;
+            long n = Math.Max(1, (a.Tamano + cluster - 1) / cluster);
+            for (uint k = 0; k <= (maxCluster >> 16); k++)
+            {
+                uint c = bajo + (k << 16);
+                if (!Valido(c)) continue;
+                long fin = Math.Min((long)c + n - 1, (long)maxCluster), libres = 0;
+                for (long x = c; x <= fin; x++) if (Libre((uint)x)) libres++;
+                int p = (int)(100 * libres / n);
+                int cant = (int)Math.Min(4096, Math.Min(a.Tamano, cluster));
+                byte[] cab = new byte[cant];
+                try { L.Leer(Pos(c), cab, 0, cant); } catch { continue; }
+                string j = Recupera.Juzgar(cab, cant, a.Extension);
+                if (j == "sano") p += 200; else if (j == "distinto" || j == "vacio") p -= 50;
+                if (p > puntos) { puntos = p; mejor = c; }
+            }
+            return mejor;
+        }
+
         static byte Suma(byte[] n)
         {
             byte s = 0;
@@ -887,7 +921,12 @@ namespace McKay
                 RecArchivo a = new RecArchivo { Sistema = "FAT32", Unidad = unidad, Nombre = nombre, Carpeta = ruta, Tamano = tam };
                 a.Fecha = Recupera.Max(Recupera.FechaDos(((uint)BitConverter.ToUInt16(d, o + 24) << 16) | BitConverter.ToUInt16(d, o + 22)),
                                        Recupera.FechaDos(((uint)BitConverter.ToUInt16(d, o + 16) << 16) | BitConverter.ToUInt16(d, o + 14)));
+                if (a.Carpeta.Length == 0) a.Carpeta = "\\";
                 if (!Recupera.PasaBasico(a, f) || !Recupera.PasaCarpeta(a, f)) continue;
+                // Windows, al borrar en FAT32, pone en cero la parte alta del número del primer lugar del archivo.
+                // En pendrives grandes eso apunta a otro lado: se prueban las posibilidades y se elige la que
+                // está libre y empieza como ese tipo de archivo.
+                if (del && (cl >> 16) == 0 && maxCluster > 0xFFFF) cl = ElegirInicio(cl, a);
                 Contiguo(a, cl);
                 res.Add(a);
             }
@@ -1064,7 +1103,7 @@ namespace McKay
                 }
                 if (!del && !borrada) continue;
                 if (tam <= 0) continue;
-                RecArchivo a = new RecArchivo { Sistema = "exFAT", Unidad = unidad, Nombre = nombre, Carpeta = ruta, Tamano = tam };
+                RecArchivo a = new RecArchivo { Sistema = "exFAT", Unidad = unidad, Nombre = nombre, Carpeta = ruta.Length == 0 ? "\\" : ruta, Tamano = tam };
                 a.Fecha = Recupera.Max(Recupera.FechaDos(BitConverter.ToUInt32(d, o - 32 * sec + 8)), Recupera.FechaDos(BitConverter.ToUInt32(d, o - 32 * sec + 12)));
                 if (!Recupera.PasaBasico(a, f) || !Recupera.PasaCarpeta(a, f)) continue;
                 Lugar(a, primero, cont);

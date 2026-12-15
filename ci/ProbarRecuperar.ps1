@@ -172,6 +172,36 @@ foreach ($fs in 'NTFS', 'FAT32', 'exFAT') {
     catch { Falla "$($fs): $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     finally { Remove-DiscoPrueba -Ruta $vhd }
 }
+# ===================== FAT32 en un pendrive grande =====================
+# Windows, al borrar en FAT32, pone en cero la parte alta del primer lugar del archivo. En un disco chico no se nota;
+# acá el archivo queda más allá del lugar 65.536 (como en cualquier pendrive de varios GB).
+Write-Host '== FAT32 con los archivos lejos del principio (pendrive grande)'
+$vhd = Join-Path $env:TEMP 'mckay-rec-fat-lejos.vhd'
+try {
+    $L = New-DiscoPrueba -Ruta $vhd -Formato FAT32 -TamanoMB 420 -Etiqueta 'LEJOS'
+    $st = [IO.File]::Create("$($L):\relleno.bin"); $buf = New-Object byte[] (1MB)
+    try { for ($i = 0; $i -lt 300; $i++) { $st.Write($buf, 0, $buf.Length) } } finally { $st.Dispose() }
+    $lejos = @{ 'Foto lejos.jpg' = (New-Contenido -Ext jpg -Tamano 2100000 -Semilla 41); 'Apunte lejos.pdf' = (New-Contenido -Ext pdf -Tamano 480000 -Semilla 42) }
+    foreach ($k in $lejos.Keys) { [IO.File]::WriteAllBytes("$($L):\$k", $lejos[$k]) }
+    Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
+    foreach ($k in $lejos.Keys) { Remove-Item -LiteralPath "$($L):\$k" -Force }
+    Dismount-DiscoPrueba -Ruta $vhd; Mount-DiscoPrueba -Ruta $vhd -Letra $L
+    $res = @([McKay.Recupera]::Buscar($L, (New-Object McKay.RecFiltro)))
+    foreach ($k in $lejos.Keys) {
+        $r = @($res | Where-Object { $_.Nombre -eq $k })[0]
+        if (-not $r) { Falla "FAT32 lejos: no encontró '$k'."; continue }
+        Write-Host ("         {0} · {1} · {2}% · {3} · carpeta '{4}'" -f $r.Nombre, $r.Clave, $r.Recuperable, $r.Estado, $r.Carpeta)
+        if ([long](($r.Clave -split ':')[1]) -le 65535) { Write-Host "::warning::FAT32 lejos: '$k' quedó antes del lugar 65.536; la prueba no cubre el caso." }
+        if ($r.Carpeta -ne '\') { Falla "FAT32 lejos: '$k' en la raíz debería decir carpeta '\' (dice '$($r.Carpeta)')." }
+        if ($r.Recuperable -ne 100 -or $r.Estado -ne 'sano') { Falla "FAT32 lejos: '$k' dice $($r.Recuperable) % ($($r.Estado)): $($r.Motivo)"; continue }
+        $dest = Join-Path $salida "lejos-$k"
+        [void][McKay.Recupera]::Copiar($r, $dest)
+        if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($dest)) -ne [Convert]::ToBase64String($lejos[$k])) { Falla "FAT32 lejos: '$k' recuperado no es idéntico." } else { Bien "$k (lejos del principio) recuperado idéntico" }
+    }
+}
+catch { Falla "FAT32 lejos: $($_.Exception.Message) | $("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- ')" }
+finally { Remove-DiscoPrueba -Ruta $vhd }
+
 # ===================== El módulo completo (lo que usa la ventana) =====================
 Write-Host '== Módulo Recuperar archivos'
 $mod = Join-Path $raiz 'app\modules\Recuperar.ps1'

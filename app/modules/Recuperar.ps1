@@ -277,7 +277,7 @@ if ($Modo -eq 'Analizar') {
                 Add-Item -Id $id -Grupo 'Borrados que se pueden recuperar' -Titulo $a.Nombre -Detalle "$txt $($a.Motivo)".Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $orden
             } elseif ($a.Recuperable -gt 0) {
                 $nParte++
-                Add-Item -Id $id -Grupo 'Borrados que se recuperan en parte' -Titulo $a.Nombre -Detalle "Estaba en $donde. $fecha Se recupera alrededor del $($a.Recuperable) %. $($a.Motivo) Puede que no abra, o que abra con partes dañadas.".Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $orden
+                Add-Item -Id $id -Grupo 'Borrados que se recuperan en parte' -Titulo $a.Nombre -Detalle "Estaba en $donde. $fecha $(if ($a.Recuperable -le 5) { 'Se puede intentar.' } else { "Se recupera alrededor del $($a.Recuperable) %." }) $($a.Motivo) Puede que no abra, o que abra con partes dañadas.".Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $orden
             } else {
                 $nNo++
                 Add-Item -Id "info:no|$l|$($a.Clave)" -Grupo 'Borrados que ya no se pueden recuperar' -Titulo $a.Nombre -Detalle "Estaba en $donde. $fecha $($a.Motivo)".Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $orden -Oculto $true
