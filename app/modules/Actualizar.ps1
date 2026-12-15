@@ -56,9 +56,9 @@ function Get-ComponentesFaltantes {
     $res = @{}
     $desde = (Get-Date).AddDays(-30)
     $eventos = @()
-    $eventos += @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1023, 1026; StartTime = $desde } -MaxEvents 400 -ErrorAction SilentlyContinue)
-    $eventos += @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'SideBySide'; StartTime = $desde } -MaxEvents 100 -ErrorAction SilentlyContinue)
-    $eventos += @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 26; StartTime = $desde } -MaxEvents 100 -ErrorAction SilentlyContinue)
+    $eventos += @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1023, 1026; StartTime = $desde } -MaxEvents 400 -ErrorAction Stop })
+    $eventos += @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; ProviderName = 'SideBySide'; StartTime = $desde } -MaxEvents 100 -ErrorAction Stop })
+    $eventos += @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; Id = 26; StartTime = $desde } -MaxEvents 100 -ErrorAction Stop })
     $vc = @{ '140' = '2015+'; '120' = '2013'; '110' = '2012'; '100' = '2010' }
     foreach ($e in $eventos) {
         $m = "$($e.Message)"

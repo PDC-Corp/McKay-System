@@ -167,7 +167,7 @@ function Get-MedicionGuardada {
 function Get-ImpactoArranque {
     $res = [pscustomobject]@{ Arranques = 0; Promedio = 0; Minimo = 0; Maximo = 0; Elementos = @{} }
     $log = 'Microsoft-Windows-Diagnostics-Performance/Operational'
-    $boots = @(Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 100 } -MaxEvents 10 -ErrorAction SilentlyContinue)
+    $boots = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 100 } -MaxEvents 10 -ErrorAction Stop })
     $tiempos = New-Object System.Collections.Generic.List[double]
     foreach ($b in $boots) {
         try { $x = [xml]$b.ToXml(); $v = ($x.Event.EventData.Data | Where-Object { $_.Name -eq 'BootTime' } | Select-Object -First 1).'#text'; if ($v) { $tiempos.Add([double]$v) } } catch {}
@@ -179,7 +179,7 @@ function Get-ImpactoArranque {
         $res.Maximo = ($tiempos | Measure-Object -Maximum).Maximum
     }
     $tipos = @{ 101 = 'Programa'; 102 = 'Driver'; 103 = 'Servicio'; 106 = 'Tarea de fondo'; 109 = 'Dispositivo' }
-    $ev = @(Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 101, 102, 103, 106, 109; StartTime = (Get-Date).AddDays(-60) } -MaxEvents 400 -ErrorAction SilentlyContinue)
+    $ev = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 101, 102, 103, 106, 109; StartTime = (Get-Date).AddDays(-60) } -MaxEvents 400 -ErrorAction Stop })
     $acum = @{}
     foreach ($e in $ev) {
         try {

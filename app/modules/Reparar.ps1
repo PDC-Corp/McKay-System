@@ -42,11 +42,11 @@ if ($Modo -eq 'Analizar') {
     Paso 'Revisando el disco' 3
     [void](Invoke-Externo 'fsutil.exe' "dirty query $env:SystemDrive" -Silencioso)
     $sucio = ($script:SalidaExterna -join ' ') -match '(?i)\bis dirty|est. desfasad|est. marcad|sucio'
-    $evNtfs = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Ntfs', 'Microsoft-Windows-Ntfs'; Id = 55, 98, 137, 140; StartTime = (Get-Date).AddDays(-30) } -MaxEvents 20 -ErrorAction SilentlyContinue).Count
+    $evNtfs = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Ntfs', 'Microsoft-Windows-Ntfs'; Id = 55, 98, 137, 140; StartTime = (Get-Date).AddDays(-30) } -MaxEvents 20 -ErrorAction Stop }).Count
     Add-Item -Id 'chkdsk' -Grupo 'Disco' -Titulo "Revisar el disco $env:SystemDrive (chkdsk /scan)" -Detalle $(if ($sucio -or $evNtfs) { "Windows registró $(Plural $evNtfs 'aviso' 'avisos') del sistema de archivos en el último mes." } else { 'Sin avisos recientes del sistema de archivos. Revisión en línea, sin reiniciar.' }) -Tamano '2-10 min' -Marcado ([bool]($sucio -or $evNtfs))
 
     Paso 'Revisando Windows Update, la red y la Tienda' 3
-    $wuErr = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WindowsUpdateClient'; Id = 20; StartTime = (Get-Date).AddDays(-30) } -MaxEvents 50 -ErrorAction SilentlyContinue).Count
+    $wuErr = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WindowsUpdateClient'; Id = 20; StartTime = (Get-Date).AddDays(-30) } -MaxEvents 50 -ErrorAction Stop }).Count
     Add-Item -Id 'wu_reset' -Grupo 'Windows Update' -Titulo 'Reiniciar los componentes de Windows Update' -Detalle $(if ($wuErr -ge 3) { "Hubo $wuErr instalaciones fallidas en 30 días: esto suele destrabarlas." } else { 'Usalo si las actualizaciones fallan o se quedan trabadas.' }) -Tamano '1 min' -Marcado ($wuErr -ge 3)
     Add-Item -Id 'red' -Grupo 'Red' -Titulo 'Reparar la conexión de red' -Detalle 'Reinicia Winsock y TCP/IP y limpia la caché DNS. Usalo si no anda internet. Hay que reiniciar después.' -Tamano '1 min' -Marcado $false
     Add-Item -Id 'store' -Grupo 'Microsoft Store' -Titulo 'Reparar la Microsoft Store' -Detalle 'Limpia la caché de la Tienda. Usalo si no descarga o no abre.' -Tamano '1 min' -Marcado $false

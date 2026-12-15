@@ -98,6 +98,11 @@ function Start-PSOculto { param([string]$Script, [string]$Argumentos = '', [swit
     }
 }
 
+# Corre algo y, si falla, sigue de largo sin cortar todo. Hace falta con Get-WinEvent: cuando un
+# registro de Windows está apagado o no existe, corta todo el análisis aunque se le pida seguir
+# ("The parameter is incorrect"), y en muchas PCs esos registros vienen apagados.
+function Invoke-SinCorte { param([scriptblock]$Bloque) try { & $Bloque } catch {} }
+
 function Write-McKayLog { param([string]$Modulo, [string]$Texto)
     try {
         $f = Join-Path $McKayDatos ('logs\{0:yyyy-MM}.log' -f (Get-Date))

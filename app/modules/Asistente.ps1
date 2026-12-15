@@ -187,7 +187,7 @@ if ($Modo -eq 'Analizar') {
             'calor' {
                 if (-not $top) { $top = Get-TopProcesos }
                 foreach ($p in ($top.Cpu | Where-Object { $_.Cpu -ge 15 })) { Nota-Proceso $g $p 'El procesador trabajando sin parar es lo que más calienta. Cerralo si no lo usás.' }
-                $thr = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Processor-Power'; Id = 37; StartTime = (Get-Date).AddDays(-14) } -MaxEvents 500 -ErrorAction SilentlyContinue).Count
+                $thr = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Processor-Power'; Id = 37; StartTime = (Get-Date).AddDays(-14) } -MaxEvents 500 -ErrorAction Stop }).Count
                 if ($thr) { Nota $g "El procesador tuvo que bajar la velocidad $thr veces en 2 semanas" 'Lo hace para no recalentarse: los disipadores o ventiladores no están enfriando bien. Una limpieza de polvo y cambio de pasta térmica lo arregla.' "$thr veces" }
                 $plan = ((& powercfg.exe /getactivescheme) -join ' ')
                 if ($esNotebook -and $plan -match '(?i)8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c|alto rendimiento|high performance|ultimate') { Arreglo 'asis:plan_equilibrado' $g 'Pasar el plan de energía a Equilibrado' 'En una notebook, Alto rendimiento la calienta sin necesidad.' $true }
@@ -195,23 +195,23 @@ if ($Modo -eq 'Analizar') {
             }
             'cuelga' {
                 $desde = (Get-Date).AddDays(-30)
-                $ev = @(Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1002; StartTime = $desde } -MaxEvents 500 -ErrorAction SilentlyContinue | Where-Object { $_.ProviderName -in 'Application Error', 'Application Hang' })
+                $ev = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000, 1002; StartTime = $desde } -MaxEvents 500 -ErrorAction Stop } | Where-Object { $_.ProviderName -in 'Application Error', 'Application Hang' })
                 foreach ($grp in ($ev | Group-Object { $_.Properties[0].Value } | Sort-Object Count -Descending | Select-Object -First 5)) { Nota $g "$($grp.Name) falló o se colgó $(Plural $grp.Count 'vez' 'veces') en el último mes" 'Actualizalo (módulo Actualizar) o reinstalalo. Si son muchos programas distintos, el problema es de Windows o de hardware.' "$($grp.Count)" }
                 if (-not $ev.Count) { Nota $g 'Windows no registró programas que se cerraran o colgaran en 30 días' 'Si se te cuelga la PC entera (no un programa), revisá también la opción de pantallazo azul.' }
-                $whea = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; StartTime = $desde } -MaxEvents 100 -ErrorAction SilentlyContinue).Count
+                $whea = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WHEA-Logger'; StartTime = $desde } -MaxEvents 100 -ErrorAction Stop }).Count
                 if ($whea) { Nota $g "$(Plural $whea 'error' 'errores') de hardware en el último mes" 'Pueden venir de la RAM, el procesador o la temperatura.' }
                 Traer 'Reparar' 'dism' $g; Traer 'Reparar' 'sfc' $g
                 Arreglo 'asis:memtest' $g 'Probar la memoria RAM' 'Abre el Diagnóstico de memoria de Windows: elegís reiniciar ahora o la próxima vez. Tarda unos 15 minutos.' ($whea -gt 0)
                 Traer 'Drivers' 'wu:*' "$g · drivers nuevos"
             }
             'pantallazo' {
-                $bs = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WER-SystemErrorReporting'; Id = 1001; StartTime = (Get-Date).AddDays(-90) } -MaxEvents 50 -ErrorAction SilentlyContinue)
+                $bs = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-WER-SystemErrorReporting'; Id = 1001; StartTime = (Get-Date).AddDays(-90) } -MaxEvents 50 -ErrorAction Stop })
                 foreach ($e in ($bs | Select-Object -First 5)) {
                     $cod = if ($e.Message -match '0x[0-9a-fA-F]{8}') { $matches[0].ToLower() } else { '' }
                     $exp = if ($CodigosBSOD.ContainsKey($cod)) { $CodigosBSOD[$cod] } else { 'Código poco común: buscalo junto con el modelo de tu PC.' }
                     Nota $g ("Pantallazo azul del {0:dd/MM HH:mm}, código {1}" -f $e.TimeCreated, $cod) $exp
                 }
-                $kp = @(Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 41; StartTime = (Get-Date).AddDays(-90) } -MaxEvents 100 -ErrorAction SilentlyContinue).Count
+                $kp = @(Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-Power'; Id = 41; StartTime = (Get-Date).AddDays(-90) } -MaxEvents 100 -ErrorAction Stop }).Count
                 if (-not $bs.Count -and $kp) { Nota $g "Se apagó de golpe $(Plural $kp 'vez' 'veces') en los últimos 3 meses sin pantallazo" 'Sin pantalla azul suele ser alimentación (fuente, cargador, batería) o temperatura, no software.' }
                 if (-not $bs.Count -and -not $kp) { Nota $g 'No hay pantallazos ni apagones registrados en 90 días' 'Si te pasó hace poco y no aparece, puede que Windows no haya llegado a guardarlo.' }
                 Traer 'Drivers' 'wu:*' "$g · drivers nuevos"
@@ -219,7 +219,7 @@ if ($Modo -eq 'Analizar') {
                 Arreglo 'asis:memtest' $g 'Probar la memoria RAM' 'Muchos pantallazos son por la RAM. Abre el Diagnóstico de memoria de Windows.' ([bool]($bs | Where-Object { $_.Message -match '0x0000001a|0x00000050|0x00000139' }))
             }
             'arranque' {
-                $b = Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 } -MaxEvents 1 -ErrorAction SilentlyContinue
+                $b = Invoke-SinCorte { Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100 } -MaxEvents 1 -ErrorAction Stop }
                 if ($b) {
                     $x = [xml]$b.ToXml(); $d = @{}; foreach ($n in @($x.Event.EventData.Data)) { $d[$n.Name] = $n.'#text' }
                     Nota $g ("Último arranque medido: {0:N0} segundos" -f ([double]$d['BootTime'] / 1000)) ("Del {0:dd/MM/yyyy}. Hasta el escritorio: {1:N0} s; carga de programas después: {2:N0} s." -f $b.TimeCreated, ([double]$d['MainPathBootTime'] / 1000), ([double]$d['BootPostBootTime'] / 1000)) ("{0:N0} s" -f ([double]$d['BootTime'] / 1000))
