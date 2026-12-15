@@ -3,6 +3,8 @@
     "Version": "3.8.2",
     "Fecha": "2026-12-15",
     "Cambios": [
+      "Nueva búsqueda a fondo en Recuperar archivos: encuentra fotos, PDF, documentos de Office, videos, audios y planos por su contenido, aunque ya no quede el nombre, incluso en un pendrive formateado.",
+      "También busca en el Historial de archivos de Windows, si alguna vez lo activaste en un disco externo.",
       "Recuperar archivos encuentra mucho mejor lo borrado en pendrives y tarjetas grandes.",
       "Cuando un archivo figura como pisado pero su comienzo sigue ahí, ahora te deja intentar recuperarlo.",
       "Los archivos que estaban sueltos en el pendrive muestran bien dónde estaban."

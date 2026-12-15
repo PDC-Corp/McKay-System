@@ -335,7 +335,8 @@ if ($Modo -eq 'Analizar') {
             foreach ($a in $tall) {
                 $extT = $a.Extension; $tn = if ($nombresTipo.ContainsKey($extT)) { $nombresTipo[$extT] } else { 'Archivo' }
                 $cuenta[$extT] = 1 + [int]$cuenta[$extT]
-                $nom = if ($a.Fecha -gt [datetime]'1990-01-01') { "$tn del $($a.Fecha.ToString('yyyy-MM-dd HH.mm')).$extT" } else { "$tn recuperado $($cuenta[$extT]).$extT" }
+                $fem = $tn -match '^(Foto|Imagen|Planilla|Presentación)'
+                $nom = if ($a.Fecha -gt [datetime]'1990-01-01') { "$tn del $($a.Fecha.ToString('yyyy-MM-dd HH.mm')).$extT" } else { "$tn $(if ($fem) { 'recuperada' } else { 'recuperado' }) $($cuenta[$extT]).$extT" }
                 $txt = "Encontrado por su contenido en el espacio libre de $($d.DeviceID). El nombre original no se conserva." + $(if ($a.Fecha -gt [datetime]'1990-01-01') { " La foto es del $(Format-FechaRec $a.Fecha)." } else { '' }) + " $($a.Motivo)"
                 $nRec++
                 Add-Item -Id "rec|$l|$($a.Clave)|$nom|" -Grupo 'Encontrados por su contenido (sin el nombre original)' -Titulo $nom -Detalle $txt.Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $(if ($a.Fecha -gt [datetime]'1990-01-01') { [long]$a.Fecha.ToString('yyyyMMdd') } else { 0 })
