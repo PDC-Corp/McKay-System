@@ -67,6 +67,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **Último análisis por sección:** si la persona se va a otra sección y vuelve, ve el último análisis con lo que había marcado. Si pasó más de 30 minutos o la PC se suspendió, no se muestra y, antes de aplicar, se pide analizar de nuevo. Nunca se aplica nada en base a un análisis viejo.
 - **Permisos en la versión de la Store:** no se usan trucos para pedir permisos (se descartó lanzar PowerShell aparte y la capacidad `allowElevation`, que la Store casi nunca aprueba). Si Windows no deja pedirlos, la app muestra una guía con dibujos para abrirla como administrador y, desde ahí, las secciones que lo necesitan muestran un aviso chico con "Ver cómo". No aparece cada vez que se abre la app.
 - **Ícono en el escritorio (Store):** se ofrece una sola vez, la primera vez que se abre; nunca se crea sin preguntar. También está en Ajustes. La versión de la página ya lo crea al instalar.
+- **Recuperar archivos (desde la 3.8.0):** primero las preguntas (qué buscás, cuándo lo borraste, dónde estaba, en qué disco), todas con «No sé»; elegir una opción concreta desmarca el «No sé» de esa pregunta y al revés. Busca en este orden: lo que sigue en la papelera, copias automáticas (AutoCAD .bak/.sv$, Word/Excel/PowerPoint), copias de Windows (versiones anteriores) y recién después lee el disco. **Solo lee:** nunca escribe en el disco revisado. Lo que se rescata del disco se guarda **siempre en otro disco o pendrive** (la app no deja elegir el mismo y, si no hay otro, pide conectar un pendrive). De cada archivo dice si se recupera entero, en parte o ya no; los que ya no, quedan escondidos con un botón para verlos. En SSD avisa con honestidad que probablemente solo quedó el nombre. No se descarga ningún programa de terceros: el código es propio (la parte NTFS basada en ntfstool, MIT).
 - **Novedades (`app/novedades.json`):** se escriben para el usuario. Se cuenta lo que gana ("Optimizar funciona mejor en..."), no el error que había ("ya no se corta", "salían en negro"). Nada interno: GitHub, repositorio, licencias técnicas, ayudantes, registros, pruebas. Los arreglos chicos van juntos como "mejoras". Frases cortas y sin tecnicismos.
 
 **Funciones que se descartaron a propósito:** instalar apps en lote, respaldo, llevar en pendrive, antivirus de terceros, copia de programas entre PCs, más cachés estilo BleachBit, temperaturas con LibreHardwareMonitor, y "programas que no abrís hace meses".
@@ -84,6 +85,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - Créditos: "McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."
 - **Marca:** en la app, la web, la licencia, el instalador y el copyright de la Store va **PDC**. En la Store el editor sigue siendo "juangates" hasta que Juan decida cambiarlo en Partner Center (Configuración de la cuenta › Nombre del editor). Si lo cambia: Microsoft revisa la cuenta de nuevo, y hay que poner el nombre nuevo en `PublisherDisplayName` de `store/identidad.json` y subir un paquete nuevo; `Name` y `Publisher` (CN) no cambian, así que la app sigue siendo la misma para quien ya la tiene.
 - Atribución obligatoria (Apache 2.0), con este texto exacto: **"Desinstalar a fondo © Marcin Szeniak, Apache 2.0"**. El código adaptado (`core/BuscaRestos.cs`) se deja como está.
+- Atribución de Recuperar archivos (MIT): **"Recuperar archivos © thewhiteninja (ntfstool), MIT · Firmas de archivos de Foremost, dominio público"**. El texto de la licencia MIT va en `app/licencias/MIT-ntfstool.txt` (lo exige la licencia). PhotoRec, RecuperaBit y Kickass Undelete son GPL: solo se tomaron ideas, nada de código.
 - "Ver licencias" muestra el texto **dentro de la app** (no abre carpetas ni el Bloc de notas).
 
 **Nombres y derechos**
@@ -114,6 +116,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 | Desinstalar a fondo | Programas, apps de la Store, juegos de Steam, componentes ocultos. Busca restos con un puntaje de confianza adaptado de Bulk Crap Uninstaller (Apache 2.0) |
 | Mantenimiento completo | Punto de restauración y después Seguridad, Actualizar, Limpiar, Optimizar, Reparar Windows y Drivers, en el orden del menú. Deja marcado solo lo recomendado: de Optimizar, solo publicidad, sugerencias y privacidad de Windows (inicio, apps de fondo, apps de Windows, IA, Edge y efectos van sin marcar); de Limpiar, todo menos restos de programas; de Actualizar, todo menos quitar o volver atrás; de Reparar, DISM, SFC, chkdsk y Windows Update |
 | Historial de cambios | Todo lo que cambió la app, con vuelta atrás (incluye volver a la versión anterior de lo actualizado) |
+| Recuperar archivos | Archivos borrados (también de la papelera vaciada) en discos NTFS, pendrives y tarjetas FAT32/exFAT, con nombre, carpeta y % recuperable; papelera, copias automáticas de AutoCAD/Office y copias de Windows. Filtros por tipo, fecha, carpeta y disco, con buscador por nombre en los resultados |
 | Ficha técnica | Página imprimible: arriba un resumen para cambiar o sumar partes (qué RAM comprar y cuánta entra, discos y conexiones M.2/SATA, zócalo, placa, ranuras, Wi-Fi, USB, requisitos de Windows 11) y después el detalle de cada componente. La batería solo aparece en notebooks |
 | Ajustes | Se abre desde "Ajustes" abajo del menú o la ⓘ de arriba. Ajustes (saludo, qué abrir, colores, avisos, ícono en el escritorio en la Store), Actualizaciones, Tus datos, Ayuda y soporte (reportar un problema, guía de bienvenida, página de soporte) y Créditos y licencias |
 
@@ -128,6 +131,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **`core/Common.ps1`:** `$McKayVersion`, `$McKayRepo` (`PDC-Corp/McKay-System`), `$McKayWeb`, `$McKaySoporte`, `$McKayBuzon` (URL del buzón de reportes), `$McKayStore`, ajustes, registro (`Write-McKayLog`) y `Start-PSOculto`.
 - **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 10 minutos sin pedidos. El lado de la ventana es `core/ElevadoCliente.ps1`. Errores: `PERMISO_NEGADO` (la persona canceló el aviso de Windows) y `SIN_ELEVACION|...` (Windows no dejó: rechazo instantáneo, error al lanzar, el ayudante no arrancó o arrancó sin permisos y dejó `sin_permisos`).
 - **Reportar un problema:** `core/Reporte.ps1` arma el informe, oculta datos personales, revisa los adjuntos (`Test-AdjuntoReporte`) y arma el envío (`New-EnvioReporte`). La ventana lo manda al buzón en otro hilo; si falla o `$McKayBuzon` está vacío, usa el correo de la persona (mailto o Gmail).
+- **Recuperar archivos:** `core/Recuperar.cs` (C# 5) abre la unidad en crudo (`\\.\X:`, solo lectura) y busca borrados: NTFS recorre la `$MFT` (con su lista de atributos si la tabla está muy partida) y mira el `$Bitmap` para el % recuperable; reconoce los pares `$R`/`$I` de la papelera vaciada y devuelve el nombre original y la fecha exacta; FAT32 y exFAT recorren las carpetas (en FAT32 se supone el archivo junto, y los nombres cortos 8.3 pierden la primera letra). Antes de mostrar, lee los primeros bytes y compara con la firma del tipo (si son ceros = SSD que ya lo borró). `modules/Recuperar.ps1`: fase `Elegir` (preguntas) y fase `Resultados`; Ids `rec|X|clave|nombre|carpeta`, `papelera|ruta $R`, `copia|ruta|ext nueva`, `version|dispositivo|ruta relativa` y `destino:carpeta` al aplicar. Las copias de Windows se abren con un acceso temporal (`mklink /d` en TEMP, se cierra con `rmdir` sin `/s`). La búsqueda corre con permisos: la ventana le pasa los datos de la persona (`ctx:sid`, `ctx:temp`, `ctx:appdata`, `ctx:local`, `ctx:carpeta:clave:ruta`) para no usar los de otra cuenta de administrador.
 - **Rueda del mouse:** `PreviewMouseWheel` de la ventana + `$TimerRueda` en `McKaySystem.ps1`; las listas con estilo `Lista` usan `CanContentScroll=False`.
 - **Lanzador `McKay System.exe`** (`lanzador/McKaySystem.cs`, C# 5): sin argumentos abre la app sin consola; `--ps <script> [--esperar]` corre un script oculto; `--instalar` es el instalador (baja el zip, verifica SHA256, copia a `%LOCALAPPDATA%\McKaySystem\app`).
 - **Modo Store:** `$McKayStore` es verdadero si corre desde `WindowsApps` o con `MCKAY_STORE=1`. No consulta GitHub ni ofrece actualizar.
@@ -149,10 +153,10 @@ app/
   version.txt           versión; cambiarla en main publica una versión nueva
   novedades.json        cambios de cada versión
   licencias/            Licencia-Orion.txt y Apache-2.0.txt (este último lo exige la licencia Apache)
-  core/                 Common, Tareas, Elevado, ElevadoCliente, Reporte, Escaner.cs, BuscaRestos.cs...
+  core/                 Common, Tareas, Elevado, ElevadoCliente, Reporte, Escaner.cs, BuscaRestos.cs, Recuperar.cs...
   modules/              un archivo por sección
   ui/                   Temas, Inicio, Espacio, Version, Prueba (prueba automática de la ventana)
-ci/                     Probar.ps1 y Modulo.ps1 (pruebas automáticas)
+ci/                     Probar.ps1, Modulo.ps1, ProbarRecuperar.ps1 y Disco.ps1 (discos virtuales de prueba)
 store/                  identidad, manifiesto, ArmarMsix.ps1, logos y FICHA-TIENDA.md
 .github/workflows/      pruebas.yml, publicar.yml, vista-previa.yml
 docs/                   este documento y otros
@@ -162,6 +166,7 @@ docs/                   este documento y otros
 
 - **`pruebas.yml`:** corre `ci/Probar.ps1` en un Windows de GitHub: sintaxis, C#, lanzador, ventana en los 3 temas, módulos y el ayudante con permisos. Para una rama se lanza a mano (workflow_dispatch).
 - **`publicar.yml`:** se dispara cuando cambia `app/version.txt` en `main`. Corre las pruebas, arma `McKay-System.zip`, `McKay-System.exe`, sus `.sha256` y `McKay-System-para-Store.msix`, y crea la etiqueta y el release solo.
+- **Recuperar archivos** se prueba con discos virtuales (VHD) que crea Windows con diskpart (`ci/Disco.ps1`): NTFS, FAT32 y exFAT. Se ponen archivos, se borran (algunos por la papelera, que se vacía), se busca, se recupera y se compara byte por byte con el original; se prueban los filtros, que no deje guardar en el mismo disco y que después de llenar el disco no prometa nada que salga roto. También el módulo completo con papelera, copia .bak de AutoCAD y una copia de Windows (sección 7 de `ci/Probar.ps1`).
 - **`vista-previa.yml`:** capturas de todas las pantallas (push a la rama `vista-previa`).
 
 **Cómo publicar una versión:** cambiar el código, sumar la entrada en `app/novedades.json` (arriba de todo), subir la versión en `app/version.txt` **y** en `$McKayVersion` de `core/Common.ps1`, y hacer push a `main`.
@@ -199,6 +204,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 | 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
+| 3.8.0 | Recuperar archivos (en la rama `recuperar-archivos`, sin publicar todavía) |
 | 3.7.0 | Menú en grupos (Revisar, Mantener, Reparar, Herramientas), Ajustes fijo abajo, guía de bienvenida, marca PDC, Ajustes y acerca de reordenado, textos nuevos para la Store y la web |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
@@ -217,6 +223,8 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - **Actualizar se cortaba con "op_Subtraction":** a veces Windows no informa la fecha de las firmas de Defender y `(Get-Date) - $null` corta todo. Desde la 3.7.0 se revisa que sea una fecha (Actualizar y Seguridad). `ci/Modulo.ps1` ahora muestra también la pila del error (línea real dentro del módulo).
 - **Listas que saltaban de golpe con la rueda:** el `ListBox` agrupado se desplazaba de a filas enteras. Se pasó a píxeles y con movimiento suave.
 - **Buzón: "No cuentas con el permiso para llamar a MailApp.sendEmail":** el permiso de Google quedó a medias (varias cuentas abiertas en Chrome mezclan la autorización). Se arregla borrando el acceso en myaccount.google.com/connections y ejecutando `probarCorreo` en una ventana de incógnito, marcando todas las casillas. Después de cambiar el código hay que publicar una **nueva versión** de la implementación. El buzón manda siempre a `DESTINO` (fijo) y devuelve el `detalle` del error.
+- **Variables de PowerShell que se pisan:** PowerShell no distingue mayúsculas de minúsculas en los nombres de variables: `$tipos` y `$Tipos`, o `$sombras` y `$script:Sombras`, son la misma. Pasó dos veces en Recuperar archivos. Usar nombres distintos de verdad. También: `@(@('a','b'))` se aplana; para una lista de una lista va `@(, @('a','b'))`.
+- **NTFS reusa enseguida el lugar en la tabla de lo recién borrado:** si después de borrar se crea otro archivo (por ejemplo, al mandar algo a la papelera), puede quedarse con el registro del borrado y se pierde su nombre. Es así en Windows; las pruebas borran primero lo de la papelera.
 - **"Optimizar no pide permisos" en algunas PCs:** Windows configurado para rechazar el pedido (o el control de cuentas apagado). Ahora se detecta y se explica cómo abrir la app como administrador.
 
 ## 12. Pendientes
@@ -225,6 +233,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - Probar la 3.7.0 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
 - En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.7.0.
 - Idea pendiente (Juan no la pidió todavía): análisis rápido de Defender opcional en Mantenimiento completo.
+- **Recuperar archivos, parte 2:** búsqueda por contenido (para lo que ya no figura en la tabla), con la idea de Foremost/Scalpel. Juan tiene que probar la parte 1 con un pendrive: copiar fotos, un video y un plano, borrarlos, vaciar la papelera y recuperarlos.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.
 - "Qué ocupa el disco" sigue mandando a la papelera (se dejó así a propósito; cambiarlo solo si Juan lo pide).
