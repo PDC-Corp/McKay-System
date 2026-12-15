@@ -66,7 +66,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - La rueda del mouse mueve las listas de a unos 40 píxeles y con suavidad (nada de saltar de a filas enteras).
 - **Último análisis por sección:** si la persona se va a otra sección y vuelve, ve el último análisis con lo que había marcado. Si pasó más de 30 minutos o la PC se suspendió, no se muestra y, antes de aplicar, se pide analizar de nuevo. Nunca se aplica nada en base a un análisis viejo.
 - **Permisos en la versión de la Store:** no se usan trucos para pedir permisos (se descartó lanzar PowerShell aparte y la capacidad `allowElevation`, que la Store casi nunca aprueba). Si Windows no deja pedirlos, la app muestra una guía con dibujos para abrirla como administrador y, desde ahí, las secciones que lo necesitan muestran un aviso chico con "Ver cómo". No aparece cada vez que se abre la app.
-- **Ícono en el escritorio (Store):** se ofrece una sola vez, la primera vez que se abre; nunca se crea sin preguntar. También está en Acerca de › Ajustes. La versión de la página ya lo crea al instalar.
+- **Ícono en el escritorio (Store):** se ofrece una sola vez, la primera vez que se abre; nunca se crea sin preguntar. También está en Ajustes. La versión de la página ya lo crea al instalar.
 - **Novedades (`app/novedades.json`):** se escriben para el usuario. Se cuenta lo que gana ("Optimizar funciona mejor en..."), no el error que había ("ya no se corta", "salían en negro"). Nada interno: GitHub, repositorio, licencias técnicas, ayudantes, registros, pruebas. Los arreglos chicos van juntos como "mejoras". Frases cortas y sin tecnicismos.
 
 **Funciones que se descartaron a propósito:** instalar apps en lote, respaldo, llevar en pendrive, antivirus de terceros, copia de programas entre PCs, más cachés estilo BleachBit, temperaturas con LibreHardwareMonitor, y "programas que no abrís hace meses".
@@ -115,7 +115,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 | Mantenimiento completo | Punto de restauración y después Seguridad, Actualizar, Limpiar, Optimizar, Reparar Windows y Drivers, en el orden del menú. Deja marcado solo lo recomendado: de Optimizar, solo publicidad, sugerencias y privacidad de Windows (inicio, apps de fondo, apps de Windows, IA, Edge y efectos van sin marcar); de Limpiar, todo menos restos de programas; de Actualizar, todo menos quitar o volver atrás; de Reparar, DISM, SFC, chkdsk y Windows Update |
 | Historial de cambios | Todo lo que cambió la app, con vuelta atrás (incluye volver a la versión anterior de lo actualizado) |
 | Ficha técnica | Página imprimible: arriba un resumen para cambiar o sumar partes (qué RAM comprar y cuánta entra, discos y conexiones M.2/SATA, zócalo, placa, ranuras, Wi-Fi, USB, requisitos de Windows 11) y después el detalle de cada componente. La batería solo aparece en notebooks |
-| Acerca de | Versión, ajustes (tema y nombre del saludo), Página, Privacidad, Ver licencias, "¿Algo no anduvo bien?" (reportar un problema directo a soporte, con correo opcional y capturas) |
+| Ajustes | Se abre desde "Ajustes" abajo del menú o la ⓘ de arriba. Ajustes (saludo, qué abrir, colores, avisos, ícono en el escritorio en la Store), Actualizaciones, Tus datos, Ayuda y soporte (reportar un problema, guía de bienvenida, página de soporte) y Créditos y licencias |
 
 **Puntaje:** cada hallazgo resta (FALLA 30, REVISAR 12, MEJORA 4). Por categoría: `100 · e^(-penalización/70)`. Total: Hardware 30 %, Windows 25 %, Seguridad 25 %, Rendimiento 20 %. Con alguna FALLA, el total no pasa de 69.
 
@@ -181,7 +181,7 @@ docs/                   este documento y otros
 
 ## 9. Licencia Orión 1.0 (versión actual, corta)
 
-Secciones: 1. Uso (gratis, en tus equipos y para ayudar a otros; compartir enlaces oficiales o copias sin modificar). 2. Restricciones (sin autorización no se modifica, no se distribuye modificado, no se reutiliza código/textos/nombre/logo, no se vende, no se quita el aviso). 3. Sin garantía. 4. Microsoft Store. 5. Privacidad ("McKay System no recopila ni envía datos personales."). Contacto: mckaysystem.soporte@gmail.com.
+Secciones: 1. Uso (gratis, en tus equipos y para ayudar a otros; compartir enlaces oficiales o copias sin modificar). 2. Restricciones (sin autorización no se modifica, no se distribuye modificado, no se reutiliza código/textos/nombre/logo, no se vende, no se quita el aviso). 3. Sin garantía. 4. Microsoft Store. 5. Privacidad ("McKay System no recopila datos personales. Solo se envía lo que vos elijas mandar desde «Reportar un problema»."). Titular: PDC. Contacto: mckaysystem.soporte@gmail.com.
 
 No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución está en Acerca de y `Apache-2.0.txt` sigue en el paquete).
 
@@ -223,7 +223,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 - **Partner Center (3.7.0):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.7.0 (ya verificado: versión 3.7.0.0, identidad correcta, editor "juangates") y enviar, con la descripción nueva de `store/FICHA-TIENDA.md`. Si Juan cambia antes el nombre de editor, hay que cambiar `PublisherDisplayName` en `store/identidad.json` y publicar una versión nueva. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
 - Probar la 3.7.0 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
-- En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.6.6.
+- En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.7.0.
 - Idea pendiente (Juan no la pidió todavía): análisis rápido de Defender opcional en Mantenimiento completo.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.
