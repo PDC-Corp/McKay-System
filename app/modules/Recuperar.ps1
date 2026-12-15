@@ -231,7 +231,9 @@ if ($Modo -eq 'Analizar') {
             $enSombra = $link + $rel
             if (-not (Test-Path -LiteralPath $enSombra)) { continue }
             foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $enSombra -Recurse -Force -File -ErrorAction SilentlyContinue | Select-Object -First 30000 })) {
-                $relF = $f.FullName.Substring($link.Length)
+                # (la carpeta temporal puede venir con nombre corto o largo: se corta después del nombre del acceso)
+                $hoja = Split-Path $link -Leaf
+                $relF = $f.FullName.Substring($f.FullName.IndexOf($hoja) + $hoja.Length)
                 if ($porRelativa.ContainsKey($relF)) { continue }
                 if (-not $sistema -and $relF -match '(?i)\\(AppData|\$Recycle\.Bin|Windows|Program Files[^\\]*|ProgramData)\\') { continue }
                 if (-not (Test-FiltroArchivo $f.Name $f.LastWriteTime $f.Length)) { continue }
@@ -262,6 +264,8 @@ if ($Modo -eq 'Analizar') {
         $f.IncluirSistema = $sistema
         $f.Maximo = 2000
         $res = @()
+        # Que lo borrado recién quede escrito en el disco antes de leerlo
+        try { Write-VolumeCache -DriveLetter $l -ErrorAction Stop } catch {}
         try { $res = @([McKay.Recupera]::Buscar($l, $f)) }
         catch { Add-Aviso "No se pudo revisar $($d.DeviceID): $($_.Exception.Message)" 'Buscar'; Log "   $($d.DeviceID): $($_.Exception.Message)"; continue }
         $esSsd = $ssd.ContainsKey($l) -and $ssd[$l]
@@ -302,7 +306,7 @@ if ($Modo -eq 'Analizar') {
 # Ejecutar: copiar lo marcado a la carpeta elegida
 Add-Type -Path (Join-Path $AppDir 'core\Recuperar.cs') -ErrorAction Stop
 $destBase = @($Ids | Where-Object { $_ -like 'destino:*' } | ForEach-Object { $_.Substring(8) })[0]
-$lista = @($Ids | Where-Object { $_ -notlike 'destino:*' })
+$lista = @($Ids | Where-Object { $_ -and $_ -notlike 'destino:*' })
 if (-not $destBase) { throw 'Falta la carpeta donde guardar lo recuperado.' }
 $dest = Join-Path $destBase ("Recuperado por McKay {0}" -f (Get-Date).ToString('yyyy-MM-dd HH.mm'))
 New-Item -ItemType Directory -Path $dest -Force -ErrorAction Stop | Out-Null

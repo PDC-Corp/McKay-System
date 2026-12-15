@@ -203,10 +203,11 @@ try {
         [IO.File]::WriteAllBytes("$($L):\$($x[0])\$($x[1])", $b); $orig[$x[1]] = $b
     }
     Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath "$($L):\Copias\Solo en copia.png" -Force
-    Remove-Item -LiteralPath "$($L):\Fotos\Borrada.jpg" -Force
+    # Primero a la papelera y después lo demás (si no, Windows reusa el lugar en la tabla de lo recién borrado)
     Add-Type -AssemblyName Microsoft.VisualBasic
     [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile("$($L):\Papelera\En la papelera.pdf", 'OnlyErrorDialogs', 'SendToRecycleBin')
+    Remove-Item -LiteralPath "$($L):\Copias\Solo en copia.png" -Force
+    Remove-Item -LiteralPath "$($L):\Fotos\Borrada.jpg" -Force
     Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
     Start-Sleep -Seconds 2
 
