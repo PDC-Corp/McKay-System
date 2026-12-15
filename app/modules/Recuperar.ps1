@@ -286,7 +286,7 @@ if ($Modo -eq 'Analizar') {
             Add-Item -Id "info:ssd$l" -Grupo 'Para tener en cuenta' -Titulo "El disco $($d.DeviceID) es SSD" -Detalle 'En los discos SSD, Windows le avisa al disco cuando borrás algo y el disco lo limpia enseguida. Por eso aparecen los nombres pero ya no el contenido. Lo que sí puede servir: la papelera, las copias automáticas y las copias de Windows de arriba, o una copia en OneDrive, Google Drive, un pendrive o el correo.' -Marcado $false
         }
     }
-    if (-not @($Items).Count) {
+    if ($Items.Count -eq 0) {
         Add-Item -Id 'info:nada' -Grupo 'Resultado' -Titulo 'No se encontró nada con lo que elegiste' -Detalle 'Probá con «No sé» en la fecha, la carpeta o el tipo, o buscá en otro disco. Si estaba en OneDrive, Google Drive o el correo, mirá también su papelera en la web.' -Marcado $false
     }
     Add-Item -Id 'info:como' -Grupo 'Cómo seguir' -Titulo 'Marcá lo que querés y tocá «Recuperar»' -Detalle 'Te va a pedir una carpeta para guardarlo. Lo que se rescata del disco se guarda en OTRO disco o en un pendrive: si se guarda en el mismo, puede pisar justo lo que querés recuperar. Mientras tanto, conviene no instalar ni descargar nada en ese disco.' -Marcado $false
