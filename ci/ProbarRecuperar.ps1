@@ -218,9 +218,9 @@ try {
 
     # 2. Buscar
     $s = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:todo', 'cuando:nose', 'donde:nose', "disco:$L") -Sync $s
-    $l = @($s.Items)
-    foreach ($i in $l) { Write-Host ("         [{0}] {1} · {2} · {3}" -f $i.Grupo, $i.Titulo, $i.Tamano, ($i.Id -split '\|')[0]) }
-    $q = { param($Tit, $Pref) @($l | Where-Object { $_.Titulo -eq $Tit -and $_.Id -like "$Pref*" })[0] }
+    $lst = @($s.Items)
+    foreach ($i in $lst) { Write-Host ("         [{0}] {1} · {2} · {3}" -f $i.Grupo, $i.Titulo, $i.Tamano, ($i.Id -split '\|')[0]) }
+    $q = { param($Tit, $Pref) @($lst | Where-Object { $_.Titulo -eq $Tit -and $_.Id -like "$Pref*" })[0] }
     $iRec = & $q 'Borrada.jpg' 'rec|'
     $iPap = & $q 'En la papelera.pdf' 'papelera|'
     $iCop = & $q 'Prueba McKay.bak' 'copia|'
@@ -229,7 +229,7 @@ try {
     if (-not $iPap) { Falla 'Módulo: no listó lo que sigue en la papelera.' } else { Bien 'papelera' }
     if (-not $iCop) { Falla 'Módulo: no listó la copia .bak de AutoCAD.' } else { Bien 'copia de AutoCAD' }
     if ($hayCopia) { if (-not $iVer) { Falla 'Módulo: no listó el archivo que está en la copia de Windows.' } else { Bien 'copia de Windows' }
-        if (@($l | Where-Object { $_.Titulo -eq 'Solo en copia.png' }).Count -gt 1) { Falla 'Módulo: el archivo de la copia de Windows aparece repetido.' } }
+        if (@($lst | Where-Object { $_.Titulo -eq 'Solo en copia.png' }).Count -gt 1) { Falla 'Módulo: el archivo de la copia de Windows aparece repetido.' } }
     if ($s.Fase -ne 'Resultados') { Falla "Módulo: la fase de resultados vino como '$($s.Fase)'." }
     $f2 = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:planos', 'cuando:nose', 'donde:nose', "disco:$L") -Sync $f2
     if (@($f2.Items | Where-Object { $_.Titulo -in 'Borrada.jpg', 'En la papelera.pdf' }).Count) { Falla 'Módulo: el filtro por tipo (planos) dejó pasar fotos o PDF.' } else { Bien 'filtro por tipo en el módulo' }
