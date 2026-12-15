@@ -94,7 +94,7 @@ function Get-CorreoReporte { param([string]$Descripcion, [string]$Seccion = '', 
     $d = "$Descripcion".Trim()
     if ($d.Length -gt 700) { $d = $d.Substring(0, 700) + '...' }
     $c = New-Object System.Text.StringBuilder
-    [void]$c.AppendLine('Hola Juan, te mando un problema que encontré en McKay System.')
+    [void]$c.AppendLine('Hola, les mando un problema que encontré en McKay System.')
     [void]$c.AppendLine('')
     [void]$c.AppendLine("Qué pasó: $(Hide-DatosPersonales $d)")
     [void]$c.AppendLine('')

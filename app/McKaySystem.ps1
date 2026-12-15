@@ -2,9 +2,9 @@
 <#
     MCKAY SYSTEM - aplicación principal
     --------------------------------
-    Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0
+    Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0
     (ver licencias\Licencia-Orion.txt): no se puede modificar ni redistribuir
-    modificado sin autorización escrita de Juan.
+    modificado sin autorización escrita de PDC.
 
     Ventana clara con estilo Windows 11 que reúne todos los módulos.
     Se abre desde el menú Inicio o con el comando de instalación:
@@ -1717,21 +1717,10 @@ $Xaml = @'
                   <Image x:Name="imgLogoAcerca" Width="64" Height="64" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                   <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
                     <TextBlock Text="McKay System" FontSize="24" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
-                    <TextBlock Text="Diagnóstico y mantenimiento de Windows, sin instalar nada raro." Style="{StaticResource Mute}" Margin="0,2,0,0"/>
+                    <TextBlock Text="Diagnóstico y mantenimiento para Windows, claro y seguro." Style="{StaticResource Mute}" Margin="0,2,0,0"/>
                     <TextBlock x:Name="txtVersion" Style="{StaticResource Mute}" FontSize="12" Margin="0,6,0,0"/>
                   </StackPanel>
                 </Grid>
-              </ContentControl>
-              <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
-                <StackPanel>
-                  <TextBlock Text="Actualizaciones" Style="{StaticResource H2}"/>
-                  <TextBlock x:Name="txtAct" Style="{StaticResource Mute}" Margin="0,3,0,12" Text="McKay System se descarga desde su página oficial. Podés ver si hay una versión nueva."/>
-                  <WrapPanel>
-                    <Button x:Name="btnBuscarAct" Style="{StaticResource BtnAcc}" Content="Buscar actualizaciones" Margin="0,0,8,0"/>
-                    <Button x:Name="btnInstalarAct" Style="{StaticResource Btn}" Content="Actualizar ahora" Visibility="Collapsed" Margin="0,0,8,0"/>
-                    <Button x:Name="btnVolverVer" Style="{StaticResource Btn}" Visibility="Collapsed"/>
-                  </WrapPanel>
-                </StackPanel>
               </ContentControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
@@ -1767,17 +1756,23 @@ $Xaml = @'
                     <TextBlock Text="Avisos de Windows" VerticalAlignment="Center"/>
                     <CheckBox x:Name="chkAjAvisos" Grid.Column="1" Content="Avisarme cuando termina una tarea larga"/>
                   </Grid>
-                  <Grid Margin="0,10,0,0">
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <TextBlock Text="Guía de bienvenida" VerticalAlignment="Center"/>
-                    <Button x:Name="btnVerGuia" Grid.Column="1" Style="{StaticResource Btn}" HorizontalAlignment="Left" Content="Verla de nuevo"/>
-                  </Grid>
                   <Grid x:Name="gridIconoEsc" Margin="0,10,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Ícono en el escritorio" VerticalAlignment="Center"/>
                     <Button x:Name="btnIconoEsc" Grid.Column="1" Style="{StaticResource Btn}" HorizontalAlignment="Left" Content="Crear ícono en el escritorio"/>
                   </Grid>
                   <TextBlock x:Name="txtAjGuardado" Style="{StaticResource Mute}" FontSize="12" Margin="0,10,0,0" Text="Los cambios se guardan solos."/>
+                </StackPanel>
+              </ContentControl>
+              <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
+                <StackPanel>
+                  <TextBlock Text="Actualizaciones" Style="{StaticResource H2}"/>
+                  <TextBlock x:Name="txtAct" Style="{StaticResource Mute}" Margin="0,3,0,12" TextWrapping="Wrap" Text="La app te avisa sola cuando hay una versión nueva. También podés buscarla ahora."/>
+                  <WrapPanel>
+                    <Button x:Name="btnBuscarAct" Style="{StaticResource BtnAcc}" Content="Buscar actualizaciones" Margin="0,0,8,0"/>
+                    <Button x:Name="btnInstalarAct" Style="{StaticResource Btn}" Content="Actualizar ahora" Visibility="Collapsed" Margin="0,0,8,0"/>
+                    <Button x:Name="btnVolverVer" Style="{StaticResource Btn}" Visibility="Collapsed"/>
+                  </WrapPanel>
                 </StackPanel>
               </ContentControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
@@ -1792,17 +1787,19 @@ $Xaml = @'
               </ContentControl>
               <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
-                  <TextBlock Text="¿Algo no anduvo bien?" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" Text="Contá qué pasó y le llega a soporte de McKay System, con los datos técnicos que hacen falta para arreglarlo. Dejar tu correo es opcional, antes de enviarlo podés ver todo lo que va, y no incluye tus archivos ni tu nombre de usuario."/>
+                  <TextBlock Text="Ayuda y soporte" Style="{StaticResource H2}"/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" TextWrapping="Wrap" Text="Si algo no funcionó como esperabas, contanos. El reporte lleva los datos técnicos necesarios para resolverlo; tu correo es opcional y podés revisar todo antes de enviarlo. Nunca incluye tus archivos ni tu nombre de usuario."/>
                   <WrapPanel>
-                    <Button x:Name="btnReportar" Style="{StaticResource Btn}" Content="Reportar un problema"/>
+                    <Button x:Name="btnReportar" Style="{StaticResource BtnAcc}" Content="Reportar un problema" Margin="0,0,8,8"/>
+                    <Button x:Name="btnVerGuia" Style="{StaticResource Btn}" Content="Ver la guía de bienvenida" Margin="0,0,8,8"/>
+                    <Button x:Name="btnSoporteWeb" Style="{StaticResource Btn}" Content="Página de soporte" Margin="0,0,8,8"/>
                   </WrapPanel>
                 </StackPanel>
               </ContentControl>
                             <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="McKay System · © 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
@@ -1965,7 +1962,14 @@ $Xaml = @'
       <Border Width="600" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
         <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>
         <StackPanel>
-          <TextBlock Text="Créditos y licencia" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Image x:Name="imgLogoLic" Width="48" Height="48" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
+              <TextBlock Text="McKay System" FontSize="18" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+              <TextBlock x:Name="txtLicVer" Style="{StaticResource Mute}" FontSize="12.5" Margin="0,2,0,0"/>
+            </StackPanel>
+          </Grid>
           <TextBox x:Name="txtLicTexto" Margin="0,14,0,0" Height="360" IsReadOnly="True" FontSize="12.5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="10,8" Foreground="{{INK}}" BorderBrush="{{LINE}}" Background="{{SUR}}"/>
           <Button x:Name="btnLicCerrar" Style="{StaticResource BtnAcc}" Content="Cerrar" HorizontalAlignment="Right" Margin="0,16,0,0" MinWidth="110"/>
         </StackPanel>
@@ -3003,6 +3007,7 @@ $btnBvSig.Add_Click({ if ($script:BvPaso -lt $Bienvenida.Count - 1) { $script:Bv
 $btnBvAtras.Add_Click({ if ($script:BvPaso -gt 0) { $script:BvPaso--; Show-PasoBienvenida } })
 $btnBvSaltar.Add_Click({ Close-Bienvenida })
 $btnVerGuia.Add_Click({ Show-Bienvenida })
+$btnSoporteWeb.Add_Click({ Start-Process ($McKayWeb.TrimEnd('/') + '/soporte.html') })
 # Solo la primera vez: la guía (y después el ícono); si no, las novedades de la versión
 function Show-AlAbrir {
     $a = Get-AjustesApp
@@ -3431,7 +3436,7 @@ $lstHist.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent,
 })
 
 # Acerca de
-$txtVersion.Text = "Versión $McKayVersion · Windows 10 y 11 · © 2026 Juan"
+$txtVersion.Text = "Versión $McKayVersion · Windows 10 y 11 · © 2026 PDC"
 $txtDatos.Text = "Los informes, el historial y el registro de acciones se guardan solo en esta PC, en $McKayDatos."
 $btnDatos.Add_Click({ Start-Process explorer.exe $McKayDatos })
 $btnLogs.Add_Click({ Start-Process explorer.exe (Join-Path $McKayDatos 'logs') })
@@ -3626,8 +3631,9 @@ $btnRepEnviar.Add_Click({
 function Show-Licencia {
     $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
     $t = $null; try { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) } } catch {}
-    if (-not $t) { $t = "McKay System · © 2026 Juan. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor.`r`n`r`nMcKay System no recopila ni envía datos personales." }
+    if (-not $t) { $t = "McKay System · © 2026 PDC. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Para modificarlo o redistribuirlo hace falta autorización de PDC.`r`n`r`nMcKay System no recopila datos personales." }
     $txtLicTexto.Text = $t.Trim()
+    $txtLicVer.Text = "Versión $McKayVersion · © 2026 PDC · Licencia Orión 1.0"
     $ovLic.Visibility = 'Visible'
     $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()
 }
@@ -3641,7 +3647,7 @@ if ($McKayStore) {
 }
 
 $btnBuscarAct.Add_Click({
-    $txtAct.Text = 'Consultando GitHub...'
+    $txtAct.Text = 'Buscando una versión nueva...'
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $rem = Get-VersionPublicada
@@ -3779,6 +3785,7 @@ try {
         $bmpLogo.BeginInit(); $bmpLogo.UriSource = New-Object System.Uri($lg); $bmpLogo.CacheOption = [System.Windows.Media.Imaging.BitmapCacheOption]::OnLoad; $bmpLogo.EndInit(); $bmpLogo.Freeze()
         $imgLogoBarra.Source = $bmpLogo
         if ($imgLogoAcerca) { $imgLogoAcerca.Source = $bmpLogo }
+        if ($imgLogoLic) { $imgLogoLic.Source = $bmpLogo }
     }
 } catch {}
 

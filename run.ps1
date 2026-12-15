@@ -197,7 +197,7 @@ namespace McKayInstalador {
         $txt = [ordered]@{
             DisplayName     = 'McKay System'
             DisplayVersion  = $ver
-            Publisher       = 'Juan (McKay System)'
+            Publisher       = 'PDC'
             DisplayIcon     = (Join-Path $destino 'McKaySystem.ico')
             InstallLocation = $base
             UninstallString = $(if ($hayExe) { "`"$exe`" --ps `"$des`"" } else { "`"$ps`" -NoProfile -ExecutionPolicy Bypass -Sta -WindowStyle Hidden -File `"$des`"" })

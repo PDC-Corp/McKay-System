@@ -1,5 +1,5 @@
 ﻿// MCKAY SYSTEM - "McKay System.exe": lanzador e instalador
-// Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0.
+// Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
 //
 // Un solo archivo con tres usos:
 //  1. Dentro de la carpeta de la app (al lado de McKaySystem.ps1): abre la app sin ninguna
@@ -36,8 +36,8 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyTitle("McKay System")]
 [assembly: System.Reflection.AssemblyProduct("McKay System")]
 [assembly: System.Reflection.AssemblyDescription("Diagnóstico y mantenimiento de Windows")]
-[assembly: System.Reflection.AssemblyCompany("Juan")]
-[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 Juan. Licencia Orión 1.0")]
+[assembly: System.Reflection.AssemblyCompany("PDC")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 PDC. Licencia Orión 1.0")]
 
 namespace McKay
 {
@@ -355,7 +355,7 @@ namespace McKay
                         foreach (string f in Directory.GetFiles(destino, "*", SearchOption.AllDirectories)) bytes += new FileInfo(f).Length;
                         k.SetValue("DisplayName", "McKay System");
                         k.SetValue("DisplayVersion", ver);
-                        k.SetValue("Publisher", "Juan (McKay System)");
+                        k.SetValue("Publisher", "PDC");
                         k.SetValue("DisplayIcon", ico);
                         k.SetValue("InstallLocation", baseDir);
                         k.SetValue("UninstallString", "\"" + exe + "\" --ps \"" + Path.Combine(destino, @"core\Desinstalar.ps1") + "\"");

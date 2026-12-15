@@ -64,56 +64,65 @@ McKay System
 
 ### Descripción corta (hasta 100 caracteres)
 
-Revisá tu PC, entendé qué tiene y arreglala con tu permiso. Gratis y sin publicidad.
+Diagnóstico y mantenimiento para Windows: claro, seguro y sin publicidad.
 
 ### Descripción
 
-McKay System revisa tu PC con Windows de punta a punta, te dice qué tiene en palabras simples y lo arregla solo cuando vos decís que sí. Todo lo que cambia se puede deshacer.
+(La Store muestra texto plano: los títulos van en mayúsculas, sin asteriscos.)
 
-**Sabé cómo está tu PC en un par de minutos.** El diagnóstico revisa el hardware, los discos y su salud, los drivers, Windows y la seguridad, y te da un puntaje de 0 a 100 con lo que conviene hacer primero.
+McKay System es una herramienta de diagnóstico y mantenimiento para Windows 10 y 11, pensada para que cualquier persona entienda qué tiene su PC y la mantenga en forma, sin riesgos.
 
-**Contale qué le pasa.** ¿Anda lenta, no hay internet, no se escucha, se calienta, tuvo un pantallazo azul? Marcás el síntoma y revisa solo eso, con arreglos de lo más simple a lo más profundo.
+Revisa el equipo de punta a punta, explica cada hallazgo en un lenguaje claro y aplica cambios solo cuando vos los aprobás. Cada cambio queda registrado y se puede deshacer.
 
-**Ves cada cambio antes de que pase.** Limpiar, optimizar, actualizar o reparar: siempre aparece la lista exacta y lo que podría ser tuyo viene desmarcado. Tus fotos, documentos y descargas nunca se tocan.
+DIAGNÓSTICO COMPLETO
+Hardware, salud de los discos, memoria, drivers, Windows y seguridad, resumidos en un puntaje de 0 a 100 con las acciones recomendadas en orden de prioridad.
 
-**Todo en una sola app:**
-- Diagnóstico con puntaje de salud e informe para guardar
-- ¿Qué le pasa a mi PC?, para revisar por síntoma
-- Limpieza de temporales, cachés y restos de programas
-- Optimización del arranque, de la publicidad y de las apps que sobran
-- Actualización de programas, empezando por los que tienen fallas de seguridad
-- Desinstalación a fondo, con todos los restos y un respaldo
-- Reparación de Windows con sus herramientas oficiales (DISM y SFC)
-- Drivers, seguridad, internet y red, rendimiento y qué ocupa el disco
-- Historial de cambios con su botón para volver atrás
-- Ficha técnica del equipo, ideal para vender o comprar una PC usada
+SOLUCIONES POR SÍNTOMA
+¿La PC está lenta, sin internet, sin sonido o se calienta? Elegís el síntoma y McKay System revisa solo eso, con soluciones de la más simple a la más profunda.
 
-**Pensada para no romper nada.** No tiene publicidad, cuentas ni versión paga. No envía tus datos a ningún lado. Pide permisos de administrador solo cuando aplicás algo que los necesita.
+VOS TENÉS EL CONTROL
+Antes de aplicar cualquier cambio ves la lista exacta y qué hace cada ítem. Lo que podría ser tuyo viene sin marcar, y tus documentos, fotos y descargas nunca se tocan.
+
+TODO EN UNA SOLA APP
+• Mantenimiento completo en un paso, con punto de restauración
+• Limpieza de archivos temporales, cachés y restos de programas
+• Actualización de programas, empezando por los que tienen fallas de seguridad
+• Optimización del arranque, la publicidad y la privacidad de Windows
+• Desinstalación a fondo, con respaldo de lo que se quita
+• Reparación de Windows con sus herramientas oficiales
+• Drivers, seguridad, rendimiento, internet y uso del disco
+• Ficha técnica del equipo, ideal para cambiar partes o vender la PC
+• Historial de cambios para volver atrás cuando quieras
+
+SIN SORPRESAS
+Gratis, sin publicidad, sin cuentas y sin versión paga. No recopila datos personales: todo queda en tu PC.
 
 ### Novedades de esta versión
 
-Usar el texto de `app/novedades.json` de la versión que se sube. Lo muestra también la página de Releases.
+Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un párrafo.
 
 ### Características (una por línea, hasta 20)
 
 - Diagnóstico completo con puntaje de salud de 0 a 100
-- Revisión por síntoma: lenta, sin internet, sin sonido, se calienta
-- Muestra cada cambio antes de hacerlo y todo se puede deshacer
-- Tus archivos personales nunca se tocan
+- Soluciones por síntoma: lenta, sin internet, sin sonido, se calienta
+- Mantenimiento completo en un paso, con punto de restauración
+- Cada cambio se revisa antes de aplicarlo y se puede deshacer
+- Tus documentos, fotos y descargas nunca se tocan
 - Limpieza de temporales, cachés y restos de programas
-- Optimización del arranque y de las apps que sobran
 - Actualización de programas con prioridad en seguridad
+- Optimización del arranque, la publicidad y la privacidad
 - Desinstalación a fondo con respaldo
-- Reparación de Windows con DISM y SFC
+- Reparación de Windows con sus herramientas oficiales
 - Revisión de drivers y de seguridad
-- Prueba de velocidad de internet y DNS
-- Ficha técnica para imprimir
-- Tres colores: Daedalus, Oscuro y Claro
-- Sin publicidad, sin cuentas y sin envío de datos
+- Prueba de velocidad de internet y comparación de DNS
+- Ficha técnica para cambiar partes o vender la PC
+- Guía de bienvenida y explicaciones claras en cada paso
+- Tres estilos visuales: Daedalus, Oscuro y Claro
+- Gratis, sin publicidad y sin cuentas
 
 ### Palabras clave (hasta 7)
 
-mantenimiento, limpiar PC, optimizar Windows, diagnóstico, reparar Windows, drivers, acelerar PC
+mantenimiento PC, limpiar PC, optimizar Windows, diagnóstico, reparar Windows, drivers, acelerar PC
 
 ### Capturas de pantalla
 
@@ -124,7 +133,7 @@ Usar las imágenes `tienda-daedalus*.png` de la vista previa de GitHub. Son de 1
 3. `tienda-daedalus-asistente.png`: ¿Qué le pasa a mi PC?
 4. `tienda-daedalus-limpiar.png`: Limpiar
 
-Texto de cada captura (opcional): "Tu PC de un vistazo", "Un puntaje de salud con lo que conviene hacer primero", "Revisá solo lo que le pasa", "Ves cada cambio antes de que pase".
+Texto de cada captura: "El estado de tu PC, de un vistazo", "Un puntaje de salud y qué hacer primero", "Soluciones según lo que le pasa", "Cada cambio, revisado antes de aplicarlo".
 
 ### Logos de la ficha
 
@@ -133,14 +142,14 @@ Texto de cada captura (opcional): "Tu PC de un vistazo", "Un puntaje de salud co
 
 ### Copyright y marca
 
-- **Copyright:** © 2026 Juan. Todos los derechos reservados.
+- **Copyright:** © 2026 PDC. Todos los derechos reservados.
 - **Información adicional de licencia:** Licencia Orión 1.0. Incluye código adaptado de Bulk Crap Uninstaller (Apache 2.0), detallado en la app, en Acerca de › Licencias.
 
 ---
 
 ## Revisión de derechos (hecha antes de publicar)
 
-- **Código propio:** todo es de Juan (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0). Eso está permitido mientras se mantenga el aviso: el crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias`.
+- **Código propio:** todo es de PDC (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0). Eso está permitido mientras se mantenga el aviso: el crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias`.
 - **Logo, pantalla de carga e íconos:** son dibujos propios. Los íconos de la app son los de Windows (Segoe Fluent Icons), que vienen con el sistema.
 - **Nombres:** "McKay" es un apellido común. El color Daedalus y la Licencia Orión usan nombres de la mitología griega. En la ficha, la página y la app no se nombran series, personajes ni marcas ajenas, y así tiene que seguir.
 - **Marcas de terceros:** Windows, Microsoft Defender, Cloudflare, Google y los fabricantes aparecen solo para decir con qué funciona la app o adónde lleva un enlace. Es un uso descriptivo y no da a entender que la recomienden.

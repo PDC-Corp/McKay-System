@@ -34,7 +34,7 @@ El nombre viene del científico Rodney McKay, de la serie *Stargate Atlantis*. A
 | Cuenta de GitHub | `PDC-Corp`. Hasta el 15/12/2026 se llamaba `juancelularmotog-hash` (ver sección 12) |
 | Microsoft Partner Center | Cuenta de desarrollador individual, nombre de editor **juangates** |
 | Identidad del paquete (Store) | Name `juangates.McKaySystem` · Publisher `CN=E1E7BD21-F030-4586-9138-F2354220F6D4` · PublisherDisplayName `juangates`. **No se cambia nunca** |
-| Copyright | © 2026 Juan (solo "Juan", sin apellido, por decisión propia) |
+| Copyright | © 2026 PDC (desde la 3.7.0; antes "Juan"). PDC es la marca con la que Juan publica |
 | Licencia | Licencia Orión 1.0 (propia, no es de código abierto). Hasta la 3.0.0 era MIT |
 
 Comando para instalar desde PowerShell:
@@ -58,7 +58,8 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **Volver atrás solo desde el Historial de cambios.** Optimizar y Actualizar no ofrecen deshacer en su propia lista.
 - **Sin funciones semanales ni programadas**, ni mantenimiento automático. Sin relleno.
 - La **batería nunca entra en el puntaje**.
-- El menú lateral queda con todas las secciones sueltas, **sin agrupar**.
+- **Menú lateral** (desde la 3.7.0): arriba Inicio, Mantenimiento completo y ¿Qué le pasa a mi PC?; **Revisar** (Diagnóstico, Rendimiento, Internet y red, Qué ocupa el disco); **Mantener** (Seguridad, Actualizar, Limpiar, Optimizar, Desinstalar a fondo); **Reparar** (Reparar Windows, Drivers); **Herramientas** (Historial de cambios, Ficha técnica). Mantener y Reparar siguen el orden del Mantenimiento completo. Abajo de todo, fijo, **"Ajustes y acerca de"** con engranaje; la ⓘ de arriba también queda.
+- **Guía de bienvenida:** 5 pasos cortos con Siguiente/Atrás/Saltar, solo la primera vez que se instala (a quien actualiza no se le muestra). Se vuelve a ver desde Ajustes › Ayuda y soporte.
 - La app no abre ninguna consola de PowerShell visible.
 - La app abre **sin** permisos de administrador. No se fuerza abrirla como administrador; Windows pide permiso cuando una tarea lo necesita, **una sola vez por sesión**. Si Windows no deja pedirlo (configuración de la PC), la app explica cómo abrirla con clic derecho → «Ejecutar como administrador».
 - **Reportar un problema** va directo a soporte por el buzón: el correo de la persona es opcional y solo se aceptan adjuntos PNG, JPG, .txt y .log (hasta 3, 4 MB cada uno, se revisa el contenido real). Si el buzón no responde, se abre el correo de la persona como antes.
@@ -78,8 +79,10 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 
 **Acerca de y créditos (decidido por Juan)**
 
-- Botones: Página, Privacidad y Ver licencias. **No** se muestra que es de código abierto, ni GitHub, ni Bulk Crap Uninstaller, ni "con la asistencia de Claude".
-- Créditos: "McKay System · © 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor."
+- Orden de la página: Ajustes, Actualizaciones, Tus datos, Ayuda y soporte (Reportar un problema, Ver la guía de bienvenida, Página de soporte), Créditos y licencias (Página, Privacidad, Ver licencias). "Ver licencias" lleva arriba el logo, la versión y "© 2026 PDC".
+- Botones de créditos: Página, Privacidad y Ver licencias. **No** se muestra que es de código abierto, ni GitHub, ni Bulk Crap Uninstaller, ni "con la asistencia de Claude".
+- Créditos: "McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."
+- **Marca:** en la app, la web, la licencia, el instalador y el copyright de la Store va **PDC**. En la Store el editor sigue siendo "juangates" hasta que Juan decida cambiarlo en Partner Center (Configuración de la cuenta › Nombre del editor). Si lo cambia: Microsoft revisa la cuenta de nuevo, y hay que poner el nombre nuevo en `PublisherDisplayName` de `store/identidad.json` y subir un paquete nuevo; `Name` y `Publisher` (CN) no cambian, así que la app sigue siendo la misma para quien ya la tiene.
 - Atribución obligatoria (Apache 2.0), con este texto exacto: **"Desinstalar a fondo © Marcin Szeniak, Apache 2.0"**. El código adaptado (`core/BuscaRestos.cs`) se deja como está.
 - "Ver licencias" muestra el texto **dentro de la app** (no abre carpetas ni el Bloc de notas).
 
@@ -196,6 +199,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 | 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
+| 3.7.0 | Menú en grupos (Revisar, Mantener, Reparar, Herramientas), Ajustes fijo abajo, guía de bienvenida, marca PDC, Ajustes y acerca de reordenado, textos nuevos para la Store y la web |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
 

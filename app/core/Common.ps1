@@ -1,11 +1,11 @@
 ﻿#requires -version 5.1
 <#
     MCKAY SYSTEM - funciones compartidas por la app y los módulos
-    Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0.
+    Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
 #>
 
-$McKayVersion = '3.6.6'
-$McKayCopyright = '© 2026 Juan · Licencia Orión 1.0'
+$McKayVersion = '3.7.0'
+$McKayCopyright = '© 2026 PDC · Licencia Orión 1.0'
 $McKayRepo    = 'PDC-Corp/McKay-System'
 $McKayWeb     = 'https://pdc-corp.github.io/McKay-System/'
 # Correo de soporte (también es a donde llegan los reportes de problemas)

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- McKay System para Microsoft Store. Lo completa store\ArmarMsix.ps1 con store\identidad.json y app\version.txt.
-     Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0. -->
+     Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0. -->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"

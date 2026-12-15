@@ -1,5 +1,16 @@
 ﻿[
   {
+    "Version": "3.7.0",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Menú más ordenado: Revisar, Mantener, Reparar y Herramientas, en el mismo orden que el Mantenimiento completo.",
+      "Los Ajustes ahora están siempre a mano, abajo a la izquierda.",
+      "Nueva guía de bienvenida la primera vez que abrís la app. La podés volver a ver cuando quieras desde Ajustes.",
+      "Ayuda y soporte en un solo lugar: reportar un problema, la guía y la página de soporte.",
+      "Ajustes y acerca de, más claro y prolijo."
+    ]
+  },
+  {
     "Version": "3.6.6",
     "Fecha": "2026-12-15",
     "Cambios": [

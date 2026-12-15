@@ -104,7 +104,7 @@ Datos (solo en tu PC): `%LOCALAPPDATA%\McKaySystem\` → `informes`, `historial`
 
 ## Créditos y licencias
 
-© 2026 Juan. Todos los derechos reservados. McKay System lo creó Juan, con la asistencia de Claude (Anthropic).
+© 2026 PDC. Todos los derechos reservados. McKay System es un proyecto de PDC, desarrollado con la asistencia de Claude (Anthropic).
 
 Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
 
