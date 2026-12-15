@@ -10,6 +10,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Probar discos virtuales
+      - name: Probar el motor con discos virtuales
         shell: powershell
-        run: .\ci\ProbarDisco.ps1
+        run: .\ci\ProbarRecuperar.ps1
