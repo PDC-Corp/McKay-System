@@ -326,7 +326,7 @@ namespace McKay {
 
 # --- Menú lateral en XAML ---------------------------------------------------
 $tplNav = '<RadioButton x:Name="nav@K" Tag="@K" Style="{StaticResource Nav}" GroupName="nav"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="ico@K" Style="{StaticResource Ico}" Text="&#x@I;" FontSize="15" Foreground="{{MUTE}}"/><TextBlock Grid.Column="1" Text="@T" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><Border x:Name="bdgB@K" Grid.Column="2" Background="{{CHIP}}" CornerRadius="9" Padding="7,1" VerticalAlignment="Center" Visibility="Collapsed"><TextBlock x:Name="bdg@K" FontSize="11" FontWeight="SemiBold" Foreground="{{MUTE}}"/></Border></Grid></RadioButton>'
-$navAjustes = $tplNav.Replace('@K', 'Acerca').Replace('@I', 'E713').Replace('@T', 'Ajustes y acerca de')
+$navAjustes = $tplNav.Replace('@K', 'Acerca').Replace('@I', 'E713').Replace('@T', 'Ajustes')
 $navXaml = foreach ($m in $Menu) {
     if ($m.G) { '<TextBlock Text="' + $m.G + '" Foreground="{{MUTE}}" FontSize="11.5" FontWeight="SemiBold" Margin="10,7,0,2"/>'; continue }
     $tplNav.Replace('@K', $m.K).Replace('@I', $m.I).Replace('@T', $m.T)
@@ -3327,7 +3327,7 @@ foreach ($m in $Menu) {
     $sub = if ($ModSub.ContainsKey($m.K)) { $ModSub[$m.K] } elseif ($m.K -eq 'Diag') { 'Puntaje de salud y qué hacer primero.' } else { 'Resumen de tu PC.' }
     $Busqueda.Add([pscustomobject]@{ Clave = $m.K; Titulo = $m.T; Sub = $sub; Icono = (Glifo $m.I); Texto = (Get-SinAcentos ($m.T + ' ' + $Claves[$m.K])) })
 }
-$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Ajustes y acerca de'; Sub = 'Colores, saludo, versión, actualizaciones, tus datos y licencias.'; Icono = (Glifo 'E713'); Texto = 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' })
+$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Ajustes'; Sub = 'Colores, saludo, versión, actualizaciones, tus datos y licencias.'; Icono = (Glifo 'E713'); Texto = 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' })
 
 function Update-Busqueda {
     $q = Get-SinAcentos $txtBuscar.Text.Trim()
