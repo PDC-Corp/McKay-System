@@ -4,12 +4,15 @@
     Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0.
 #>
 
-$McKayVersion = '3.6.4'
+$McKayVersion = '3.6.5'
 $McKayCopyright = '© 2026 Juan · Licencia Orión 1.0'
 $McKayRepo    = 'PDC-Corp/McKay-System'
 $McKayWeb     = 'https://pdc-corp.github.io/McKay-System/'
-# Correo al que llegan los reportes de problemas (los manda la persona desde su correo)
+# Correo de soporte (también es a donde llegan los reportes de problemas)
 $McKaySoporte = 'mckaysystem.soporte@gmail.com'
+# Buzón de reportes: el script de Google de la cuenta de soporte (ver buzon\COMO-ACTIVARLO.md).
+# Vacío = todavía no está activado, y el reporte se manda desde el correo de la persona como antes.
+$McKayBuzon = ''
 # Números como se escriben acá: 1.234 y 370,1 (para mostrar; para guardar datos se usa la invariante)
 $McKayEs = [Globalization.CultureInfo]::InvariantCulture
 try { $McKayEs = [Globalization.CultureInfo]::GetCultureInfo('es-AR') } catch {}
@@ -31,7 +34,7 @@ function Format-Fecha { param([string]$Texto)
 }
 # Ajustes de la app (ajustes.json): nombre del saludo, avisos, sección al abrir, última versión vista
 function Get-AjustesApp {
-    $a = [ordered]@{ Nombre = ''; Avisos = $true; Abrir = 'Inicio'; Tema = 'Dedalo'; UltimaVersionVista = '' }
+    $a = [ordered]@{ Nombre = ''; Avisos = $true; Abrir = 'Inicio'; Tema = 'Daedalus'; UltimaVersionVista = '' }
     $f = Join-Path $McKayDatos 'ajustes.json'
     if (Test-Path $f) { try { $j = Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($p in $j.PSObject.Properties) { $a[$p.Name] = $p.Value } } catch {} }
     [pscustomobject]$a

@@ -702,6 +702,8 @@ $Xaml = @'
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
       <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+      <!-- Desplazamiento por píxeles (no de a filas enteras): con la rueda no salta de golpe -->
+      <Setter Property="ScrollViewer.CanContentScroll" Value="False"/>
       <Setter Property="ItemContainerStyle">
         <Setter.Value>
           <Style TargetType="ListBoxItem">
@@ -787,7 +789,7 @@ $Xaml = @'
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
 
-    <!-- Línea de consola arriba de todo (solo en el tema Dédalo) -->
+    <!-- Línea de consola arriba de todo (solo en el tema Daedalus) -->
     <Border Grid.Row="0" Height="2" VerticalAlignment="Top" Background="{{BARRA}}" Panel.ZIndex="5" IsHitTestVisible="False"/>
     <!-- Barra de título propia: se arrastra desde cualquier parte libre -->
     <Grid Grid.Row="0">
@@ -1733,7 +1735,7 @@ $Xaml = @'
                     <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Colores" VerticalAlignment="Center"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <RadioButton x:Name="rbTemaDedalo" GroupName="tema" Margin="0,0,16,0"><StackPanel Orientation="Horizontal"><Border Width="16" Height="16" CornerRadius="4" Background="#252C33" BorderBrush="#46505B" BorderThickness="1" Margin="0,0,6,0"><Ellipse Width="6" Height="6" Fill="#4A9BE8"/></Border><TextBlock Text="Dédalo" VerticalAlignment="Center"/></StackPanel></RadioButton>
+                      <RadioButton x:Name="rbTemaDaedalus" GroupName="tema" Margin="0,0,16,0"><StackPanel Orientation="Horizontal"><Border Width="16" Height="16" CornerRadius="4" Background="#252C33" BorderBrush="#46505B" BorderThickness="1" Margin="0,0,6,0"><Ellipse Width="6" Height="6" Fill="#4A9BE8"/></Border><TextBlock Text="Daedalus" VerticalAlignment="Center"/></StackPanel></RadioButton>
                       <RadioButton x:Name="rbTemaClaro" GroupName="tema" Margin="0,0,16,0"><StackPanel Orientation="Horizontal"><Border Width="16" Height="16" CornerRadius="4" Background="#F7F8FA" BorderBrush="#C3CAD4" BorderThickness="1" Margin="0,0,6,0"><Ellipse Width="6" Height="6" Fill="#1D5BD6"/></Border><TextBlock Text="Claro" VerticalAlignment="Center"/></StackPanel></RadioButton>
                       <RadioButton x:Name="rbTemaOscuro" GroupName="tema" Margin="0,0,16,0"><StackPanel Orientation="Horizontal"><Border Width="16" Height="16" CornerRadius="4" Background="#1F242C" BorderBrush="#1F242C" BorderThickness="1" Margin="0,0,6,0"><Ellipse Width="6" Height="6" Fill="#3B82F6"/></Border><TextBlock Text="Oscuro" VerticalAlignment="Center"/></StackPanel></RadioButton>
                     </StackPanel>
@@ -1817,7 +1819,7 @@ $Xaml = @'
       </Border>
     </Grid>
 
-    <!-- Reportar un problema: la persona escribe qué pasó, ve todo lo que se envía y lo manda desde su correo -->
+    <!-- Reportar un problema: la persona escribe qué pasó, ve todo lo que se envía y lo manda directo a soporte (o desde su correo si el buzón no responde) -->
     <!-- Créditos y licencia, dentro de la app (sin abrir carpetas ni el Bloc de notas) -->
     <Grid x:Name="ovLic" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
       <Border Width="600" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
@@ -1840,24 +1842,39 @@ $Xaml = @'
             </Border>
             <StackPanel Grid.Column="1">
               <TextBlock Text="Reportar un problema" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
-              <TextBlock x:Name="txtRepSub" Style="{StaticResource Mute}" FontSize="13" Margin="0,6,0,0" LineHeight="19" Text="Contá qué pasó. Se abre tu correo con el mensaje listo para mandar, así que nada se envía solo."/>
+              <TextBlock x:Name="txtRepSub" Style="{StaticResource Mute}" FontSize="13" Margin="0,6,0,0" LineHeight="19" Text="Contá qué pasó y tocá Enviar. Nada se manda solo."/>
             </StackPanel>
           </Grid>
-          <StackPanel Margin="54,14,0,0">
+          <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
+          <StackPanel Margin="54,0,6,0">
             <TextBlock Text="¿Qué pasó?" FontSize="13" FontWeight="SemiBold"/>
             <TextBox x:Name="txtRepDesc" Margin="0,6,0,0" Height="96" Padding="8,6" FontSize="13" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Foreground="{{INK}}" CaretBrush="{{INK}}" BorderBrush="{{LINE}}" Background="{{SUR}}"/>
             <TextBlock Style="{StaticResource Mute}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Text="Por ejemplo: «Fui a Inicio mientras revisaba el disco y al volver se había cancelado»."/>
-            <TextBlock Style="{StaticResource Mute}" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap" Text="Se suma la versión de la app y de Windows, la sección y las últimas acciones de la app. No incluye tus archivos, tu nombre de usuario ni el nombre de la PC."/>
+            <StackPanel x:Name="spRepDirecto">
+            <TextBlock Text="Tu correo (opcional)" FontSize="13" FontWeight="SemiBold" Margin="0,14,0,0"/>
+            <TextBox x:Name="txtRepCorreo" Margin="0,6,0,0" Padding="8,5" FontSize="13" Foreground="{{INK}}" CaretBrush="{{INK}}" BorderBrush="{{LINE}}" Background="{{SUR}}"/>
+            <TextBlock Style="{StaticResource Mute}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap" Text="Solo si querés que te respondamos. Si lo dejás vacío, el reporte llega igual."/>
+            <Grid Margin="0,14,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <Button x:Name="btnRepAdjuntar" Style="{StaticResource Btn}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE723;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Adjuntar captura o archivo"/></StackPanel>
+              </Button>
+              <TextBlock Grid.Column="1" Style="{StaticResource Mute}" FontSize="12" Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" Text="PNG, JPG, .txt o .log. Hasta 3, de 4 MB cada uno."/>
+            </Grid>
+            <StackPanel x:Name="spRepAdj" Margin="0,6,0,0"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Mute}" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap" Text="Se suma la versión de la app y de Windows, la sección y las últimas acciones de la app. No incluye tus archivos (salvo los que adjuntes), tu nombre de usuario ni el nombre de la PC."/>
             <Button x:Name="btnRepVista" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,10,0,0">
               <TextBlock x:Name="txtRepVistaBtn" Text="Ver todo lo que se envía"/>
             </Button>
             <TextBox x:Name="txtRepVista" Margin="0,8,0,0" Height="170" IsReadOnly="True" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" Foreground="{{INK}}" BorderBrush="{{LINE}}" Background="{{SUR}}"/>
-            <TextBlock x:Name="txtRepEstado" FontSize="12.5" Margin="0,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
           </StackPanel>
+          </ScrollViewer>
+          <TextBlock x:Name="txtRepEstado" FontSize="12.5" Margin="54,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
             <Button x:Name="btnRepCancelar" Style="{StaticResource Btn}" Content="Cancelar" Margin="0,0,8,0" MinWidth="100"/>
             <Button x:Name="btnRepCopiar" Style="{StaticResource Btn}" Content="Copiar el reporte" Margin="0,0,8,0"/>
-            <Button x:Name="btnRepEnviar" Style="{StaticResource BtnAcc}" Content="Mandar por correo" MinWidth="140"/>
+            <Button x:Name="btnRepEnviar" Style="{StaticResource BtnAcc}" Content="Enviar" MinWidth="140"/>
           </StackPanel>
         </StackPanel>
       </Border>
@@ -2694,6 +2711,8 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
 }
 
 # Ayudante con permisos compartido: Windows pide permiso una sola vez y sirve para los trabajos siguientes
+# Cómo abrir la app como administrador cuando Windows no deja pedir permisos desde adentro
+$TextoComoAdmin = "Para usarla:`n1. Cerrá McKay System.`n2. Buscalo en el menú Inicio, hacé clic derecho y elegí «Ejecutar como administrador» (puede estar dentro de «Más»).`n3. Volvé a esta sección y tocá el botón de nuevo.`n`nSi Windows te pide una contraseña, es la de una cuenta de administrador de esta PC."
 $script:SesionElev = [hashtable]::Synchronized(@{ Dir = ''; N = 0 })
 
 function Complete-Modulo {
@@ -2718,9 +2737,15 @@ function Complete-Modulo {
         Write-McKayLog $script:ModActual 'Permiso de administrador cancelado'
         return
     }
+    if ("$($s.Error)" -like 'SIN_ELEVACION*') {
+        # Windows no dejó pedir permisos (según cómo está configurada la PC): se explica cómo abrir la app como administrador
+        Set-ModFin 'aviso' 'Esta PC no deja pedir permisos desde la app' "Esta parte necesita permisos de administrador, y Windows no dejó que McKay System los pida (pasa en algunas PCs, según cómo está configurado Windows).`n`n$TextoComoAdmin"
+        Write-McKayLog $script:ModActual "Windows no dejó pedir permisos: $($s.Error)"
+        return
+    }
     if ($s.Error) {
         if (-not (Test-Admin) -and "$($s.Error)" -match '(?i)requires elevation|requiere elevaci|access is denied|acceso denegado|administrator|administrador') {
-            Set-ModFin 'error' 'Esto necesita permisos de administrador' 'McKay System está abierto sin permisos, y esta parte los necesita para funcionar. Andá a Inicio y tocá "Abrir con permisos" (Windows te va a preguntar si dejás que haga cambios: decí que sí).'
+            Set-ModFin 'error' 'Esto necesita permisos de administrador' "McKay System está abierto sin permisos, y esta parte los necesita para funcionar.`n`n$TextoComoAdmin"
         } else {
             Set-ModFin 'error' 'Algo salió mal' "Detalle: $($s.Error)"
         }
@@ -3070,20 +3095,93 @@ $btnLogs.Add_Click({ Start-Process explorer.exe (Join-Path $McKayDatos 'logs') }
 $btnWeb.Add_Click({ Start-Process $McKayWeb })
 $btnPrivacidad.Add_Click({ Start-Process ($McKayWeb.TrimEnd('/') + '/privacidad.html') })
 
+# --- Rueda del mouse: pasos cortos y movimiento suave ------------------------------
+# WPF movía de a tres filas enteras por cada giro y, con filas altas, la lista saltaba de golpe.
+# Ahora cada giro mueve unos 40 píxeles y el movimiento se reparte en varios cuadros.
+$script:Rueda = @{ SV = $null; Meta = 0.0 }
+$PasoRueda = 40.0
+$TimerRueda = New-Object System.Windows.Threading.DispatcherTimer
+$TimerRueda.Interval = [TimeSpan]::FromMilliseconds(15)
+$TimerRueda.Add_Tick({
+    $r = $script:Rueda; $sv = $r.SV
+    if (-not $sv) { $TimerRueda.Stop(); return }
+    $act = $sv.VerticalOffset; $dif = $r.Meta - $act
+    if ([math]::Abs($dif) -lt 0.75) { $sv.ScrollToVerticalOffset($r.Meta); $r.SV = $null; $TimerRueda.Stop(); return }
+    $sv.ScrollToVerticalOffset($act + $dif * 0.3)
+})
+# La lista que tiene que moverse: la más cercana al mouse que todavía pueda ir para ese lado
+function Get-ScrollRueda { param($Origen, [int]$Delta)
+    $d = $Origen
+    while ($d) {
+        if ($d -is [System.Windows.Controls.ScrollViewer] -and $d.ScrollableHeight -gt 0) {
+            $puede = if ($Delta -gt 0) { $d.VerticalOffset -gt 0.5 } else { $d.VerticalOffset -lt $d.ScrollableHeight - 0.5 }
+            if ($puede) { return $d }
+        }
+        $p = $null
+        if ($d -is [System.Windows.Media.Visual]) { $p = [System.Windows.Media.VisualTreeHelper]::GetParent($d) }
+        if (-not $p -and ($d -is [System.Windows.FrameworkElement] -or $d -is [System.Windows.FrameworkContentElement])) { $p = $d.Parent }
+        $d = $p
+    }
+    $null
+}
+$Win.Add_PreviewMouseWheel({ param($s, $e)
+    try {
+        $sv = Get-ScrollRueda $e.OriginalSource $e.Delta
+        # Sin lista para mover, o una que cuenta de a filas: lo maneja WPF como siempre
+        if (-not $sv -or $sv.CanContentScroll) { return }
+        $r = $script:Rueda
+        $desde = if ($r.SV -eq $sv) { $r.Meta } else { $sv.VerticalOffset }
+        $r.SV = $sv
+        $r.Meta = [math]::Max(0.0, [math]::Min($sv.ScrollableHeight, $desde - ($e.Delta / 120.0) * $PasoRueda))
+        $e.Handled = $true
+        if (-not $TimerRueda.IsEnabled) { $TimerRueda.Start() }
+    } catch {}
+})
+
 # --- Reportar un problema ---------------------------------------------------------
-$script:RepSeccion = ''; $script:RepExtra = ''
+# Con el buzón activado, el reporte va directo a soporte (correo opcional, capturas o textos adjuntos).
+# Sin buzón, o si no responde (sin internet), se abre el correo de la persona como antes.
+$script:RepSeccion = ''; $script:RepExtra = ''; $script:RepEnvio = $null
+$script:RepAdj = New-Object System.Collections.Generic.List[string]
 function Show-Reporte { param([string]$Seccion = '', [string]$Extra = '')
     $script:RepSeccion = $Seccion; $script:RepExtra = $Extra
-    $txtRepDesc.Text = ''
+    $txtRepDesc.Text = ''; $txtRepCorreo.Text = ''
+    $script:RepAdj.Clear(); Update-RepAdjuntos
     $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = 'Ver todo lo que se envía'
     $txtRepEstado.Visibility = 'Collapsed'
-    $txtRepSub.Text = "Contá qué pasó. Se abre tu correo con el mensaje listo para mandar a $McKaySoporte, así que nada se envía solo."
+    $directo = [bool]$McKayBuzon
+    $spRepDirecto.Visibility = if ($directo) { 'Visible' } else { 'Collapsed' }
+    $btnRepEnviar.Content = if ($directo) { 'Enviar' } else { 'Mandar por correo' }
+    $txtRepSub.Text = if ($directo) { 'Contá qué pasó y tocá Enviar: le llega directo a soporte de McKay System. Nada se manda solo.' } else { "Contá qué pasó. Se abre tu correo con el mensaje listo para mandar a $McKaySoporte, así que nada se envía solo." }
+    $btnRepEnviar.IsEnabled = $true; $btnRepAdjuntar.IsEnabled = $true; $btnRepCancelar.IsEnabled = $true
     $ovRep.Visibility = 'Visible'
     [void]$txtRepDesc.Focus()
 }
 function Get-ReporteActual { New-McKayReporte -Descripcion $txtRepDesc.Text -Seccion $script:RepSeccion -Extra $script:RepExtra }
 function Set-RepEstado { param([string]$Texto, [string]$Color)
     $txtRepEstado.Text = $Texto; $txtRepEstado.Foreground = Pincel $Color; $txtRepEstado.Visibility = 'Visible'
+}
+# La lista de adjuntos, cada uno con su botón para quitarlo
+function Update-RepAdjuntos {
+    $spRepAdj.Children.Clear()
+    foreach ($a in @($script:RepAdj)) {
+        $g = New-Object System.Windows.Controls.Grid
+        $g.Margin = New-Object System.Windows.Thickness(0, 4, 0, 0)
+        foreach ($w in @([System.Windows.GridLength]::Auto, (New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)), [System.Windows.GridLength]::Auto)) { $c = New-Object System.Windows.Controls.ColumnDefinition; $c.Width = $w; $g.ColumnDefinitions.Add($c) }
+        $ico = New-Object System.Windows.Controls.TextBlock
+        $ico.Style = $Win.FindResource('Ico'); $ico.Text = Glifo $(if ([IO.Path]::GetExtension($a) -in '.txt', '.log') { 'E8A5' } else { 'EB9F' }); $ico.FontSize = 14; $ico.Foreground = Pincel $Pal.MUTE; $ico.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0); $ico.VerticalAlignment = 'Center'
+        $nom = New-Object System.Windows.Controls.TextBlock
+        $tam = 0; try { $tam = (Get-Item -LiteralPath $a).Length } catch {}
+        $nom.Text = '{0} ({1})' -f [IO.Path]::GetFileName($a), $(if ($tam -ge 1MB) { '{0:N1} MB' -f ($tam / 1MB) } else { '{0:N0} KB' -f [math]::Max(1, $tam / 1KB) })
+        $nom.FontSize = 12.5; $nom.TextTrimming = 'CharacterEllipsis'; $nom.VerticalAlignment = 'Center'
+        [System.Windows.Controls.Grid]::SetColumn($nom, 1)
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = $Win.FindResource('BtnLink'); $b.Content = 'Quitar'; $b.Tag = $a; $b.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
+        $b.Add_Click({ param($s, $e) [void]$script:RepAdj.Remove("$($s.Tag)"); Update-RepAdjuntos })
+        [System.Windows.Controls.Grid]::SetColumn($b, 2)
+        [void]$g.Children.Add($ico); [void]$g.Children.Add($nom); [void]$g.Children.Add($b)
+        [void]$spRepAdj.Children.Add($g)
+    }
 }
 $btnReportar.Add_Click({ Show-Reporte })
 $btnModReportar.Add_Click({ Show-Reporte -Seccion "$($ModInfo[$script:ModActual].T)" -Extra "$($script:FinMostrado)" })
@@ -3097,22 +3195,90 @@ $btnRepCopiar.Add_Click({
     try { [System.Windows.Clipboard]::SetText((Get-ReporteActual)); Set-RepEstado "Copiado. Pegalo en un correo a $McKaySoporte." $Pal.OK }
     catch { Set-RepEstado 'No se pudo copiar. Probá de nuevo.' $Pal.WARN }
 })
-$btnRepEnviar.Add_Click({
-    if (-not "$($txtRepDesc.Text)".Trim()) { Set-RepEstado 'Contá en una línea qué pasó, así se entiende el reporte.' $Pal.WARN; [void]$txtRepDesc.Focus(); return }
+$btnRepAdjuntar.Add_Click({
+    if ($script:RepAdj.Count -ge $RepAdjMax) { Set-RepEstado "Ya hay $RepAdjMax adjuntos, que es el máximo. Quitá uno para sumar otro." $Pal.WARN; return }
+    $dlg = New-Object Microsoft.Win32.OpenFileDialog
+    $dlg.Title = 'Elegí una captura o un archivo de texto'
+    $dlg.Filter = 'Capturas y archivos de texto (*.png; *.jpg; *.txt; *.log)|*.png;*.jpg;*.jpeg;*.txt;*.log'
+    $dlg.Multiselect = $true
+    if (-not $dlg.ShowDialog($Win)) { return }
+    $avisos = New-Object System.Collections.Generic.List[string]
+    foreach ($f in $dlg.FileNames) {
+        if ($script:RepAdj -contains $f) { continue }
+        if ($script:RepAdj.Count -ge $RepAdjMax) { $avisos.Add("Se sumaron los primeros $RepAdjMax: es el máximo."); break }
+        $r = Test-AdjuntoReporte $f
+        if (-not $r.Ok) { $avisos.Add("«$($r.Nombre)»: $($r.Motivo)"); continue }
+        $total = $r.Bytes; foreach ($x in $script:RepAdj) { try { $total += (Get-Item -LiteralPath $x).Length } catch {} }
+        if ($total -gt $RepAdjMaxTotal) { $avisos.Add("«$($r.Nombre)»: entre todos los adjuntos no pueden pasar de 8 MB."); continue }
+        $script:RepAdj.Add($f)
+    }
+    Update-RepAdjuntos
+    if ($avisos.Count) { Set-RepEstado ($avisos -join "`n") $Pal.WARN } else { $txtRepEstado.Visibility = 'Collapsed' }
+})
+# Plan B (y el camino de siempre si el buzón no está activado): el correo de la persona
+function Send-ReportePorCorreo { param([string]$Motivo = '')
     $texto = Get-ReporteActual
     $archivo = Save-McKayReporte $texto
     $script:RepCorreo = Get-CorreoReporte -Descripcion $txtRepDesc.Text -Seccion $script:RepSeccion -Archivo $archivo
     $script:RepArchivo = $archivo
     $abrio = Open-CorreoReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo
     $ovRep.Visibility = 'Collapsed'
-    Write-McKayLog 'App' "Reporte de problema preparado$(if ($abrio) { '' } else { ' (no se pudo abrir el correo)' })"
-    $adj = if ($archivo) { "Adjuntale el archivo «$(Split-Path -Leaf $archivo)», que quedó en tu Escritorio, y tocá Enviar." } else { 'Tocá Enviar.' }
+    Write-McKayLog 'App' "Reporte de problema preparado para el correo$(if ($abrio) { '' } else { ' (no se pudo abrir el correo)' })"
+    $adj = if ($archivo) { "Adjuntale el archivo «$(Split-Path -Leaf $archivo)», que quedó en tu Escritorio$(if ($script:RepAdj.Count) { ', y las capturas o archivos que elegiste' })" } else { '' }
+    $adj = if ($adj) { "$adj, y tocá Enviar." } else { 'Tocá Enviar.' }
+    $antes = if ($Motivo) { "$Motivo`n`n" } else { '' }
     if ($abrio) {
-        Show-Dialogo -Titulo 'Ya casi: revisá tu correo' -Texto "Se abrió un correo para $McKaySoporte con el reporte escrito. $adj`n`n¿No se abrió nada, o usás Gmail en el navegador? Tocá «Abrir Gmail»." -Si 'Abrir Gmail' -No 'Listo' -Icono 'E715' -Tono 'Verde' -AlAceptar { Open-GmailReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo }
+        Show-Dialogo -Titulo 'Ya casi: revisá tu correo' -Texto "${antes}Se abrió un correo para $McKaySoporte con el reporte escrito. $adj`n`n¿No se abrió nada, o usás Gmail en el navegador? Tocá «Abrir Gmail»." -Si 'Abrir Gmail' -No 'Listo' -Icono 'E715' -Tono 'Verde' -AlAceptar { Open-GmailReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo }
     } else {
         try { [System.Windows.Clipboard]::SetText($texto) } catch {}
-        Show-Dialogo -Titulo 'No hay un programa de correo' -Texto "Copiamos el reporte. Mandalo desde tu correo a ${McKaySoporte}: pegalo, o adjuntá el archivo que quedó en tu Escritorio." -Si 'Abrir Gmail' -No 'Listo' -Icono 'E715' -Tono 'Ambar' -AlAceptar { Open-GmailReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo }
+        Show-Dialogo -Titulo 'No hay un programa de correo' -Texto "${antes}Copiamos el reporte. Mandalo desde tu correo a ${McKaySoporte}: pegalo, o adjuntá el archivo que quedó en tu Escritorio." -Si 'Abrir Gmail' -No 'Listo' -Icono 'E715' -Tono 'Ambar' -AlAceptar { Open-GmailReporte -Asunto $script:RepCorreo.Asunto -Cuerpo $script:RepCorreo.Cuerpo }
     }
+}
+# El envío corre aparte; este reloj mira cuándo termina (o lo corta al minuto y medio)
+$TimerRep = New-Object System.Windows.Threading.DispatcherTimer
+$TimerRep.Interval = [TimeSpan]::FromMilliseconds(300)
+$TimerRep.Add_Tick({
+    $envio = $script:RepEnvio
+    if (-not $envio) { $TimerRep.Stop(); return }
+    $vencido = ((Get-Date) - $envio.Inicio).TotalSeconds -gt 90
+    if (-not $envio.H.IsCompleted -and -not $vencido) { return }
+    $TimerRep.Stop(); $script:RepEnvio = $null
+    $r = $null
+    if ($envio.H.IsCompleted) { try { $r = @($envio.PS.EndInvoke($envio.H)) | Select-Object -Last 1 } catch {} }
+    else { try { [void]$envio.PS.BeginStop($null, $null) } catch {} }
+    try { if ($envio.H.IsCompleted) { $envio.PS.Dispose() } } catch {}
+    $btnRepEnviar.IsEnabled = $true; $btnRepAdjuntar.IsEnabled = $true; $btnRepCancelar.IsEnabled = $true
+    if ($r -and $r.Ok) {
+        Write-McKayLog 'App' "Reporte de problema enviado a soporte ($($script:RepAdj.Count) adjuntos)"
+        $ovRep.Visibility = 'Collapsed'
+        $resp = if ("$($txtRepCorreo.Text)".Trim()) { 'Si hace falta, te respondemos a tu correo.' } else { 'Como no dejaste correo, no te podemos responder, pero el reporte sirve igual para arreglar el problema.' }
+        Show-Dialogo -Titulo '¡Listo, gracias!' -Texto "El reporte llegó a soporte de McKay System. $resp" -Si 'Listo' -No '' -Icono 'E73E' -Tono 'Verde'
+        return
+    }
+    $motivo = if ($vencido) { 'tardó demasiado' } elseif ($r) { "$($r.Error)" } else { 'sin respuesta' }
+    Write-McKayLog 'App' "No se pudo enviar el reporte al buzón: $motivo"
+    if ($r -and "$($r.Error)" -eq 'muchos') {
+        Set-RepEstado "Ahora llegaron demasiados reportes juntos. Probá de nuevo en un rato, o tocá «Copiar el reporte» y mandalo a $McKaySoporte." $Pal.WARN
+        return
+    }
+    Send-ReportePorCorreo -Motivo 'No se pudo mandar el reporte desde la app (¿hay internet?), así que lo mandamos desde tu correo.'
+})
+$btnRepEnviar.Add_Click({
+    if ($script:RepEnvio) { return }
+    if (-not "$($txtRepDesc.Text)".Trim()) { Set-RepEstado 'Contá en una línea qué pasó, así se entiende el reporte.' $Pal.WARN; [void]$txtRepDesc.Focus(); return }
+    if (-not $McKayBuzon) { Send-ReportePorCorreo; return }
+    $correo = "$($txtRepCorreo.Text)".Trim()
+    if ($correo -and $correo -notmatch '^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$') { Set-RepEstado 'Ese correo no parece estar bien escrito. Corregilo o dejalo vacío.' $Pal.WARN; [void]$txtRepCorreo.Focus(); return }
+    # Los adjuntos se revisan de nuevo justo antes de mandar (pudieron cambiar mientras tanto)
+    foreach ($a in @($script:RepAdj)) { $r = Test-AdjuntoReporte $a; if (-not $r.Ok) { Set-RepEstado "«$($r.Nombre)»: $($r.Motivo) Quitalo para poder enviar." $Pal.WARN; return } }
+    try { $json = New-EnvioReporte -Descripcion $txtRepDesc.Text -Correo $correo -Seccion $script:RepSeccion -Extra $script:RepExtra -Adjuntos @($script:RepAdj) }
+    catch { Set-RepEstado "No se pudo preparar el reporte: $($_.Exception.Message)" $Pal.WARN; return }
+    $btnRepEnviar.IsEnabled = $false; $btnRepAdjuntar.IsEnabled = $false; $btnRepCancelar.IsEnabled = $false
+    Set-RepEstado 'Enviando...' $Pal.MUTE
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript($EnviarAlBuzon.ToString()).AddArgument($McKayBuzon).AddArgument($json)
+    $script:RepEnvio = @{ PS = $ps; H = $ps.BeginInvoke(); Inicio = Get-Date }
+    $TimerRep.Start()
 })
 function Show-Licencia {
     $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
@@ -3354,17 +3520,18 @@ $txtAjNombre.Add_LostFocus({ Save-AjustesDesdeVentana })
 $txtAjNombre.Add_KeyDown({ param($s, $e) if ("$($e.Key)" -eq 'Return') { Save-AjustesDesdeVentana } })
 foreach ($c in $chkAjAvisos, $rbAbrirInicio, $rbAbrirDiag, $rbAbrirAsis) { $c.Add_Click({ Save-AjustesDesdeVentana }) }
 # Colores: se guardan y se ven al volver a abrir la app (la ventana se arma con los colores al abrir)
-switch ($TemaActual) { 'Oscuro' { $rbTemaOscuro.IsChecked = $true } 'Claro' { $rbTemaClaro.IsChecked = $true } default { $rbTemaDedalo.IsChecked = $true } }
+switch ($TemaActual) { 'Oscuro' { $rbTemaOscuro.IsChecked = $true } 'Claro' { $rbTemaClaro.IsChecked = $true } default { $rbTemaDaedalus.IsChecked = $true } }
 function Set-TemaElegido { param([string]$Tema)
     $a = Get-AjustesApp
-    if ("$($a.Tema)" -eq $Tema -or (-not $a.Tema -and $Tema -eq 'Dedalo')) { return }
+    $guardado = "$($a.Tema)"; if ($guardado -in '', 'Azul', 'Dedalo') { $guardado = 'Daedalus' }   # el tema de fábrica cambió de nombre en la 3.6.5
+    if ($guardado -eq $Tema) { return }
     $a | Add-Member -NotePropertyName Tema -NotePropertyValue $Tema -Force
     Save-AjustesApp $a
     Write-McKayLog 'App' "Colores: $Tema"
     if ($Tema -eq $TemaActual) { $txtAjGuardado.Text = 'Guardado.'; return }
     if ($script:TrabajoMod -or $script:Trabajo) { $txtAjGuardado.Text = 'Guardado. Los colores nuevos se ven la próxima vez que abras McKay System.'; return }
     $txtAjGuardado.Text = 'Guardado. Los colores nuevos se ven al volver a abrir McKay System.'
-    Show-Dialogo -Titulo "¿Reabrir con los colores $(@{ Claro = 'claros'; Oscuro = 'oscuros'; Dedalo = 'Dédalo' }[$Tema])?" -Texto 'McKay System se cierra y se vuelve a abrir en unos segundos.' -Si 'Reabrir ahora' -No 'Más tarde' -Icono 'E790' -AlAceptar {
+    Show-Dialogo -Titulo "¿Reabrir con los colores $(@{ Claro = 'claros'; Oscuro = 'oscuros'; Daedalus = 'Daedalus' }[$Tema])?" -Texto 'McKay System se cierra y se vuelve a abrir en unos segundos.' -Si 'Reabrir ahora' -No 'Más tarde' -Icono 'E790' -AlAceptar {
         $script:CerrarYa = $true
         $null = Start-PSOculto (Join-Path $AppDir 'McKaySystem.ps1')
         $Win.Close()
@@ -3372,7 +3539,7 @@ function Set-TemaElegido { param([string]$Tema)
 }
 $rbTemaClaro.Add_Click({ Set-TemaElegido 'Claro' })
 $rbTemaOscuro.Add_Click({ Set-TemaElegido 'Oscuro' })
-$rbTemaDedalo.Add_Click({ Set-TemaElegido 'Dedalo' })
+$rbTemaDaedalus.Add_Click({ Set-TemaElegido 'Daedalus' })
 # Qué hay de nuevo: una vez, después de actualizar
 function Show-Novedades {
     $a = Get-AjustesApp

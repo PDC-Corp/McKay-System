@@ -1,5 +1,17 @@
 ﻿[
   {
+    "Version": "3.6.5",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Reportar un problema: ahora se envía directo a soporte desde la app, sin abrir tu correo. Dejar tu correo es opcional, y podés sumar capturas o archivos de texto.",
+      "Si Windows no deja que la app pida permisos de administrador, ahora te explica cómo abrirla como administrador en vez de fallar.",
+      "Optimizar ya no se corta con \"Algo salió mal\" en PCs con apps de Windows a medio instalar (pasaba sobre todo en PCs sin actualizar).",
+      "La rueda del mouse mueve las listas de a poco y con suavidad: ya no saltan de golpe.",
+      "El color de fábrica pasó a llamarse Daedalus.",
+      "Nueva página de soporte en la web, con el correo y un formulario para escribirnos."
+    ]
+  },
+  {
     "Version": "3.6.4",
     "Fecha": "2026-12-14",
     "Cambios": [
@@ -83,7 +95,7 @@
     "Version": "3.3.1",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Con los colores Dédalo y Oscuro, los títulos de \"¿Qué le pasa a mi PC?\" y de las listas (Historial, Limpiar, búsqueda...) salían en negro: ahora se leen bien.",
+      "Con los colores Daedalus y Oscuro, los títulos de \"¿Qué le pasa a mi PC?\" y de las listas (Historial, Limpiar, búsqueda...) salían en negro: ahora se leen bien.",
       "La sugerencia de Inicio pasa a la columna derecha, debajo de \"Tu último mantenimiento\"."
     ]
   },
@@ -91,7 +103,7 @@
     "Version": "3.3.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Nuevo color de fábrica: Dédalo, gris acero de nave con luces de consola azules. También quedan Oscuro y Claro (el Azul marino se quitó).",
+      "Nuevo color de fábrica: Daedalus, gris acero de nave con luces de consola azules. También quedan Oscuro y Claro (el Azul marino se quitó).",
       "Nueva pantalla de carga: el borde de un planeta visto desde órbita.",
       "Inicio más limpio: se quitó \"Cómo viene tu PC\" y la sugerencia pasó a una tarjeta chica abajo a la derecha.",
       "El repositorio ahora se llama McKay-System: la app, el instalador y la página usan la dirección nueva."

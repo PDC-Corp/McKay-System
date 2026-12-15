@@ -227,8 +227,9 @@ function Get-ProgramasInicio {
     }
     # Carpetas de Inicio (accesos directos)
     foreach ($c in @(@{ P = [Environment]::GetFolderPath('Startup'); Apr = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder'; Ambito = 'Tu usuario' }, @{ P = [Environment]::GetFolderPath('CommonStartup'); Apr = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder'; Ambito = 'Todos los usuarios' })) {
+        if (-not $c.P) { continue }   # la carpeta no existe en esta PC
         $apr = Get-Item $c.Apr -ErrorAction SilentlyContinue
-        foreach ($a in @(Get-ChildItem $c.P -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'desktop.ini' })) {
+        foreach ($a in @(Get-ChildItem -LiteralPath $c.P -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne 'desktop.ini' })) {
             $hab = $true
             if ($apr) { $v = $apr.GetValue($a.Name); if ($v -is [byte[]] -and $v.Length -and ($v[0] % 2) -eq 1) { $hab = $false } }
             $res.Add([pscustomobject]@{ Nombre = $a.Name; Comando = $a.FullName; Apr = $c.Apr; Ambito = $c.Ambito; Habilitado = $hab })
@@ -343,7 +344,10 @@ if ($Modo -eq 'Analizar') {
     foreach ($a in @(Get-AppxPackage -ErrorAction SilentlyContinue | Where-Object { -not $_.IsFramework -and $_.SignatureKind -ne 'System' -and $_.Name -notmatch $AppsNoTocarFondo })) {
         $pfn = $a.PackageFamilyName
         if (-not $pfn -or $filasB.Id -contains "bgapp:$pfn") { continue }
-        $man = Join-Path "$($a.InstallLocation)" 'AppxManifest.xml'
+        # En PCs sin actualizar hay apps a medio instalar, sin carpeta: se saltean (Join-Path con texto vacío cortaba todo el análisis)
+        $loc = "$($a.InstallLocation)".Trim()
+        if (-not $loc) { continue }
+        $man = ''; try { $man = [IO.Path]::Combine($loc, 'AppxManifest.xml') } catch { continue }
         if (-not (Test-Path -LiteralPath $man)) { continue }
         $txt = ''; try { $txt = [IO.File]::ReadAllText($man) } catch {}
         if ($txt -notmatch '(?i)windows\.backgroundTasks') { continue }

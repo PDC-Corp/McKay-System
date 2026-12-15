@@ -31,10 +31,21 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
     if (-not (Test-AyudanteVivo $Ses.Dir)) {
         $dir = Join-Path $env:TEMP ('mckay_' + [guid]::NewGuid().ToString('N').Substring(0, 12))
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
+        $lanzo = Get-Date
         try {
             if ($Lanzar) { [void](& $Lanzar $Ayudante $dir $PID) } else { [void](Start-AyudanteConPermisos $Ayudante $dir $PID) }
         }
-        catch { Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; $Sync.Error = 'PERMISO_NEGADO'; return }
+        catch {
+            Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+            $ex = $_.Exception; $cancelo = $false
+            for ($x = $ex; $x; $x = $x.InnerException) { if ($x -is [ComponentModel.Win32Exception] -and $x.NativeErrorCode -eq 1223) { $cancelo = $true } }
+            if (-not $cancelo -and "$($ex.Message)" -match '(?i)cancel') { $cancelo = $true }
+            # Si "se canceló" en menos de un segundo, nadie llegó a ver el aviso: Windows lo rechazó solo
+            # (está configurado para no pedir permisos). Cualquier otro error también es que Windows no deja.
+            if ($cancelo -and ((Get-Date) - $lanzo).TotalSeconds -ge 1.2) { $Sync.Error = 'PERMISO_NEGADO' }
+            else { $Sync.Error = 'SIN_ELEVACION|' + "$($ex.Message)" }
+            return
+        }
         $Ses.Dir = $dir; $Ses.N = 0
         $Sync.Log.Enqueue('   Trabajando con permisos de administrador.')
         $inicio = Get-Date
@@ -61,13 +72,26 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
         } catch {}
     }
     while (-not (Test-Path $fin)) {
+        # El ayudante arrancó pero sin permisos (pasa si el control de cuentas de Windows está apagado en una cuenta común)
+        if (Test-Path -LiteralPath (Join-Path $dir 'sin_permisos')) {
+            $Sync.Error = 'SIN_ELEVACION|Windows abrió el ayudante sin permisos de administrador.'
+            $Ses.Dir = ''; Remove-Item -LiteralPath $dir -Recurse -Force -ErrorAction SilentlyContinue
+            return
+        }
         if ($Sync.Cancelado -and -not (Test-Path (Join-Path $dir "cancelar.$n"))) { [IO.File]::WriteAllText((Join-Path $dir "cancelar.$n"), '1') }
         . $leer
         try { $e = Get-Content (Join-Path $dir "estado.$n.json") -Raw -ErrorAction Stop | ConvertFrom-Json; $Sync.Paso = [int]$e.Paso; $Sync.Total = [int]$e.Total; $Sync.Estado = "$($e.Estado)" } catch {}
         # Si el ayudante dejó de latir (o nunca empezó) no hay nada que esperar
         $latido = Join-Path $dir 'latido'
         $muerto = if (Test-Path -LiteralPath $latido) { -not (Test-AyudanteVivo $dir) } else { ((Get-Date) - $inicio).TotalSeconds -gt 40 }
-        if ($muerto) { Start-Sleep -Milliseconds 800; if (-not (Test-Path $fin)) { $Sync.Error = 'El proceso con permisos se cerró antes de terminar.'; break } }
+        if ($muerto) {
+            Start-Sleep -Milliseconds 800
+            if (-not (Test-Path $fin)) {
+                # Si nunca dio señales de vida, Windows (o un antivirus) no lo dejó arrancar con permisos
+                $Sync.Error = if (Test-Path -LiteralPath $latido) { 'El proceso con permisos se cerró antes de terminar.' } else { 'SIN_ELEVACION|El ayudante con permisos no llegó a arrancar.' }
+                break
+            }
+        }
         Start-Sleep -Milliseconds 350
     }
     . $leer

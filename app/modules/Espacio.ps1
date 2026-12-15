@@ -44,6 +44,8 @@ if ($Modo -eq 'Ejecutar') {
     $perfilE = $env:USERPROFILE.TrimEnd('\')
     $winE = $env:windir.TrimEnd('\')
     $vidsE = [Environment]::GetFolderPath('MyVideos'); $fotosE = [Environment]::GetFolderPath('MyPictures')
+    # Si la carpeta no existe, Windows devuelve un texto vacío (y Join-Path se rompe)
+    if (-not $vidsE) { $vidsE = Join-Path $perfilE 'Videos' }; if (-not $fotosE) { $fotosE = Join-Path $perfilE 'Pictures' }
     $descE = Join-Path $perfilE 'Downloads'
     try { $d = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -ErrorAction Stop).'{374DE290-123F-4565-9164-39C4925E467B}'; if ($d) { $descE = [Environment]::ExpandEnvironmentVariables($d) } } catch {}
     # Carpetas que se pueden vaciar (las usa un programa: la carpeta queda, el contenido va a la papelera)
@@ -217,6 +219,10 @@ $vids = [Environment]::GetFolderPath('MyVideos')
 $fotos = [Environment]::GetFolderPath('MyPictures')
 $musica = [Environment]::GetFolderPath('MyMusic')
 $escritorio = [Environment]::GetFolderPath('Desktop')
+# Si una de estas carpetas no existe, Windows devuelve un texto vacío (y Join-Path se rompe)
+if (-not $docs) { $docs = Join-Path $perfil 'Documents' }; if (-not $vids) { $vids = Join-Path $perfil 'Videos' }
+if (-not $fotos) { $fotos = Join-Path $perfil 'Pictures' }; if (-not $musica) { $musica = Join-Path $perfil 'Music' }
+if (-not $escritorio) { $escritorio = Join-Path $perfil 'Desktop' }
 $desc = Join-Path $perfil 'Downloads'
 try { $d = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' -ErrorAction Stop).'{374DE290-123F-4565-9164-39C4925E467B}'; if ($d) { $desc = [Environment]::ExpandEnvironmentVariables($d) } } catch {}
 $personales = @($docs, $vids, $fotos, $musica, $escritorio, $desc, $env:OneDrive) | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') }

@@ -57,6 +57,25 @@ Probar 'Reportar un problema' {
     $btnRepVista.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
     $ovRep.Visibility = 'Collapsed'
 }
+Probar 'Adjuntos del reporte' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $tmp = Join-Path $env:TEMP ('mckay_adj_' + [guid]::NewGuid().ToString('N').Substring(0, 8)); New-Item -ItemType Directory $tmp -Force | Out-Null
+    try {
+        $png = Join-Path $tmp 'captura.png'; [IO.File]::WriteAllBytes($png, [byte[]](0x89, 0x50, 0x4E, 0x47, 13, 10, 26, 10, 0, 0, 0, 13))
+        $falso = Join-Path $tmp 'falso.png'; [IO.File]::WriteAllText($falso, 'no soy una imagen')
+        $prog = Join-Path $tmp 'programa.txt'; [IO.File]::WriteAllBytes($prog, [byte[]](0x4D, 0x5A, 0x90, 0, 3, 0))
+        $bat = Join-Path $tmp 'script.bat'; [IO.File]::WriteAllText($bat, 'echo hola')
+        $log = Join-Path $tmp 'registro.log'; [IO.File]::WriteAllText($log, "Error en $env:USERPROFILE\carpeta")
+        if (-not (Test-AdjuntoReporte $png).Ok -or -not (Test-AdjuntoReporte $log).Ok) { & $err 'El reporte rechazó una captura o un texto válidos' }
+        if ((Test-AdjuntoReporte $falso).Ok -or (Test-AdjuntoReporte $prog).Ok -or (Test-AdjuntoReporte $bat).Ok) { & $err 'El reporte aceptó un adjunto que no es imagen ni texto' }
+        $j = New-EnvioReporte -Descripcion 'Prueba' -Correo 'alguien@ejemplo.com' -Seccion 'Prueba' -Adjuntos @($png, $log) | ConvertFrom-Json
+        $txt = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String("$((@($j.adjuntos) | Where-Object { $_.nombre -eq 'registro.log' }).datos)"))
+        if (@($j.adjuntos).Count -ne 2 -or -not $j.reporte -or $j.correo -ne 'alguien@ejemplo.com' -or $txt -notmatch 'Error en' -or $txt -match [regex]::Escape($env:USERPROFILE)) { & $err 'El envío del reporte no se armó bien o tiene la carpeta del usuario' }
+        Show-Reporte; $script:RepAdj.Add($png); Update-RepAdjuntos
+        if ($spRepAdj.Children.Count -ne 1) { & $err 'No se ve la lista de adjuntos del reporte' }
+        $ovRep.Visibility = 'Collapsed'
+    } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
 Probar 'Créditos y licencia' {
     Show-Pagina 'Acerca'; Show-Licencia
     if ($ovLic.Visibility -ne 'Visible' -or $txtLicTexto.Text -notmatch 'LICENCIA ORI' -or $txtLicTexto.Text -notmatch 'no recopila') { throw [System.Management.Automation.MethodException]::new('La licencia no se muestra completa dentro de la app') }
@@ -70,7 +89,7 @@ Probar 'Saludo' {
 }
 Probar 'Fin con error y reporte' { Show-Pagina 'Limpiar'; Set-ModFin 'error' 'Algo salió mal' 'Detalle: prueba'; if ($btnModReportar.Visibility -ne 'Visible') { throw [System.Management.Automation.MethodException]::new('No aparece Reportar un problema') }; Set-ModEstado 'inicio' }
 # Captura de la pantalla de carga
-if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Dedalo') {
+if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Daedalus') {
     Probar 'Captura de la pantalla de carga' {
         $sw = New-SplashVentana
         $sp = $sw.Content; $sp.Measure((New-Object System.Windows.Size(600, 360))); $sp.Arrange((New-Object System.Windows.Rect(0, 0, 600, 360))); $sp.UpdateLayout()

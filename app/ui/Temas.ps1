@@ -1,5 +1,5 @@
 ﻿#requires -version 5.1
-# MCKAY SYSTEM - Colores de la app: Dédalo (el de fábrica), Oscuro y Claro
+# MCKAY SYSTEM - Colores de la app: Daedalus (el de fábrica), Oscuro y Claro
 # Copyright (c) 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0.
 # Se carga con punto (dot-source) desde McKaySystem.ps1, antes de armar cualquier ventana.
 # En los tres se respeta la regla: verde = bien · ámbar = revisar · rojo = problema · gris = info;
@@ -27,7 +27,7 @@ $McKayTemas = [ordered]@{
         BAR2 = '#4C5563'; CHART = '#6E7787'; SHD = '#000000'; OVL = '#A0000000'
         ES1 = '#3CC48E'; ES2 = '#E5A84A'; ES3 = '#8E9AB2'; ES4 = '#6D7C96'; ES5 = '#4C5563'
     }
-    Dedalo = @{   # gris acero de nave, con luces de consola azules
+    Daedalus = @{   # gris acero de nave, con luces de consola azules
         BG = '#1B2026'; SUR = '#14181C'; SRF = '#252C33'; INK = '#E6EAEE'; INK2 = '#CED4DB'; MUTE = '#9CA6B0'; SOFT = '#707A85'
         LINE = '#38424C'; LINE2 = '#2A3139'; HOV = '#2E363E'; BORD = '#46505B'; BTNH = '#2E363E'; NAVH = '#262D35'; NAVP = '#303942'
         ACC = '#4A9BE8'; ACCH = '#66ADF0'; ACCP = '#3A82CC'; ACCT = '#1C3044'; ACCB = '#2E5274'
@@ -39,12 +39,12 @@ $McKayTemas = [ordered]@{
         BARRA = '#4A9BE8'
     }
 }
-$McKayTemaNombres = @{ Claro = 'Claro'; Oscuro = 'Oscuro'; Dedalo = 'Dédalo' }
+$McKayTemaNombres = @{ Claro = 'Claro'; Oscuro = 'Oscuro'; Daedalus = 'Daedalus' }
 
 $TemaActual = "$((Get-AjustesApp).Tema)"
-if ($TemaActual -eq 'Azul') { $TemaActual = 'Dedalo' }   # el Azul marino se quitó en la 3.3
+if ($TemaActual -in 'Azul', 'Dedalo') { $TemaActual = 'Daedalus' }   # el Azul marino se quitó en la 3.3; el tema de fábrica cambió de nombre en la 3.6.5
 if ($env:MCKAY_TEMA) { $TemaActual = $env:MCKAY_TEMA }   # lo usan las pruebas automáticas
-if (-not $McKayTemas.Contains($TemaActual)) { $TemaActual = 'Dedalo' }
+if (-not $McKayTemas.Contains($TemaActual)) { $TemaActual = 'Daedalus' }
 # Se parte del claro: si a un tema le falta un color, usa el del claro
 $Pal = @{}
 foreach ($k in $McKayTemas.Claro.Keys) { $Pal[$k] = $McKayTemas.Claro[$k] }
@@ -54,7 +54,7 @@ foreach ($k in $McKayTemas[$TemaActual].Keys) { $Pal[$k] = $McKayTemas[$TemaActu
 function Set-BarraTitulo { param($Ventana)
     try {
         $h = (New-Object System.Windows.Interop.WindowInteropHelper($Ventana)).Handle
-        $oscuro = [int]($TemaActual -in 'Oscuro', 'Dedalo')
+        $oscuro = [int]($TemaActual -in 'Oscuro', 'Daedalus')
         [void][McKay.Dwm]::DwmSetWindowAttribute($h, 20, [ref]$oscuro, 4)
         foreach ($par in @(@(35, $Pal.BG), @(36, $Pal.INK))) {
             $c = [System.Windows.Media.ColorConverter]::ConvertFromString($par[1])

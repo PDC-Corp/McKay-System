@@ -82,6 +82,11 @@ function Servir-Pedido { param([int]$N)
     Write-Archivo "fin.$N" 'ok'
 }
 
+# Si Windows lo abrió sin permisos (control de cuentas apagado en una cuenta común), avisa y se va:
+# la ventana le dice a la persona que abra McKay System como administrador
+$yo = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (-not $yo.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { Write-Archivo 'sin_permisos' '1'; exit 3 }
+
 Latir
 $n = 0
 try {

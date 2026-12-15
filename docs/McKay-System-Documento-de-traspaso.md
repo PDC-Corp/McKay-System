@@ -2,7 +2,7 @@
 
 - **Autor y dueño del proyecto:** Juan (Buenos Aires, Argentina)
 - **Fecha de este documento:** 15 de diciembre de 2026
-- **Versión actual de la app:** 3.6.4 (publicada en GitHub). En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
+- **Versión actual de la app:** 3.6.4 publicada en GitHub; la 3.6.5 está lista en la rama `ajustes-3.6.5`, esperando que Juan diga que se publique. En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
 
 **Para qué sirve este documento:** guardar en un solo lugar qué es McKay System, cómo está hecho, qué decisiones se tomaron, cómo trabajamos con Claude y en qué estado quedó. Sirve para retomar el proyecto en una conversación nueva, con otra cuenta o con otra IA. La sección 13 trae un mensaje listo para pegar.
 
@@ -26,6 +26,8 @@ El nombre viene del científico Rodney McKay, de la serie *Stargate Atlantis*. A
 | Repositorio (público) | https://github.com/PDC-Corp/McKay-System |
 | Página web | https://pdc-corp.github.io/McKay-System/ |
 | Política de privacidad | https://pdc-corp.github.io/McKay-System/privacidad.html |
+| Página de soporte | https://pdc-corp.github.io/McKay-System/soporte.html (correo + formulario; es el "contacto de soporte" de la Store) |
+| Buzón de reportes | Script de Google (Apps Script) en la cuenta de soporte; código en `buzon/Buzon.gs`, pasos en `buzon/COMO-ACTIVARLO.md`. Su URL va en `$McKayBuzon` (`core/Common.ps1`) y en `BUZON` (`soporte.html`) |
 | Descarga directa | https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.exe |
 | Microsoft Store | https://apps.microsoft.com/detail/9P3FZHGJWW7B (ID de la Store `9P3FZHGJWW7B`) |
 | Correo de soporte | mckaysystem.soporte@gmail.com |
@@ -58,7 +60,9 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - La **batería nunca entra en el puntaje**.
 - El menú lateral queda con todas las secciones sueltas, **sin agrupar**.
 - La app no abre ninguna consola de PowerShell visible.
-- La app abre **sin** permisos de administrador. No se fuerza abrirla como administrador; Windows pide permiso cuando una tarea lo necesita, **una sola vez por sesión**.
+- La app abre **sin** permisos de administrador. No se fuerza abrirla como administrador; Windows pide permiso cuando una tarea lo necesita, **una sola vez por sesión**. Si Windows no deja pedirlo (configuración de la PC), la app explica cómo abrirla con clic derecho → «Ejecutar como administrador».
+- **Reportar un problema** va directo a soporte por el buzón: el correo de la persona es opcional y solo se aceptan adjuntos PNG, JPG, .txt y .log (hasta 3, 4 MB cada uno, se revisa el contenido real). Si el buzón no responde, se abre el correo de la persona como antes.
+- La rueda del mouse mueve las listas de a unos 40 píxeles y con suavidad (nada de saltar de a filas enteras).
 
 **Funciones que se descartaron a propósito:** instalar apps en lote, respaldo, llevar en pendrive, antivirus de terceros, copia de programas entre PCs, más cachés estilo BleachBit, temperaturas con LibreHardwareMonitor, y "programas que no abrís hace meses".
 
@@ -66,7 +70,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 
 - Aspecto Windows 11 nativo, pero premium. Que no parezca "hecho por IA".
 - Colores con significado: verde = bien, ámbar = revisar, rojo = problema, gris = información, azul = botones.
-- Temas: **Dédalo** (de fábrica), **Oscuro** y **Claro**.
+- Temas: **Daedalus** (de fábrica), **Oscuro** y **Claro**.
 
 **Acerca de y créditos (decidido por Juan)**
 
@@ -77,7 +81,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 
 **Nombres y derechos**
 
-- Nombres internos de la serie: **Orión** (la licencia), **Dédalo** (el tema), **Aurora** (propuesto para la 4.0), **Pegaso** (reservado).
+- Nombres internos de la serie: **Orión** (la licencia), **Daedalus** (el tema), **Aurora** (propuesto para la 4.0), **Pegaso** (reservado).
 - Logo y arte **originales**. No se usan imágenes, naves ni logos de Stargate.
 - No se inventan testimonios, reseñas ni cantidades de descargas.
 - Aviso de marcas en la web y el README: "Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft."
@@ -104,7 +108,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 | Mantenimiento completo | Analiza seis módulos juntos y aplica solo lo recomendado |
 | Historial de cambios | Todo lo que cambió la app, con vuelta atrás (incluye volver a la versión anterior de lo actualizado) |
 | Ficha técnica | Página imprimible con el hardware, los discos y la licencia de Windows |
-| Acerca de | Versión, ajustes (tema y nombre del saludo), Página, Privacidad, Ver licencias, "¿Algo no anduvo bien?" (reportar un problema por correo) |
+| Acerca de | Versión, ajustes (tema y nombre del saludo), Página, Privacidad, Ver licencias, "¿Algo no anduvo bien?" (reportar un problema directo a soporte, con correo opcional y capturas) |
 
 **Puntaje:** cada hallazgo resta (FALLA 30, REVISAR 12, MEJORA 4). Por categoría: `100 · e^(-penalización/70)`. Total: Hardware 30 %, Windows 25 %, Seguridad 25 %, Rendimiento 20 %. Con alguna FALLA, el total no pasa de 69.
 
@@ -115,8 +119,9 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **Motor común** (`core/Tareas.ps1`): analizar → lista marcable → aplicar → registrar. `Get-TamanoCarpeta -SoloBorrables` mide sin contar archivos en uso.
 - **Partes en C#** compiladas al vuelo: `core/Escaner.cs` y `core/BuscaRestos.cs`.
 - **`core/Common.ps1`:** `$McKayVersion`, `$McKayRepo` (`PDC-Corp/McKay-System`), `$McKayWeb`, `$McKaySoporte`, `$McKayStore`, ajustes, registro (`Write-McKayLog`) y `Start-PSOculto`.
-- **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 10 minutos sin pedidos. El lado de la ventana es `core/ElevadoCliente.ps1`.
-- **Reportar un problema:** `core/Reporte.ps1` arma el informe, oculta datos personales y lo manda por correo (mailto o Gmail).
+- **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 10 minutos sin pedidos. El lado de la ventana es `core/ElevadoCliente.ps1`. Errores: `PERMISO_NEGADO` (la persona canceló el aviso de Windows) y `SIN_ELEVACION|...` (Windows no dejó: rechazo instantáneo, error al lanzar, el ayudante no arrancó o arrancó sin permisos y dejó `sin_permisos`).
+- **Reportar un problema:** `core/Reporte.ps1` arma el informe, oculta datos personales, revisa los adjuntos (`Test-AdjuntoReporte`) y arma el envío (`New-EnvioReporte`). La ventana lo manda al buzón en otro hilo; si falla o `$McKayBuzon` está vacío, usa el correo de la persona (mailto o Gmail).
+- **Rueda del mouse:** `PreviewMouseWheel` de la ventana + `$TimerRueda` en `McKaySystem.ps1`; las listas con estilo `Lista` usan `CanContentScroll=False`.
 - **Lanzador `McKay System.exe`** (`lanzador/McKaySystem.cs`, C# 5): sin argumentos abre la app sin consola; `--ps <script> [--esperar]` corre un script oculto; `--instalar` es el instalador (baja el zip, verifica SHA256, copia a `%LOCALAPPDATA%\McKaySystem\app`).
 - **Modo Store:** `$McKayStore` es verdadero si corre desde `WindowsApps` o con `MCKAY_STORE=1`. No consulta GitHub ni ofrece actualizar.
 - **Datos del usuario:** `%LOCALAPPDATA%\McKaySystem\` → `informes`, `historial`, `manual`, `logs`, `respaldos`.
@@ -127,6 +132,8 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 run.ps1                 instalador de una línea (solo ASCII)
 index.html              página web (GitHub Pages)
 privacidad.html         política de privacidad
+soporte.html            página de soporte (correo + formulario al buzón)
+buzon/                  Buzon.gs (script de Google) y COMO-ACTIVARLO.md
 LICENSE                 Licencia Orión 1.0 (mismo texto que app/licencias)
 capturas/               capturas reales de la app para la web
 lanzador/McKaySystem.cs código del McKay System.exe
@@ -176,13 +183,14 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | Versión | Qué trajo |
 |---|---|
 | 1.x – 2.x | Época "Taller PC" |
-| 3.0.0 – 3.4.1 | Pruebas automáticas, McKay System, Licencia Orión, temas, Dédalo, `McKay System.exe` |
+| 3.0.0 – 3.4.1 | Pruebas automáticas, McKay System, Licencia Orión, temas, Daedalus, `McKay System.exe` |
 | 3.5.0 / 3.5.1 | Modo Store, privacidad, identidad de Partner Center, primer MSIX. **Aprobada en la Store** |
 | 3.6.0 | Reportar un problema, aviso de secciones en segundo plano, Actualizar verifica de verdad, saludo con nombre |
 | 3.6.1 | Barras de puntaje reales, aviso de "Abrir con permisos", Acerca sobria, créditos; Limpiar con totales reales, restos borrados del todo, papelera medida con sus archivos, lo liberado por ítem; un solo permiso de administrador por sesión |
 | 3.6.2 | Volver atrás solo desde el Historial (sacado de Optimizar y Actualizar); botón de la Store en la página |
 | 3.6.3 | Licencias dentro de la app; se eliminó `AVISOS-DE-TERCEROS.md` |
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
+| 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
 
@@ -193,9 +201,13 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - **El `.msix` no se instala fuera de la Store:** es normal, no está firmado.
 - **GitHub bloqueaba subir etiquetas desde la sesión:** el flujo de publicación crea la etiqueta solo.
 - **"Acceso denegado" al actualizar:** el antivirus bloqueaba `irm | iex`; hay caminos alternativos.
+- **Optimizar: "Cannot bind argument to parameter 'Path' because it is an empty string":** en PCs sin actualizar hay apps de Windows sin carpeta de instalación, y `Join-Path` con texto vacío corta todo el análisis (aunque esté `SilentlyContinue`). Se saltean. Lo mismo con carpetas especiales que no existen (`GetFolderPath` devuelve vacío): Inicio en Optimizar, Videos/Imágenes/Documentos en "Qué ocupa el disco".
+- **Listas que saltaban de golpe con la rueda:** el `ListBox` agrupado se desplazaba de a filas enteras. Se pasó a píxeles y con movimiento suave.
+- **"Optimizar no pide permisos" en algunas PCs:** Windows configurado para rechazar el pedido (o el control de cuentas apagado). Ahora se detecta y se explica cómo abrir la app como administrador.
 
 ## 12. Pendientes
 
+- **3.6.5:** activar el buzón (`buzon/COMO-ACTIVARLO.md`), poner su URL en `$McKayBuzon` y en `soporte.html`, y en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
 - **Partner Center:** cambiar el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.4 y enviar.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.

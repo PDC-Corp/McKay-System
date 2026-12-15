@@ -36,7 +36,7 @@ $salida = & $csc /nologo /target:winexe /win32icon:"$app\McKaySystem.ico" /r:Sys
 if ($LASTEXITCODE) { Write-Host "::error file=lanzador/McKaySystem.cs::No compila: $($salida -join ' ')"; $fallas++ } else { Write-Host '   OK McKay System.exe' }
 
 Write-Host '== 3. Interfaz (con cada tema de colores)'
-foreach ($tema in 'Dedalo', 'Oscuro', 'Claro') {
+foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
     Write-Host "   Tema $tema"
     $env:MCKAY_TEMA = $tema
     $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
@@ -103,6 +103,20 @@ try {
     if ($mal) { foreach ($m in $mal) { Write-Host "::error::Ayudante con permisos: $m"; $fallas++ } } else { Write-Host '   OK dos trabajos con un solo arranque, rechaza lo que no es un módulo y se cierra' }
 }
 catch { Write-Host "::error::Ayudante con permisos: $($_.Exception.Message)"; $fallas++ }
+
+Write-Host '== 5b. Cuando Windows no deja pedir permisos'
+try {
+    $sesX = [hashtable]::Synchronized(@{ Dir = ''; N = 0 })
+    $sA = Nuevo-Sync; Invoke-ConPermisos -Ruta $mod -Modo 'Analizar' -Ids @() -Desm @() -Sync $sA -Ses $sesX -Ayudante $ayu -Lanzar { throw 'Bloqueado por una directiva' }
+    $sB = Nuevo-Sync; Invoke-ConPermisos -Ruta $mod -Modo 'Analizar' -Ids @() -Desm @() -Sync $sB -Ses $sesX -Ayudante $ayu -Lanzar { Start-Sleep -Milliseconds 1500; throw (New-Object ComponentModel.Win32Exception 1223) }
+    $sC = Nuevo-Sync; Invoke-ConPermisos -Ruta $mod -Modo 'Analizar' -Ids @() -Desm @() -Sync $sC -Ses $sesX -Ayudante $ayu -Lanzar { throw (New-Object ComponentModel.Win32Exception 1223) }
+    $mal = @()
+    if ("$($sA.Error)" -notlike 'SIN_ELEVACION*') { $mal += "un error al lanzar debía avisar que abra como administrador (dio: $($sA.Error))" }
+    if ("$($sB.Error)" -ne 'PERMISO_NEGADO') { $mal += "cancelar el aviso de Windows debía decir que no se dio el permiso (dio: $($sB.Error))" }
+    if ("$($sC.Error)" -notlike 'SIN_ELEVACION*') { $mal += "un rechazo instantáneo de Windows debía avisar que abra como administrador (dio: $($sC.Error))" }
+    if ($mal) { foreach ($m in $mal) { Write-Host "::error::Sin permisos: $m"; $fallas++ } } else { Write-Host '   OK distingue "cancelaste el aviso" de "esta PC no deja pedir permisos"' }
+}
+catch { Write-Host "::error::Sin permisos: $($_.Exception.Message)"; $fallas++ }
 
 Write-Host "::notice::Módulos sin errores: $($okMods -join ' · ')"
 Write-Host ''

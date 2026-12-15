@@ -1,7 +1,9 @@
 ﻿#requires -version 5.1
 # MCKAY SYSTEM - Reportar un problema
-# Arma un reporte que la persona ve completo antes de mandarlo. Nada sale de la PC solo:
-# el reporte se guarda en el Escritorio y se abre el correo de la persona con el mensaje escrito.
+# Arma un reporte que la persona ve completo antes de mandarlo. Nada sale de la PC solo: se manda
+# cuando la persona toca Enviar. Va directo al buzón de soporte (con su correo solo si lo escribe y
+# con imágenes o textos adjuntos si quiere). Si el buzón no está activado o no responde, se guarda
+# en el Escritorio y se abre el correo de la persona con el mensaje escrito, como antes.
 # Se carga con punto (dot-source) desde McKaySystem.ps1.
 
 # Saca de un texto lo que identifica a la persona: carpeta de usuario, nombre de usuario,
@@ -114,4 +116,77 @@ function Open-CorreoReporte { param([string]$Asunto, [string]$Cuerpo)
 function Open-GmailReporte { param([string]$Asunto, [string]$Cuerpo)
     $url = 'https://mail.google.com/mail/?view=cm&fs=1&to={0}&su={1}&body={2}' -f [Uri]::EscapeDataString($McKaySoporte), [Uri]::EscapeDataString($Asunto), [Uri]::EscapeDataString($Cuerpo)
     try { Start-Process $url -ErrorAction Stop } catch {}
+}
+
+# --- Envío directo al buzón de soporte (sin pasar por el correo de la persona) -----------
+# Adjuntos permitidos: imágenes y textos. Nada que se pueda ejecutar.
+$RepAdjExt = @('.png', '.jpg', '.jpeg', '.txt', '.log')
+$RepAdjMax = 3
+$RepAdjMaxBytes = 4MB
+$RepAdjMaxTotal = 8MB
+
+# Revisa un archivo antes de sumarlo al reporte: tipo, tamaño y que el contenido sea lo que dice ser.
+# Devuelve @{ Ok; Motivo; Nombre; Bytes }
+function Test-AdjuntoReporte { param([string]$Ruta)
+    $r = @{ Ok = $false; Motivo = ''; Nombre = ''; Bytes = 0L }
+    try { $f = Get-Item -LiteralPath $Ruta -ErrorAction Stop } catch { $r.Motivo = 'No se pudo abrir el archivo.'; return $r }
+    $r.Nombre = $f.Name; $r.Bytes = [long]$f.Length
+    $ext = $f.Extension.ToLowerInvariant()
+    if ($RepAdjExt -notcontains $ext) { $r.Motivo = 'Solo se pueden adjuntar imágenes (PNG o JPG) y archivos de texto (.txt o .log).'; return $r }
+    if ($f.Length -le 0) { $r.Motivo = 'El archivo está vacío.'; return $r }
+    if ($f.Length -gt $RepAdjMaxBytes) { $r.Motivo = ('Es muy grande ({0:N1} MB). El máximo es 4 MB.' -f ($f.Length / 1MB)); return $r }
+    $cab = New-Object byte[] ([int][math]::Min(65536, $f.Length))
+    try { $fs = [IO.File]::OpenRead($f.FullName); try { [void]$fs.Read($cab, 0, $cab.Length) } finally { $fs.Dispose() } } catch { $r.Motivo = 'No se pudo leer el archivo (¿está abierto en otro programa?).'; return $r }
+    $ok = switch ($ext) {
+        '.png'  { $cab.Length -gt 8 -and $cab[0] -eq 0x89 -and $cab[1] -eq 0x50 -and $cab[2] -eq 0x4E -and $cab[3] -eq 0x47 }
+        '.jpg'  { $cab.Length -gt 3 -and $cab[0] -eq 0xFF -and $cab[1] -eq 0xD8 -and $cab[2] -eq 0xFF }
+        '.jpeg' { $cab.Length -gt 3 -and $cab[0] -eq 0xFF -and $cab[1] -eq 0xD8 -and $cab[2] -eq 0xFF }
+        default {
+            # Texto: no puede ser un programa (MZ) ni tener bytes 0 (salvo los de un texto Unicode de Windows)
+            $uni = $cab.Length -ge 2 -and (($cab[0] -eq 0xFF -and $cab[1] -eq 0xFE) -or ($cab[0] -eq 0xFE -and $cab[1] -eq 0xFF))
+            (-not ($cab.Length -ge 2 -and $cab[0] -eq 0x4D -and $cab[1] -eq 0x5A)) -and ($uni -or ([Array]::IndexOf($cab, [byte]0) -lt 0))
+        }
+    }
+    if (-not $ok) { $r.Motivo = 'El contenido no coincide con el tipo de archivo, así que no se adjunta.'; return $r }
+    $r.Ok = $true
+    $r
+}
+
+# Contenido del adjunto en base64. A los textos se les ocultan los datos personales, igual que al reporte.
+function Get-AdjuntoBase64 { param([string]$Ruta)
+    if ([IO.Path]::GetExtension($Ruta).ToLowerInvariant() -in '.txt', '.log') {
+        $t = [IO.File]::ReadAllText($Ruta)
+        return [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((Hide-DatosPersonales $t)))
+    }
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes($Ruta))
+}
+
+# Lo que se manda al buzón (JSON). El correo de la persona va solo si lo escribió.
+function New-EnvioReporte { param([string]$Descripcion, [string]$Correo = '', [string]$Seccion = '', [string]$Extra = '', [string[]]$Adjuntos = @())
+    $adj = @(foreach ($a in @($Adjuntos | Where-Object { $_ })) { @{ nombre = [IO.Path]::GetFileName($a); datos = (Get-AdjuntoBase64 $a) } })
+    $equipo = (@(Get-InfoReporte) | ForEach-Object { Hide-DatosPersonales $_ }) -join "`n"
+    ConvertTo-Json -Depth 4 -Compress @{
+        descripcion = (Hide-DatosPersonales "$Descripcion".Trim())
+        correo      = "$Correo".Trim()
+        seccion     = "$Seccion"
+        version     = "$McKayVersion"
+        origen      = 'app'
+        equipo      = $equipo
+        reporte     = (New-McKayReporte -Descripcion $Descripcion -Seccion $Seccion -Extra $Extra)
+        adjuntos    = $adj
+    }
+}
+
+# Lo que corre aparte (para que la ventana no se congele): manda el JSON y devuelve la respuesta del buzón
+$EnviarAlBuzon = {
+    param([string]$Url, [string]$Json)
+    try {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+        $wc = New-Object Net.WebClient
+        $wc.Encoding = [Text.Encoding]::UTF8
+        $wc.Headers['Content-Type'] = 'text/plain; charset=utf-8'
+        $resp = $wc.UploadString($Url, 'POST', $Json)
+        $r = $resp | ConvertFrom-Json
+        if ($r.ok) { @{ Ok = $true; Error = '' } } else { @{ Ok = $false; Error = "$($r.error)" } }
+    } catch { @{ Ok = $false; Error = "$($_.Exception.Message)" } }
 }

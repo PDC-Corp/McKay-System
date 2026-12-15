@@ -7,7 +7,7 @@ Analiza la PC, le pone un **puntaje de salud de 0 a 100** y te dice qué hacer p
 
 **Página:** https://pdc-corp.github.io/McKay-System/
 
-![Inicio de McKay System con el color Dédalo](capturas/colores-dedalo.webp)
+![Inicio de McKay System con el color Daedalus](capturas/colores-daedalus.webp)
 
 ## Instalar
 
@@ -25,7 +25,7 @@ Sin comando: descargá [McKay-System.exe](https://github.com/PDC-Corp/McKay-Syst
 
 ## Qué hace
 
-Colores: **Dédalo** (el de fábrica, gris acero de nave con luces de consola azules), **Oscuro** y **Claro**, en Acerca de › Ajustes. Las novedades de cada versión están en [`app/novedades.json`](app/novedades.json) y en [Releases](https://github.com/PDC-Corp/McKay-System/releases).
+Colores: **Daedalus** (el de fábrica, gris acero de nave con luces de consola azules), **Oscuro** y **Claro**, en Acerca de › Ajustes. Las novedades de cada versión están en [`app/novedades.json`](app/novedades.json) y en [Releases](https://github.com/PDC-Corp/McKay-System/releases).
 
 | Sección | Estado | Qué hace |
 |---|---|---|

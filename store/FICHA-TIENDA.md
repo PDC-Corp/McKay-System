@@ -25,7 +25,7 @@ Se completan solos al reservar el nombre **McKay System**. Copiá estos tres val
 - **Categoría:** Utilidades y herramientas (Utilities & tools). Subcategoría: Copia de seguridad y administración (o la que más se acerque a "mantenimiento").
 - **Política de privacidad (URL):** https://pdc-corp.github.io/McKay-System/privacidad.html
 - **Sitio web:** https://pdc-corp.github.io/McKay-System/
-- **Contacto de soporte:** mckaysystem.soporte@gmail.com (desde la 3.6.0; antes: https://github.com/PDC-Corp/McKay-System/issues)
+- **Contacto de soporte:** https://pdc-corp.github.io/McKay-System/soporte.html (desde la 3.6.5: página con el correo y un formulario; antes: mckaysystem.soporte@gmail.com)
 - **Requisitos del sistema:** Windows 10 versión 1809 o posterior, o Windows 11. 64 bits. Teclado y mouse.
 - **Requiere internet:** no para revisar la PC; sí para actualizar programas, buscar drivers y medir la velocidad.
 
@@ -108,7 +108,7 @@ Usar el texto de `app/novedades.json` de la versión que se sube. Lo muestra tam
 - Revisión de drivers y de seguridad
 - Prueba de velocidad de internet y DNS
 - Ficha técnica para imprimir
-- Tres colores: Dédalo, Oscuro y Claro
+- Tres colores: Daedalus, Oscuro y Claro
 - Sin publicidad, sin cuentas y sin envío de datos
 
 ### Palabras clave (hasta 7)
@@ -117,12 +117,12 @@ mantenimiento, limpiar PC, optimizar Windows, diagnóstico, reparar Windows, dri
 
 ### Capturas de pantalla
 
-Usar las imágenes `tienda-dedalo*.png` de la vista previa de GitHub. Son de 1920×1080; la Store pide 1366×768 o más. Orden sugerido:
+Usar las imágenes `tienda-daedalus*.png` de la vista previa de GitHub. Son de 1920×1080; la Store pide 1366×768 o más. Orden sugerido:
 
-1. `tienda-dedalo.png`: Inicio
-2. `tienda-dedalo-diagnostico.png`: Diagnóstico
-3. `tienda-dedalo-asistente.png`: ¿Qué le pasa a mi PC?
-4. `tienda-dedalo-limpiar.png`: Limpiar
+1. `tienda-daedalus.png`: Inicio
+2. `tienda-daedalus-diagnostico.png`: Diagnóstico
+3. `tienda-daedalus-asistente.png`: ¿Qué le pasa a mi PC?
+4. `tienda-daedalus-limpiar.png`: Limpiar
 
 Texto de cada captura (opcional): "Tu PC de un vistazo", "Un puntaje de salud con lo que conviene hacer primero", "Revisá solo lo que le pasa", "Ves cada cambio antes de que pase".
 
@@ -142,6 +142,6 @@ Texto de cada captura (opcional): "Tu PC de un vistazo", "Un puntaje de salud co
 
 - **Código propio:** todo es de Juan (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0). Eso está permitido mientras se mantenga el aviso: el crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias`.
 - **Logo, pantalla de carga e íconos:** son dibujos propios. Los íconos de la app son los de Windows (Segoe Fluent Icons), que vienen con el sistema.
-- **Nombres:** "McKay" es un apellido común. El color Dédalo y la Licencia Orión usan nombres de la mitología griega. En la ficha, la página y la app no se nombran series, personajes ni marcas ajenas, y así tiene que seguir.
+- **Nombres:** "McKay" es un apellido común. El color Daedalus y la Licencia Orión usan nombres de la mitología griega. En la ficha, la página y la app no se nombran series, personajes ni marcas ajenas, y así tiene que seguir.
 - **Marcas de terceros:** Windows, Microsoft Defender, Cloudflare, Google y los fabricantes aparecen solo para decir con qué funciona la app o adónde lleva un enlace. Es un uso descriptivo y no da a entender que la recomienden.
 - **Capturas:** son de la app misma, en una PC de pruebas.

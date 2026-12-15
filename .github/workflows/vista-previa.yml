@@ -22,14 +22,14 @@ jobs:
           New-Item -ItemType Directory $datos -Force | Out-Null
           [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99"}')
           $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
-          foreach ($tema in 'Dedalo', 'Oscuro', 'Claro') {
+          foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
             $env:MCKAY_TEMA = $tema
             $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
             $null = $p.Handle
             if (-not $p.WaitForExit(180000)) { try { $p.Kill() } catch {} }
           }
           # Capturas grandes para la ficha de Microsoft Store
-          $env:MCKAY_TEMA = 'Dedalo'; $env:MCKAY_CAPTURA_TAM = '1920x1080'
+          $env:MCKAY_TEMA = 'Daedalus'; $env:MCKAY_CAPTURA_TAM = '1920x1080'
           $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
           $null = $p.Handle; if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {} }
           $env:MCKAY_CAPTURA_TAM = $null

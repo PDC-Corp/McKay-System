@@ -53,7 +53,7 @@
 
 - **Español:** rioplatense, con "vos", simple y sin tecnicismos. No se cambia.
 - **Inglés:** neutro estadounidense, el mismo tono simple. Ejemplos: "Your PC, healthy and fast, no computer skills needed", "Nothing changes until you say so".
-- Los nombres propios no se traducen: McKay System, Dédalo (en inglés va sin tilde: "Dedalo"), Licencia Orión → "Orion License 1.0".
+- Los nombres propios no se traducen: McKay System, Daedalus (se escribe igual en los dos idiomas), Licencia Orión → "Orion License 1.0".
 
 ## Cómo pedirlo con poco presupuesto de IA
 
