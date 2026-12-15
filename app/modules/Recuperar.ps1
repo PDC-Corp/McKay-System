@@ -6,7 +6,7 @@
        en qué disco), todas con la opción "No sé".
     2. Analizar con lo elegido: busca primero lo rápido (lo que sigue en la papelera,
        copias automáticas de AutoCAD y Office, copias de Windows de tus carpetas) y
-       después en el disco (core\Recuperar.cs). No cambia nada: solo lee.
+       después en el disco con el motor Aurora (core\Recuperar.cs). No cambia nada: solo lee.
     3. Ejecutar: copia lo marcado a la carpeta que elegiste ("destino:..."), siempre en
        otro disco si el archivo se rescata del disco. Nunca escribe en el disco revisado.
 #>

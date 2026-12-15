@@ -1,5 +1,5 @@
-﻿// MCKAY SYSTEM - Motor de "Recuperar archivos"
-// ---------------------------------------------
+﻿// MCKAY SYSTEM - Motor Aurora (el de "Recuperar archivos")
+// ----------------------------------------------------------
 // Lee el disco "en crudo" (solo lectura, nunca escribe en él) y encuentra los archivos
 // borrados que todavía figuran en la lista interna del disco:
 //   - NTFS (discos de Windows): recorre la tabla de archivos ($MFT). Cada archivo borrado

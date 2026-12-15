@@ -113,7 +113,7 @@ Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliad
 Se distribuye con la **Licencia Orión 1.0** (ver `LICENSE`): se puede usar gratis y leer el código, pero no se puede modificar, reutilizar ni redistribuir modificado sin autorización escrita de PDC. Las versiones hasta la 3.0.0 salieron con licencia MIT.
 La búsqueda de restos de **Desinstalar a fondo** (`app/core/BuscaRestos.cs`) está adaptada de
 [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller), de Marcin Szeniak, con licencia Apache 2.0.
-La búsqueda de archivos borrados en discos NTFS de **Recuperar archivos** (`app/core/Recuperar.cs`) está basada en
+**Recuperar archivos** funciona con el motor **Aurora** (`app/core/Recuperar.cs`), propio y bajo la Licencia Orión como todo McKay System. Su búsqueda de archivos borrados en discos NTFS está basada en
 [ntfstool](https://github.com/thewhiteninja/ntfstool), de thewhiteninja, con licencia MIT (texto en `app/licencias/MIT-ntfstool.txt`).
 Las firmas para reconocer cada tipo de archivo siguen la idea de [Foremost](https://foremost.sourceforge.net/) (dominio público).
 El crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias/`.

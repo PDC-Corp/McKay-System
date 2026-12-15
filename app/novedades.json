@@ -1,5 +1,12 @@
 ﻿[
   {
+    "Version": "3.8.1",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Recuperar archivos ahora presenta su motor de búsqueda: Aurora."
+    ]
+  },
+  {
     "Version": "3.8.0",
     "Fecha": "2026-12-15",
     "Cambios": [
