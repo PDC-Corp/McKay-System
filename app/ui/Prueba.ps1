@@ -139,6 +139,7 @@ Probar 'Guía para abrir como administrador' {
     Show-Pagina 'Inicio'
 }
 Probar 'Créditos y licencia' {
+    if (-not $btnWeb -or -not $btnPrivacidad) { throw [System.Management.Automation.MethodException]::new('Faltan los botones Página y Privacidad en Acerca de') }
     Show-Pagina 'Acerca'; Show-Licencia
     if ($ovLic.Visibility -ne 'Visible' -or $txtLicTexto.Text -notmatch 'LICENCIA ORI' -or $txtLicTexto.Text -notmatch 'no recopila') { throw [System.Management.Automation.MethodException]::new('La licencia no se muestra completa dentro de la app') }
     $btnLicCerrar.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))

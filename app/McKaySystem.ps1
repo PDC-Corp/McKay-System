@@ -1778,7 +1778,7 @@ $Xaml = @'
               <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="¿Algo no anduvo bien?" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" Text="Contá qué pasó y se lo mandás a Juan desde tu correo, con los datos técnicos que hacen falta para arreglarlo. Antes de enviarlo ves todo lo que va, y no incluye tus archivos ni tu nombre de usuario."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" Text="Contá qué pasó y le llega a soporte de McKay System, con los datos técnicos que hacen falta para arreglarlo. Dejar tu correo es opcional, antes de enviarlo podés ver todo lo que va, y no incluye tus archivos ni tu nombre de usuario."/>
                   <WrapPanel>
                     <Button x:Name="btnReportar" Style="{StaticResource Btn}" Content="Reportar un problema"/>
                   </WrapPanel>
@@ -1790,6 +1790,8 @@ $Xaml = @'
                   <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" Text="McKay System · © 2026 Juan. Todos los derechos reservados. Licencia Orión 1.0: uso libre y gratuito. Modificarlo o redistribuirlo requiere autorización del autor."/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
                   <WrapPanel>
+                    <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
+                    <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>
                     <Button x:Name="btnLicencias" Style="{StaticResource Btn}" Content="Ver licencias"/>
                   </WrapPanel>
                 </StackPanel>
