@@ -34,7 +34,7 @@ function Format-Fecha { param([string]$Texto)
 }
 # Ajustes de la app (ajustes.json): nombre del saludo, avisos, sección al abrir, última versión vista
 function Get-AjustesApp {
-    $a = [ordered]@{ Nombre = ''; Avisos = $true; Abrir = 'Inicio'; Tema = 'Daedalus'; UltimaVersionVista = ''; IconoPreguntado = $false; SinElevacion = $false }
+    $a = [ordered]@{ Nombre = ''; Avisos = $true; Abrir = 'Inicio'; Tema = 'Daedalus'; UltimaVersionVista = ''; IconoPreguntado = $false; SinElevacion = $false; GuiaVista = $false }
     $f = Join-Path $McKayDatos 'ajustes.json'
     if (Test-Path $f) { try { $j = Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($p in $j.PSObject.Properties) { $a[$p.Name] = $p.Value } } catch {} }
     [pscustomobject]$a

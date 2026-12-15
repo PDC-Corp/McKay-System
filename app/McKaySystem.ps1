@@ -187,13 +187,14 @@ $Menu = @(
     @{ K = 'Inicio';        I = 'E80F'; T = 'Inicio' }
     @{ K = 'Mantenimiento'; I = 'E945'; T = 'Mantenimiento completo' }
     @{ K = 'Asistente';     I = 'E897'; T = '¿Qué le pasa a mi PC?' }
+    # Revisar: solo mide y muestra. Mantener y Reparar: en el mismo orden que el Mantenimiento completo
     @{ G = 'Revisar' }
     @{ K = 'Diag';          I = 'E95E'; T = 'Diagnóstico' }
-    @{ K = 'Espacio';       I = 'E8B7'; T = 'Qué ocupa el disco' }
     @{ K = 'Rendimiento';   I = 'EC4A'; T = 'Rendimiento' }
-    @{ K = 'Seguridad';     I = 'EA18'; T = 'Seguridad' }
     @{ K = 'Red';           I = 'E701'; T = 'Internet y red' }
+    @{ K = 'Espacio';       I = 'E8B7'; T = 'Qué ocupa el disco' }
     @{ G = 'Mantener' }
+    @{ K = 'Seguridad';     I = 'EA18'; T = 'Seguridad' }
     @{ K = 'Actualizar';    I = 'E895'; T = 'Actualizar' }
     @{ K = 'Limpiar';       I = 'E74D'; T = 'Limpiar' }
     @{ K = 'Optimizar';     I = 'E9E9'; T = 'Optimizar' }
@@ -201,6 +202,7 @@ $Menu = @(
     @{ G = 'Reparar' }
     @{ K = 'Reparar';       I = 'E90F'; T = 'Reparar Windows' }
     @{ K = 'Drivers';       I = 'EC7A'; T = 'Drivers' }
+    @{ G = 'Herramientas' }
     @{ K = 'Historial';     I = 'E81C'; T = 'Historial de cambios' }
     @{ K = 'Ficha';         I = 'E8A5'; T = 'Ficha técnica' }
 )
@@ -324,6 +326,7 @@ namespace McKay {
 
 # --- Menú lateral en XAML ---------------------------------------------------
 $tplNav = '<RadioButton x:Name="nav@K" Tag="@K" Style="{StaticResource Nav}" GroupName="nav"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="ico@K" Style="{StaticResource Ico}" Text="&#x@I;" FontSize="15" Foreground="{{MUTE}}"/><TextBlock Grid.Column="1" Text="@T" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/><Border x:Name="bdgB@K" Grid.Column="2" Background="{{CHIP}}" CornerRadius="9" Padding="7,1" VerticalAlignment="Center" Visibility="Collapsed"><TextBlock x:Name="bdg@K" FontSize="11" FontWeight="SemiBold" Foreground="{{MUTE}}"/></Border></Grid></RadioButton>'
+$navAjustes = $tplNav.Replace('@K', 'Acerca').Replace('@I', 'E713').Replace('@T', 'Ajustes y acerca de')
 $navXaml = foreach ($m in $Menu) {
     if ($m.G) { '<TextBlock Text="' + $m.G + '" Foreground="{{MUTE}}" FontSize="11.5" FontWeight="SemiBold" Margin="10,7,0,2"/>'; continue }
     $tplNav.Replace('@K', $m.K).Replace('@I', $m.I).Replace('@T', $m.T)
@@ -849,7 +852,9 @@ $Xaml = @'
       </Grid.ColumnDefinitions>
 
       <!-- Menú lateral -->
-      <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+      <Grid Grid.Column="0">
+      <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="10,0,10,10">
           <Button x:Name="btnEquipo" Style="{StaticResource Plano}" Margin="2,2,2,6" ToolTip="Ver la ficha técnica de esta PC">
             <Grid>
@@ -874,6 +879,11 @@ $Xaml = @'
           {{NAV}}
         </StackPanel>
       </ScrollViewer>
+      <!-- Ajustes, siempre a la vista abajo del menú (como en la Configuración de Windows) -->
+      <Border Grid.Row="1" BorderBrush="{{LINE}}" BorderThickness="0,1,0,0" Margin="10,0,10,8" Padding="0,6,0,0">
+        {{NAVAJUSTES}}
+      </Border>
+      </Grid>
 
       <!-- Contenido -->
       <Border Grid.Column="1" Background="{{SUR}}" CornerRadius="10,0,0,0" BorderBrush="{{LINE}}" BorderThickness="1,1,0,0">
@@ -1757,6 +1767,11 @@ $Xaml = @'
                     <TextBlock Text="Avisos de Windows" VerticalAlignment="Center"/>
                     <CheckBox x:Name="chkAjAvisos" Grid.Column="1" Content="Avisarme cuando termina una tarea larga"/>
                   </Grid>
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Guía de bienvenida" VerticalAlignment="Center"/>
+                    <Button x:Name="btnVerGuia" Grid.Column="1" Style="{StaticResource Btn}" HorizontalAlignment="Left" Content="Verla de nuevo"/>
+                  </Grid>
                   <Grid x:Name="gridIconoEsc" Margin="0,10,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Ícono en el escritorio" VerticalAlignment="Center"/>
@@ -1840,6 +1855,28 @@ $Xaml = @'
 
     <!-- Reportar un problema: la persona escribe qué pasó, ve todo lo que se envía y lo manda directo a soporte (o desde su correo si el buzón no responde) -->
     <!-- Créditos y licencia, dentro de la app (sin abrir carpetas ni el Bloc de notas) -->
+    <!-- Guía de bienvenida: aparece la primera vez que se abre la app -->
+    <Grid x:Name="ovBienvenida" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
+      <Border Width="540" Background="{{SRF}}" CornerRadius="14" Padding="32,30,32,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
+        <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="8" Direction="270" Opacity="0.24"/></Border.Effect>
+        <StackPanel>
+          <Border x:Name="bxBvIco" Width="64" Height="64" CornerRadius="32" Background="{{ACCT}}" HorizontalAlignment="Center">
+            <TextBlock x:Name="txtBvIco" Style="{StaticResource Ico}" FontSize="28" Foreground="{{ACC}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock x:Name="txtBvPaso" Style="{StaticResource Mute}" FontSize="12" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+          <TextBlock x:Name="txtBvTit" FontSize="22" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+          <TextBlock x:Name="txtBvTxt" Style="{StaticResource Mute}" FontSize="14" TextAlignment="Center" TextWrapping="Wrap" LineHeight="21" Margin="0,10,0,0" MinHeight="84"/>
+          <StackPanel x:Name="spBvPuntos" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+          <Grid Margin="0,22,0,0">
+            <Button x:Name="btnBvSaltar" Style="{StaticResource BtnLink}" Content="Saltar" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button x:Name="btnBvAtras" Style="{StaticResource Btn}" Content="Atrás" Margin="0,0,8,0"/>
+              <Button x:Name="btnBvSig" Style="{StaticResource BtnAcc}" Content="Siguiente" MinWidth="110"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
     <!-- Cómo abrir McKay System como administrador: cuatro pasos con dibujos -->
     <Grid x:Name="ovAdmin" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
       <Border Width="820" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
@@ -1987,7 +2024,7 @@ $Xaml = @'
 '@
 
 try {
-    $Xaml = $Xaml.Replace('{{NAV}}', ($navXaml -join "`n"))
+    $Xaml = $Xaml.Replace('{{NAV}}', ($navXaml -join "`n")).Replace('{{NAVAJUSTES}}', $navAjustes)
     foreach ($k in $Pal.Keys) { $Xaml = $Xaml.Replace("{{$k}}", $Pal[$k]) }
     $Win = [Windows.Markup.XamlReader]::Parse($Xaml)
 } catch {
@@ -2303,6 +2340,7 @@ function Set-Badge { param([string]$Clave, [string]$Texto)
 }
 
 function Set-NavActivo { param([string]$Clave)
+    $icoAcerca.Foreground = if ($Clave -eq 'Acerca') { Pincel $Pal.ACC } else { Pincel $Pal.MUTE }
     foreach ($m in $Menu) {
         if (-not $m.K) { continue }
         $i = $Win.FindName("ico$($m.K)")
@@ -2349,13 +2387,14 @@ function Show-Pagina { param([string]$Clave)
     }
     if ($script:TrabajoMod -and $Clave -ne $script:ModActual) { Write-McKayLog 'App' "Se abrió $Clave mientras $($script:ModActual) sigue trabajando" }
     foreach ($p in $pgInicio, $pgDiag, $pgAcerca, $pgModulo) { $p.Visibility = 'Collapsed' }
+    if ($Clave -ne 'Acerca' -and $navAcerca.IsChecked) { $navAcerca.IsChecked = $false }
     Set-NavActivo $Clave
     if ($ModInfo.ContainsKey($Clave)) { Show-Modulo $Clave; Show-Aparecer $pgModulo; return }
     switch ($Clave) {
         'Diag'   { $pgDiag.Visibility = 'Visible'; Update-Manual; Show-Aparecer $pgDiag }
         'Acerca' {
             $pgAcerca.Visibility = 'Visible'; Show-Aparecer $pgAcerca
-            foreach ($m in $Menu) { if ($m.K) { $r = $Win.FindName("nav$($m.K)"); if ($r.IsChecked) { $r.IsChecked = $false } } }
+            if (-not $navAcerca.IsChecked) { $navAcerca.IsChecked = $true }
         }
         default  { $pgInicio.Visibility = 'Visible'; Update-Disco; Show-Aparecer $pgInicio }
     }
@@ -2925,6 +2964,56 @@ $btnIconoEsc.Add_Click({
 })
 try { Update-IconoEscritorio } catch {}
 
+# --- Guía de bienvenida (la primera vez que se abre la app) -------------------------------------
+$Bienvenida = @(
+    @{ I = 'E770'; T = 'Te damos la bienvenida a McKay System'; X = 'Revisa tu PC, te explica en palabras simples qué tiene y te ayuda a mantenerla en forma. Nada cambia sin tu permiso.' }
+    @{ I = 'E95E'; T = 'Sabé cómo está tu PC'; X = 'Diagnóstico revisa el hardware, los discos, Windows y la seguridad, y te da un puntaje de 0 a 100 con lo que conviene hacer primero.' }
+    @{ I = 'E897'; T = '¿Algo anda mal?'; X = 'En «¿Qué le pasa a mi PC?» elegís el síntoma (anda lenta, no hay internet, no se escucha) y revisa solo eso, de lo más simple a lo más profundo.' }
+    @{ I = 'E73A'; T = 'Primero mirás, después decidís'; X = 'Cada sección analiza y te muestra una lista. Tocá cualquier ítem para ver qué es y qué pasa si lo aplicás. Lo que podría ser tuyo viene sin marcar, y todo se deshace desde el Historial de cambios.' }
+    @{ I = 'E945'; T = 'Todo de una vez, cuando quieras'; X = 'Mantenimiento completo revisa seguridad, actualizaciones, limpieza, Windows y drivers juntos y deja marcado solo lo recomendado. Abajo a la izquierda están los Ajustes, con los colores y la ayuda.' }
+)
+$script:BvPaso = 0
+function Show-PasoBienvenida {
+    $n = $script:BvPaso; $p = $Bienvenida[$n]
+    $txtBvIco.Text = Glifo $p.I; $txtBvTit.Text = $p.T; $txtBvTxt.Text = $p.X
+    $txtBvPaso.Text = "$($n + 1) de $($Bienvenida.Count)"
+    $spBvPuntos.Children.Clear()
+    for ($i = 0; $i -lt $Bienvenida.Count; $i++) {
+        $d = New-Object System.Windows.Controls.Border
+        $d.Height = 8; $d.Width = if ($i -eq $n) { 22 } else { 8 }; $d.CornerRadius = New-Object System.Windows.CornerRadius(4)
+        $d.Margin = New-Object System.Windows.Thickness(3, 0, 3, 0)
+        $d.Background = if ($i -eq $n) { Pincel $Pal.ACC } else { Pincel $Pal.LINE }
+        [void]$spBvPuntos.Children.Add($d)
+    }
+    $btnBvAtras.Visibility = if ($n -gt 0) { 'Visible' } else { 'Collapsed' }
+    $ult = $n -eq $Bienvenida.Count - 1
+    $btnBvSig.Content = if ($ult) { 'Empezar' } else { 'Siguiente' }
+    $btnBvSaltar.Visibility = if ($ult) { 'Hidden' } else { 'Visible' }
+}
+function Show-Bienvenida { $script:BvPaso = 0; Show-PasoBienvenida; $ovBienvenida.Visibility = 'Visible'; [void]$btnBvSig.Focus() }
+function Close-Bienvenida {
+    $ovBienvenida.Visibility = 'Collapsed'
+    $a = Get-AjustesApp
+    if (-not $a.GuiaVista) {
+        $a | Add-Member -NotePropertyName GuiaVista -NotePropertyValue $true -Force; Save-AjustesApp $a
+        try { Show-OfertaIcono } catch {}   # en la versión de la Store, después se ofrece el ícono del escritorio
+    }
+}
+$btnBvSig.Add_Click({ if ($script:BvPaso -lt $Bienvenida.Count - 1) { $script:BvPaso++; Show-PasoBienvenida } else { Close-Bienvenida } })
+$btnBvAtras.Add_Click({ if ($script:BvPaso -gt 0) { $script:BvPaso--; Show-PasoBienvenida } })
+$btnBvSaltar.Add_Click({ Close-Bienvenida })
+$btnVerGuia.Add_Click({ Show-Bienvenida })
+# Solo la primera vez: la guía (y después el ícono); si no, las novedades de la versión
+function Show-AlAbrir {
+    $a = Get-AjustesApp
+    $nueva = -not "$($a.UltimaVersionVista)" -and -not $a.GuiaVista   # recién instalada (nunca se abrió)
+    if ($nueva) { [void](Show-Novedades); Show-Bienvenida; return }
+    # A quien ya la usaba no se le muestra la guía al actualizar (está en Ajustes por si la quiere ver)
+    if (-not $a.GuiaVista) { $a | Add-Member -NotePropertyName GuiaVista -NotePropertyValue $true -Force; Save-AjustesApp $a }
+    $hubo = Show-Novedades
+    if (-not $hubo) { try { Show-OfertaIcono } catch {} }
+}
+
 # --- Abrir como administrador: guía con dibujos y aviso en las secciones que lo necesitan --------------
 # El aviso aparece recién cuando ya se sabe que en esta PC la app no puede pedir permisos sola
 $script:SinElevacion = [bool](Get-AjustesApp).SinElevacion
@@ -3233,7 +3322,7 @@ foreach ($m in $Menu) {
     $sub = if ($ModSub.ContainsKey($m.K)) { $ModSub[$m.K] } elseif ($m.K -eq 'Diag') { 'Puntaje de salud y qué hacer primero.' } else { 'Resumen de tu PC.' }
     $Busqueda.Add([pscustomobject]@{ Clave = $m.K; Titulo = $m.T; Sub = $sub; Icono = (Glifo $m.I); Texto = (Get-SinAcentos ($m.T + ' ' + $Claves[$m.K])) })
 }
-$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Acerca de McKay System'; Sub = 'Versión, actualizaciones, tus datos, registro y licencias.'; Icono = (Glifo 'E946'); Texto = 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' })
+$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Ajustes y acerca de'; Sub = 'Colores, saludo, versión, actualizaciones, tus datos y licencias.'; Icono = (Glifo 'E713'); Texto = 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' })
 
 function Update-Busqueda {
     $q = Get-SinAcentos $txtBuscar.Text.Trim()
@@ -3298,6 +3387,7 @@ $Win.Add_SizeChanged({
 
 # --- Eventos de las páginas ------------------------------------------------------
 foreach ($m in $Menu) { if ($m.K) { $Win.FindName("nav$($m.K)").Add_Checked({ Show-Pagina $this.Tag }) } }
+$navAcerca.Add_Checked({ Show-Pagina 'Acerca' })
 $btnEquipo.Add_Click({ Go-To 'Ficha' })
 
 $btnAnalizarVacio.Add_Click({ Go-To 'Diag'; Start-Diagnostico })
@@ -3692,7 +3782,7 @@ try {
     }
 } catch {}
 
-$Win.Add_ContentRendered({ Close-Splash; Send-VentanaLista; Start-Vivo; if (-not $Prueba) { $hubo = Show-Novedades; if (-not $hubo) { try { Show-OfertaIcono } catch {} } } })
+$Win.Add_ContentRendered({ Close-Splash; Send-VentanaLista; Start-Vivo; if (-not $Prueba) { Show-AlAbrir } })
 $Win.Add_Closed({
     $script:Vivo.Fin = $true; try { $script:VivoTimer.Stop() } catch {}
     try { . (Join-Path $AppDir 'core\ElevadoCliente.ps1'); Stop-AyudanteConPermisos $script:SesionElev } catch {}
