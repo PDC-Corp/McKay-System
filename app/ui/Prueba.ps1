@@ -32,7 +32,7 @@ Probar 'Ahora mismo' {
     $script:Vivo.ProtVer = 7
     Show-Pagina 'Inicio'; Update-Vivo
 }
-foreach ($m in $Menu) { if ($m.K -and $m.K -notin 'Inicio', 'Asistente', 'Espacio') { $k = $m.K; Probar "Pantalla $k" { Show-Pagina $k } } }
+foreach ($m in $Menu) { if ($m.K -and $m.K -notin 'Inicio', 'Asistente', 'Espacio', 'Recuperar') { $k = $m.K; Probar "Pantalla $k" { Show-Pagina $k } } }
 Probar 'Qué ocupa el disco' {
     $script:ModActual = 'Espacio'
     $lista = foreach ($d in @(
@@ -125,6 +125,42 @@ Probar 'El último análisis vuelve en todas las secciones' {
     $script:Guardado.Clear()
     Show-Pagina 'Inicio'
 }
+Probar 'Recuperar archivos: preguntas y resultados' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $it = { param($Id, $Grupo, $Tit, $Marc = $false, $Oc = $false) [pscustomobject]@{ Id = $Id; Grupo = $Grupo; Titulo = $Tit; Detalle = 'detalle'; Tamano = ''; Url = ''; Marcado = $Marc; Oculto = $Oc } }
+    $preg = @((& $it 'tipo:fotos' '¿Qué buscás?' 'Fotos e imágenes'), (& $it 'tipo:planos' '¿Qué buscás?' 'Planos y diseño'), (& $it 'tipo:todo' '¿Qué buscás?' 'No sé / cualquier archivo' $true),
+              (& $it 'cuando:hoy' '¿Cuándo lo borraste?' 'Hoy'), (& $it 'cuando:nose' '¿Cuándo lo borraste?' 'No sé' $true),
+              (& $it 'disco:C' '¿En qué disco estaba?' 'Disco C: (Windows)' $true), (& $it 'opc:sistema' 'Opciones' 'Incluir archivos de Windows'))
+    Show-Pagina 'Inicio'
+    $script:Guardado['Recuperar'] = @{ Items = $preg; Fase = 'Elegir'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
+    Show-Pagina 'Recuperar'
+    if ($script:ModFase -ne 'Elegir' -or $txtModAplicar.Text -ne 'Buscar') { & $err "Recuperar archivos: las preguntas no se ven bien (fase $($script:ModFase), botón '$($txtModAplicar.Text)')" }
+    $get = { param($Id) @($script:ModItems | Where-Object { $_.Id -eq $Id })[0] }
+    $f = & $get 'tipo:fotos'; $f.Marcado = $true; Set-RecExclusivo $f; Update-Seleccion
+    if ((& $get 'tipo:todo').Marcado) { & $err 'Recuperar archivos: al elegir Fotos no se desmarcó «No sé»' }
+    $p = & $get 'tipo:planos'; $p.Marcado = $true; Set-RecExclusivo $p; Update-Seleccion
+    if (-not (& $get 'tipo:fotos').Marcado) { & $err 'Recuperar archivos: elegir dos tipos tendría que dejar los dos' }
+    $n = & $get 'tipo:todo'; $n.Marcado = $true; Set-RecExclusivo $n; Update-Seleccion
+    if ((& $get 'tipo:fotos').Marcado -or (& $get 'tipo:planos').Marcado -or -not (& $get 'cuando:nose').Marcado) { & $err 'Recuperar archivos: «No sé» no desmarcó lo demás de su pregunta (o tocó otra pregunta)' }
+    (& $get 'disco:C').Marcado = $false; Update-Seleccion
+    if ($btnModAplicar.IsEnabled) { & $err 'Recuperar archivos: deja buscar sin ningún disco elegido' }
+    (& $get 'disco:C').Marcado = $true; Update-Seleccion
+    if (-not $btnModAplicar.IsEnabled) { & $err 'Recuperar archivos: no deja buscar con un disco elegido' }
+    $res = @((& $it 'rec|C|ntfs:41|Plano casa.dwg|\Users\x\Desktop' 'Borrados que se pueden recuperar' 'Plano casa.dwg'), (& $it 'papelera|C:\$Recycle.Bin\S-1\$RAB12.jpg' 'Todavía en la papelera' 'Foto.jpg'),
+             (& $it 'info:no|C|ntfs:77' 'Borrados que ya no se pueden recuperar' 'Viejo.pdf' $false $true), (& $it 'info:como' 'Cómo seguir' 'Marcá lo que querés'))
+    Show-Pagina 'Inicio'
+    $script:Guardado['Recuperar'] = @{ Items = $res; Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
+    Show-Pagina 'Recuperar'
+    if ($bxModFiltro.Visibility -ne 'Visible' -or $spModTipo.Visibility -ne 'Collapsed' -or $txtModFiltroPh.Text -ne 'Buscar por nombre') { & $err 'Recuperar archivos: falta el buscador por nombre en los resultados' }
+    if ("$($btnVerOcultos.Content)" -notmatch 'ya no se pueden') { & $err 'Recuperar archivos: el botón de los que ya no se pueden recuperar no se ve bien' }
+    if (@($lstMod.Items).Count -ne 3) { & $err "Recuperar archivos: los que ya no se pueden tendrían que empezar escondidos ($(@($lstMod.Items).Count) visibles)" }
+    $txtModFiltro.Text = 'plano'
+    if (@($lstMod.Items).Count -ne 1) { & $err 'Recuperar archivos: el buscador por nombre no filtra' }
+    $txtModFiltro.Text = ''
+    if ($txtModAnalizar.Text -ne 'Buscar otra cosa') { & $err 'Recuperar archivos: el botón para volver a las preguntas no dice «Buscar otra cosa»' }
+    $script:Guardado.Clear()
+    Show-Pagina 'Inicio'
+}
 Probar 'Guía de bienvenida' {
     $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
     $clic = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
@@ -199,7 +235,7 @@ if ($env:MCKAY_CAPTURA) {
     }
     function Wait-Modulo { for ($i = 0; $i -lt 240 -and $script:TrabajoMod; $i++) { Wait-Ui 500 }; Wait-Ui 800 }
     # [pantalla, sufijo, qué hacer antes]
-    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'), @('Inicio', '-bienvenida', 'guia'), @('Acerca', '-licencias', 'licencias'))) {
+    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'), @('Inicio', '-bienvenida', 'guia'), @('Acerca', '-licencias', 'licencias'), @('Recuperar', '-recuperar', 'esperar'), @('Recuperar', '-recuperar-resultados', 'resultados'))) {
     $script:PagCaptura = $pag
     Probar "Captura $($pag[0])" {
         Wait-Modulo
@@ -208,6 +244,18 @@ if ($env:MCKAY_CAPTURA) {
         if ($script:PagCaptura[2] -eq 'analizar') { Start-Modulo 'Analizar' }
         if ($script:PagCaptura[2] -eq 'guia') { Show-Bienvenida; $script:BvPaso = 3; Show-PasoBienvenida }
         if ($script:PagCaptura[2] -eq 'licencias') { Show-Licencia }
+        if ($script:PagCaptura[2] -eq 'resultados') {
+            # Resultados de ejemplo (en GitHub no hay nada borrado para mostrar)
+            $ej = @(
+                @('rec|C|ntfs:41|Plano casa de campo.dwg|\Users\Juan\Desktop\Obra', 'Borrados que se pueden recuperar', 'Plano casa de campo.dwg', 'Estaba en C:\Users\Juan\Desktop\Obra. Lo borraste el 14/12/2026 (estaba en la papelera). Se puede recuperar entero: el contenido sigue ahí.', '2 MB'),
+                @('rec|C|ntfs:42|Cumpleaños de la abuela.jpg|\Users\Juan\Pictures', 'Borrados que se pueden recuperar', 'Cumpleaños de la abuela.jpg', 'Estaba en C:\Users\Juan\Pictures. Última fecha conocida: 10/12/2026. Se puede recuperar entero: el contenido sigue ahí.', '3 MB'),
+                @('rec|E|fat:812:9000000|Video del viaje.mp4|\DCIM', 'Borrados que se pueden recuperar', 'Video del viaje.mp4', 'Estaba en E:\DCIM. Última fecha conocida: 02/12/2026. Se puede recuperar entero.', '9 MB'),
+                @('copia|C:\Users\Juan\Desktop\Obra\Corte AA.bak|dwg', 'Copias automáticas de tus programas', 'Corte AA.bak', 'Copia de respaldo de AutoCAD, del 12/12/2026. Al recuperarla se guarda como .dwg, lista para abrir.', '780 KB'),
+                @('rec|C|ntfs:90|Presupuesto 2026.xlsx|\Users\Juan\Documents', 'Borrados que se recuperan en parte', 'Presupuesto 2026.xlsx', 'Estaba en C:\Users\Juan\Documents. Se recupera alrededor del 60 %. Otro archivo ocupó parte de ese lugar: se recupera incompleto.', '58 KB'),
+                @('info:como', 'Cómo seguir', 'Marcá lo que querés y tocá «Recuperar»', 'Te va a pedir una carpeta para guardarlo, en otro disco o un pendrive.', ''))
+            $script:Guardado['Recuperar'] = @{ Items = @($ej | ForEach-Object { [pscustomobject]@{ Id = $_[0]; Grupo = $_[1]; Titulo = $_[2]; Detalle = $_[3]; Tamano = $_[4]; Url = ''; Marcado = ($_[0] -like '*Plano*'); Oculto = $false } }); Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
+            Show-Pagina 'Inicio'; Show-Pagina 'Recuperar'; $script:Guardado.Clear()
+        }
         if ($script:PagCaptura[2] -in 'esperar', 'analizar') { Wait-Ui 500; Wait-Modulo }
         foreach ($pg in $pgInicio, $pgDiag, $pgAcerca, $pgModulo) { $pg.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null); $pg.Opacity = 1; $pg.RenderTransform = $null }
         $raiz = $Win.Content; $ancho = 1240; $alto = 720; $prefijo = 'colores'

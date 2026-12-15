@@ -66,6 +66,7 @@ $casos = @(
     @('Ficha', '', 120),
     @('Ficha', 'equipo,discos,licencia,puntaje', 180, 'Ejecutar'),
     @('Historial', '', 120),
+    @('Recuperar', '', 60),
     @('Mantenimiento', '', 600)
 )
 foreach ($c in $casos) {
@@ -170,5 +171,11 @@ if ($env:MCKAY_CAPTURA -and (Test-Path $env:MCKAY_CAPTURA)) {
 $fichaP = if ($env:MCKAY_SIN_ABRIR_DIR) { Join-Path $env:MCKAY_SIN_ABRIR_DIR 'ficha.html' } else { '' }
 if ($fichaP -and (Test-Path -LiteralPath $fichaP)) { Write-Host ('FICHA64:' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($fichaP))) }
 Write-Host ''
+Write-Host '== 7. Recuperar archivos (discos virtuales)'
+$p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\ProbarRecuperar.ps1`"" -NoNewWindow -PassThru
+$null = $p.Handle
+if (-not $p.WaitForExit(900000)) { try { $p.Kill() } catch {}; Write-Host '::error::Recuperar archivos: la prueba no terminó en 15 minutos.'; $fallas++ }
+elseif ($p.ExitCode -ne 0) { Write-Host "::error::Recuperar archivos: $($p.ExitCode) fallas."; $fallas += $p.ExitCode } else { Write-Host '   OK encuentra, filtra y recupera idéntico en NTFS, FAT32 y exFAT' }
+
 Write-Host "Total: $fallas $(if ($fallas -eq 1) { 'falla' } else { 'fallas' })"
 exit $(if ($fallas) { 1 } else { 0 })
