@@ -3317,6 +3317,7 @@ $btnModAplicar.Add_Click({
     }
     if ($script:ModFase -eq 'Elegir') {
         $ele = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id })
+        if ($ele.Count -and $script:ModActual -eq 'Recuperar') { $ele += @(Get-ContextoRecuperar) }
         if ($ele.Count) { Start-Modulo 'Analizar' $ele }
         return
     }

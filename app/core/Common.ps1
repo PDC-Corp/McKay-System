@@ -141,3 +141,33 @@ function Save-PruebasManuales { param($Resultados, $Notas)
     $f = Join-Path $McKayDatos 'manual\ultimo.json'
     [IO.File]::WriteAllText($f, ($obj | ConvertTo-Json -Depth 5), (New-Object System.Text.UTF8Encoding($true)))
 }
+
+# Carpetas personales de la persona (Escritorio, Documentos, Descargas...). Las usa "Recuperar archivos".
+# Se calculan en la ventana (sin permisos) y se le pasan al módulo: con permisos de otra cuenta serían las de esa cuenta.
+function Get-CarpetasUsuario {
+    $l = [ordered]@{}
+    $l.escritorio = @('Escritorio', @([Environment]::GetFolderPath('Desktop')))
+    $l.documentos = @('Documentos', @([Environment]::GetFolderPath('MyDocuments')))
+    $desc = ''
+    try { $desc = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders').'{374DE290-123F-4565-9164-39C4925E467B}' } catch {}
+    if ($desc) { $desc = [Environment]::ExpandEnvironmentVariables($desc) } else { $desc = Join-Path $env:USERPROFILE 'Downloads' }
+    $l.descargas = @('Descargas', @($desc))
+    $l.imagenes = @('Imágenes', @([Environment]::GetFolderPath('MyPictures')))
+    $l.videos = @('Videos', @([Environment]::GetFolderPath('MyVideos')))
+    $l.musica = @('Música', @([Environment]::GetFolderPath('MyMusic')))
+    # Si la carpeta está en OneDrive, también se busca en la de siempre (y al revés)
+    foreach ($k in @($l.Keys)) {
+        $extra = @()
+        foreach ($r in $l[$k][1]) { if ($r -and $r -like "*\OneDrive*\*") { $extra += Join-Path $env:USERPROFILE (Split-Path $r -Leaf) } }
+        $l[$k] = @($l[$k][0], @(@($l[$k][1]) + $extra | Where-Object { $_ } | Select-Object -Unique))
+    }
+    $l
+}
+
+# Datos de la persona que usa la app, para pasarle a "Recuperar archivos" cuando corre con permisos
+function Get-ContextoRecuperar {
+    $l = @("ctx:sid:$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)", "ctx:temp:$env:TEMP", "ctx:appdata:$env:APPDATA", "ctx:local:$env:LOCALAPPDATA")
+    $cu = Get-CarpetasUsuario
+    foreach ($k in $cu.Keys) { foreach ($r in @($cu[$k][1])) { if ($r) { $l += "ctx:carpeta:$($k):$r" } } }
+    $l
+}

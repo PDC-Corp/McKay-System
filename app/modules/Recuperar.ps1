@@ -39,26 +39,6 @@ $Cuando = [ordered]@{
     anio   = @('En el último año', 366)
 }
 
-function Get-CarpetasUsuario {
-    $l = [ordered]@{}
-    $l.escritorio = @('Escritorio', @([Environment]::GetFolderPath('Desktop')))
-    $l.documentos = @('Documentos', @([Environment]::GetFolderPath('MyDocuments')))
-    $desc = ''
-    try { $desc = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders').'{374DE290-123F-4565-9164-39C4925E467B}' } catch {}
-    if ($desc) { $desc = [Environment]::ExpandEnvironmentVariables($desc) } else { $desc = Join-Path $env:USERPROFILE 'Downloads' }
-    $l.descargas = @('Descargas', @($desc))
-    $l.imagenes = @('Imágenes', @([Environment]::GetFolderPath('MyPictures')))
-    $l.videos = @('Videos', @([Environment]::GetFolderPath('MyVideos')))
-    $l.musica = @('Música', @([Environment]::GetFolderPath('MyMusic')))
-    # Si la carpeta está en OneDrive, también se busca en la de siempre (y al revés)
-    foreach ($k in @($l.Keys)) {
-        $extra = @()
-        foreach ($r in $l[$k][1]) { if ($r -and $r -like "*\OneDrive*\*") { $extra += Join-Path $env:USERPROFILE (Split-Path $r -Leaf) } }
-        $l[$k] = @($l[$k][0], @(@($l[$k][1]) + $extra | Where-Object { $_ } | Select-Object -Unique))
-    }
-    $l
-}
-
 function Get-DiscosRecuperables {
     @(Get-CimInstance Win32_LogicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DriveType -in 2, 3 -and $_.FileSystem -in 'NTFS', 'FAT32', 'exFAT' -and $_.DeviceID } | Sort-Object DeviceID)
 }
@@ -139,7 +119,22 @@ if ($Modo -eq 'Analizar') {
     $script:Desde = [datetime]::MinValue
     if ($cuandos.Count -and $cuandos -notcontains 'nose') { $dias = ($cuandos | Where-Object { $Cuando.Contains($_) } | ForEach-Object { $Cuando[$_][1] } | Measure-Object -Maximum).Maximum; $script:Desde = (Get-Date).Date.AddDays(-[int]$dias) }
     $dondes = @($Ids | Where-Object { $_ -like 'donde:*' } | ForEach-Object { $_.Substring(6) })
-    $cu = Get-CarpetasUsuario
+    # Datos de la persona (vienen de la ventana: con permisos de administrador de otra cuenta, $env y HKCU serían de esa cuenta)
+    $ctx = @{}; $cu = [ordered]@{}
+    foreach ($x in @($Ids | Where-Object { $_ -like 'ctx:*' })) {
+        $resto = $x.Substring(4); $p = $resto.IndexOf(':'); if ($p -lt 1) { continue }
+        $clave = $resto.Substring(0, $p); $valor = $resto.Substring($p + 1)
+        if ($clave -eq 'carpeta') {
+            $q = $valor.IndexOf(':'); if ($q -lt 1) { continue }
+            $k = $valor.Substring(0, $q); $ruta = $valor.Substring($q + 1)
+            if (-not $cu.Contains($k)) { $cu[$k] = @($k, @()) }
+            $cu[$k] = @($k, @(@($cu[$k][1]) + $ruta))
+        } else { $ctx[$clave] = $valor }
+    }
+    if (-not $cu.Count) { $cu = Get-CarpetasUsuario }
+    $temp = if ($ctx.temp) { $ctx.temp } else { $env:TEMP }
+    $appdata = if ($ctx.appdata) { $ctx.appdata } else { $env:APPDATA }
+    $local = if ($ctx.local) { $ctx.local } else { $env:LOCALAPPDATA }
     $rutasDonde = @()
     if ($dondes.Count -and $dondes -notcontains 'nose') { foreach ($k in $dondes) { if ($cu.Contains($k)) { $rutasDonde += $cu[$k][1] } } }
     $sistema = $Ids -contains 'opc:sistema'
@@ -153,7 +148,7 @@ if ($Modo -eq 'Analizar') {
 
     # --- 1. Lo que todavía está en la papelera
     Paso 'Mirando la papelera' $total
-    $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    $sid = if ($ctx.sid) { $ctx.sid } else { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
     $nPap = 0
     foreach ($d in $todos) {
         $dir = "$($d.DeviceID)\`$Recycle.Bin\$sid"
@@ -186,24 +181,24 @@ if ($Modo -eq 'Analizar') {
     $quiereTodo = -not $script:Ext
     if ($quiereTodo -or $script:Ext -contains 'dwg') {
         # AutoCAD guarda una copia .bak al lado de cada plano y copias automáticas .sv$ en la carpeta temporal
-        $dondeBak = if ($rutasDonde.Count) { $rutasDonde } else { @($cu.escritorio[1]) + @($cu.documentos[1]) + @($cu.descargas[1]) }
+        $dondeBak = if ($rutasDonde.Count) { $rutasDonde } else { @(foreach ($k in 'escritorio', 'documentos', 'descargas') { if ($cu.Contains($k)) { $cu[$k][1] } }) }
         foreach ($c in @($dondeBak | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
             foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $c -Recurse -Force -File -Filter '*.bak' -ErrorAction SilentlyContinue })) {
                 if ((Get-Cabecera $f.FullName) -eq 'AC10') { Add-Copia $f 'Copia de respaldo de AutoCAD' 'Al recuperarla se guarda como .dwg, lista para abrir.' 'dwg' }
             }
         }
-        foreach ($c in @($env:TEMP, (Join-Path $env:LOCALAPPDATA 'Temp')) | Select-Object -Unique) {
+        foreach ($c in @($temp, (Join-Path $local 'Temp')) | Select-Object -Unique) {
             foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $c -Recurse -Force -File -Filter '*.sv$' -ErrorAction SilentlyContinue })) { Add-Copia $f 'Guardado automático de AutoCAD' 'Al recuperarlo se guarda como .dwg, listo para abrir.' 'dwg' }
         }
     }
     if ($quiereTodo -or $script:Ext -contains 'docx') {
         $office = @(
-            @((Join-Path $env:APPDATA 'Microsoft\Word'), '*.asd', 'Recuperación automática de Word', 'Abrilo con Word (Archivo > Abrir).'),
-            @((Join-Path $env:APPDATA 'Microsoft\Word'), '*.wbk', 'Copia de seguridad de Word', 'Abrilo con Word.'),
-            @((Join-Path $env:APPDATA 'Microsoft\Excel'), '*.xls*', 'Recuperación automática de Excel', 'Abrilo con Excel.'),
-            @((Join-Path $env:APPDATA 'Microsoft\Excel'), '*.xar', 'Recuperación automática de Excel', 'Al recuperarlo se guarda como .xlsx.'),
-            @((Join-Path $env:APPDATA 'Microsoft\PowerPoint'), '*.ppt*', 'Recuperación automática de PowerPoint', 'Abrilo con PowerPoint.'),
-            @((Join-Path $env:LOCALAPPDATA 'Microsoft\Office\UnsavedFiles'), '*', 'Documento de Office sin guardar', 'Abrilo con el programa de Office que corresponda.')
+            @((Join-Path $appdata 'Microsoft\Word'), '*.asd', 'Recuperación automática de Word', 'Abrilo con Word (Archivo > Abrir).'),
+            @((Join-Path $appdata 'Microsoft\Word'), '*.wbk', 'Copia de seguridad de Word', 'Abrilo con Word.'),
+            @((Join-Path $appdata 'Microsoft\Excel'), '*.xls*', 'Recuperación automática de Excel', 'Abrilo con Excel.'),
+            @((Join-Path $appdata 'Microsoft\Excel'), '*.xar', 'Recuperación automática de Excel', 'Al recuperarlo se guarda como .xlsx.'),
+            @((Join-Path $appdata 'Microsoft\PowerPoint'), '*.ppt*', 'Recuperación automática de PowerPoint', 'Abrilo con PowerPoint.'),
+            @((Join-Path $local 'Microsoft\Office\UnsavedFiles'), '*', 'Documento de Office sin guardar', 'Abrilo con el programa de Office que corresponda.')
         )
         foreach ($o in $office) {
             if (-not (Test-Path -LiteralPath $o[0])) { continue }

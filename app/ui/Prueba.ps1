@@ -131,7 +131,7 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     $preg = @((& $it 'tipo:fotos' '¿Qué buscás?' 'Fotos e imágenes'), (& $it 'tipo:planos' '¿Qué buscás?' 'Planos y diseño'), (& $it 'tipo:todo' '¿Qué buscás?' 'No sé / cualquier archivo' $true),
               (& $it 'cuando:hoy' '¿Cuándo lo borraste?' 'Hoy'), (& $it 'cuando:nose' '¿Cuándo lo borraste?' 'No sé' $true),
               (& $it 'disco:C' '¿En qué disco estaba?' 'Disco C: (Windows)' $true), (& $it 'opc:sistema' 'Opciones' 'Incluir archivos de Windows'))
-    Show-Pagina 'Inicio'
+    Show-Pagina 'Ficha'
     $script:Guardado['Recuperar'] = @{ Items = $preg; Fase = 'Elegir'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
     Show-Pagina 'Recuperar'
     if ($script:ModFase -ne 'Elegir' -or $txtModAplicar.Text -ne 'Buscar') { & $err "Recuperar archivos: las preguntas no se ven bien (fase $($script:ModFase), botón '$($txtModAplicar.Text)')" }
@@ -148,7 +148,7 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     if (-not $btnModAplicar.IsEnabled) { & $err 'Recuperar archivos: no deja buscar con un disco elegido' }
     $res = @((& $it 'rec|C|ntfs:41|Plano casa.dwg|\Users\x\Desktop' 'Borrados que se pueden recuperar' 'Plano casa.dwg'), (& $it 'papelera|C:\$Recycle.Bin\S-1\$RAB12.jpg' 'Todavía en la papelera' 'Foto.jpg'),
              (& $it 'info:no|C|ntfs:77' 'Borrados que ya no se pueden recuperar' 'Viejo.pdf' $false $true), (& $it 'info:como' 'Cómo seguir' 'Marcá lo que querés'))
-    Show-Pagina 'Inicio'
+    Show-Pagina 'Ficha'
     $script:Guardado['Recuperar'] = @{ Items = $res; Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
     Show-Pagina 'Recuperar'
     if ($bxModFiltro.Visibility -ne 'Visible' -or $spModTipo.Visibility -ne 'Collapsed' -or $txtModFiltroPh.Text -ne 'Buscar por nombre') { & $err 'Recuperar archivos: falta el buscador por nombre en los resultados' }
@@ -254,7 +254,7 @@ if ($env:MCKAY_CAPTURA) {
                 @('rec|C|ntfs:90|Presupuesto 2026.xlsx|\Users\Juan\Documents', 'Borrados que se recuperan en parte', 'Presupuesto 2026.xlsx', 'Estaba en C:\Users\Juan\Documents. Se recupera alrededor del 60 %. Otro archivo ocupó parte de ese lugar: se recupera incompleto.', '58 KB'),
                 @('info:como', 'Cómo seguir', 'Marcá lo que querés y tocá «Recuperar»', 'Te va a pedir una carpeta para guardarlo, en otro disco o un pendrive.', ''))
             $script:Guardado['Recuperar'] = @{ Items = @($ej | ForEach-Object { [pscustomobject]@{ Id = $_[0]; Grupo = $_[1]; Titulo = $_[2]; Detalle = $_[3]; Tamano = $_[4]; Url = ''; Marcado = ($_[0] -like '*Plano*'); Oculto = $false } }); Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
-            Show-Pagina 'Inicio'; Show-Pagina 'Recuperar'; $script:Guardado.Clear()
+            Show-Pagina 'Ficha'; Show-Pagina 'Recuperar'; $script:Guardado.Clear()
         }
         if ($script:PagCaptura[2] -in 'esperar', 'analizar') { Wait-Ui 500; Wait-Modulo }
         foreach ($pg in $pgInicio, $pgDiag, $pgAcerca, $pgModulo) { $pg.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null); $pg.Opacity = 1; $pg.RenderTransform = $null }

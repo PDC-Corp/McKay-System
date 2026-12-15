@@ -399,7 +399,14 @@ namespace McKay
             int pData = BuscarAtributo(r0, 0x80);
             if (pData < 0 || r0[pData + 8] == 0) throw new InvalidDataException("No se pudo leer la tabla de archivos del disco.");
             mft = Tramos(r0, pData);
+            if (mft == null) throw new InvalidDataException("No se pudo leer la tabla de archivos del disco.");
             tamMft = BitConverter.ToInt64(r0, pData + 0x30);
+            // En discos grandes la tabla puede estar partida en muchos pedazos y sus tramos no entran en el
+            // registro 0: siguen en otros registros, anotados en una lista de atributos ($ATTRIBUTE_LIST)
+            SumarTramosExtra(r0);
+            long cubierto = 0;
+            foreach (RecTramo t in mft) cubierto += t.Largo;
+            if (cubierto < tamMft) tamMft = cubierto;   // nunca leer más allá de lo que se sabe dónde está (sin inventar)
             // Registro 6 = mapa de lugares ocupados ($Bitmap)
             byte[] r6 = LeerRegistro(6);
             int pB = r6 == null ? -1 : BuscarAtributo(r6, 0x80);
@@ -408,6 +415,56 @@ namespace McKay
                 long largo = BitConverter.ToInt64(r6, pB + 0x30);
                 bitmap = new byte[largo];
                 LeerDeTramos(Tramos(r6, pB), 0, bitmap, 0, (int)largo);
+            }
+        }
+
+        void SumarTramosExtra(byte[] r0)
+        {
+            int pl = BuscarAtributo(r0, 0x20);
+            if (pl < 0) return;
+            byte[] lista;
+            if (r0[pl + 8] == 0)
+            {
+                int c = pl + BitConverter.ToUInt16(r0, pl + 0x14);
+                int vlen = (int)BitConverter.ToUInt32(r0, pl + 0x10);
+                if (c + vlen > r0.Length) return;
+                lista = new byte[vlen];
+                Buffer.BlockCopy(r0, c, lista, 0, vlen);
+            }
+            else
+            {
+                List<RecTramo> tl = Tramos(r0, pl);
+                long largo = BitConverter.ToInt64(r0, pl + 0x30);
+                if (tl == null || largo <= 0 || largo > (16 << 20)) return;
+                lista = new byte[largo];
+                LeerDeTramos(tl, 0, lista, 0, (int)largo);
+            }
+            // Entradas del $DATA de la tabla que están en otros registros, en orden de VCN
+            List<long[]> extra = new List<long[]>();
+            for (int o = 0; o + 0x1A <= lista.Length; )
+            {
+                uint tipo = BitConverter.ToUInt32(lista, o);
+                int largoE = BitConverter.ToUInt16(lista, o + 4);
+                if (largoE < 0x1A || o + largoE > lista.Length) break;
+                long vcn = BitConverter.ToInt64(lista, o + 8);
+                long reg = BitConverter.ToInt64(lista, o + 0x10) & 0xFFFFFFFFFFFFL;
+                if (tipo == 0x80 && lista[o + 6] == 0 && vcn > 0 && reg != 0) extra.Add(new long[] { vcn, reg });
+                o += largoE;
+            }
+            extra.Sort(delegate (long[] a, long[] b) { return a[0].CompareTo(b[0]); });
+            foreach (long[] e in extra)
+            {
+                byte[] r = new byte[tamRec];
+                long cubierto = 0;
+                foreach (RecTramo t in mft) cubierto += t.Largo;
+                if ((e[1] + 1) * tamRec > cubierto) break;
+                LeerDeTramos(mft, e[1] * tamRec, r, 0, tamRec);
+                if (!Arreglar(r)) break;
+                int pd = BuscarAtributo(r, 0x80);
+                if (pd < 0 || r[pd + 8] == 0 || BitConverter.ToInt64(r, pd + 0x10) != e[0]) break;
+                List<RecTramo> ts = Tramos(r, pd);
+                if (ts == null) break;
+                mft.AddRange(ts);
             }
         }
 
@@ -484,6 +541,7 @@ namespace McKay
                 }
                 base_ += t.Largo;
             }
+            if (cant > 0) Array.Clear(dest, off, cant);   // lo que no está en ningún tramo: ceros, nunca datos viejos
         }
 
         byte[] LeerRegistro(long n)

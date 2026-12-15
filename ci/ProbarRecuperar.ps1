@@ -217,7 +217,9 @@ try {
     if ($s.Fase -ne 'Elegir' -or $ids -notcontains 'tipo:todo' -or $ids -notcontains 'cuando:nose' -or $ids -notcontains 'donde:nose' -or $ids -notcontains "disco:$L") { Falla "Módulo: las preguntas no salieron bien ($($ids -join ', '))." } else { Bien "preguntas: $($ids.Count) opciones" }
 
     # 2. Buscar
-    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:todo', 'cuando:nose', 'donde:nose', "disco:$L") -Sync $s
+    # Con los datos de la persona como los manda la ventana (rutas con ":" adentro)
+    $ctx = @("ctx:sid:$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)", "ctx:temp:$env:TEMP", "ctx:appdata:$env:APPDATA", "ctx:local:$env:LOCALAPPDATA", "ctx:carpeta:escritorio:$escritorio")
+    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids (@('tipo:todo', 'cuando:nose', 'donde:nose', "disco:$L") + $ctx) -Sync $s
     $lst = @($s.Items)
     foreach ($i in $lst) { Write-Host ("         [{0}] {1} · {2} · {3}" -f $i.Grupo, $i.Titulo, $i.Tamano, ($i.Id -split '\|')[0]) }
     $q = { param($Tit, $Pref) @($lst | Where-Object { $_.Titulo -eq $Tit -and $_.Id -like "$Pref*" })[0] }
