@@ -155,7 +155,8 @@ if ($Modo -eq 'Analizar') {
         Add-Item -Id 'info:av' -Grupo 'Antivirus' -Titulo "Antivirus instalado: $(($otroAv | ForEach-Object { $_.displayName }) -join ', ')" -Detalle 'Con otro antivirus activo, Defender queda en pausa: es normal. Tené uno solo.' -Marcado $false
     } elseif ($mp) {
         if (-not $mp.RealTimeProtectionEnabled) { Add-Item -Id 'rt_on' -Grupo 'Antivirus' -Titulo 'Activar la protección en tiempo real' -Detalle 'Está apagada: los archivos no se revisan al abrirlos o descargarlos.' -Marcado $true }
-        $horas = [math]::Round(((Get-Date) - $mp.AntivirusSignatureLastUpdated).TotalHours)
+        # Si Windows no informa la fecha, se toma como vieja (sin cortar el análisis)
+        $horas = if ($mp.AntivirusSignatureLastUpdated -is [datetime]) { [math]::Round(((Get-Date) - $mp.AntivirusSignatureLastUpdated).TotalHours) } else { 999 }
         if ($horas -ge 24) { Add-Item -Id 'firmas' -Grupo 'Antivirus' -Titulo 'Actualizar la lista de virus de Defender' -Detalle "La última actualización fue hace $horas horas. Con la lista vieja, Defender no reconoce los virus nuevos." -Marcado $true }
         if ($pref -and $pref.PUAProtection -ne 1) { Add-Item -Id 'pua_on' -Grupo 'Antivirus' -Titulo 'Bloquear programas no deseados' -Detalle 'Defender frena los instaladores que meten publicidad, barras de búsqueda o "optimizadores" truchos. En muchas PCs viene apagado.' -Marcado $true }
         if ($pref -and $pref.EnableControlledFolderAccess -ne 1) { Add-Item -Id 'cfa_on' -Grupo 'Antivirus' -Titulo 'Protección contra ransomware (acceso controlado a carpetas)' -Detalle 'Solo los programas confiables pueden cambiar Documentos, Imágenes, Escritorio y otras carpetas tuyas, así un virus no puede cifrarlas. A veces frena a un programa normal: Windows te avisa y lo podés permitir.' -Marcado $false }

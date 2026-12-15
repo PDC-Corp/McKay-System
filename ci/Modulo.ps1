@@ -13,6 +13,7 @@ try {
     # Si el módulo se cortó entero, se avisa con el motivo y la línea (antes pasaba en silencio)
     $ii = $_.InvocationInfo
     Write-Host ("::error::[$Modulo] se cortó: {0} ({1}:{2}: {3})" -f $_.Exception.Message, $(if ($ii.ScriptName) { Split-Path $ii.ScriptName -Leaf } else { '?' }), $ii.ScriptLineNumber, "$($ii.Line)".Trim())
+    Write-Host ("::error::[$Modulo] dónde: " + ("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- '))
     exit 1
 }
 $graves = 0

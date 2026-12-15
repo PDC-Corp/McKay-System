@@ -197,8 +197,14 @@ if ($Modo -eq 'Analizar') {
     Paso 'Revisando las firmas de Microsoft Defender' $pasos
     $mp = $null; try { $mp = Get-MpComputerStatus -ErrorAction Stop } catch {}
     if ($mp) {
-        $edad = [math]::Round(((Get-Date) - $mp.AntivirusSignatureLastUpdated).TotalHours)
-        Add-Item -Id 'defender' -Grupo 'Seguridad' -Titulo 'Firmas de Microsoft Defender' -Detalle ("Última actualización hace {0} horas" -f $edad) -Marcado ($edad -ge 12)
+        # A veces Windows no informa la fecha (Defender apagado o recién instalado): se ofrece igual, sin cortar el análisis
+        $ultFirma = $mp.AntivirusSignatureLastUpdated
+        if ($ultFirma -is [datetime]) {
+            $edad = [math]::Round(((Get-Date) - $ultFirma).TotalHours)
+            Add-Item -Id 'defender' -Grupo 'Seguridad' -Titulo 'Firmas de Microsoft Defender' -Detalle ("Última actualización hace {0} horas" -f $edad) -Marcado ($edad -ge 12)
+        } else {
+            Add-Item -Id 'defender' -Grupo 'Seguridad' -Titulo 'Firmas de Microsoft Defender' -Detalle 'Windows no informa cuándo se actualizaron por última vez.' -Marcado $true
+        }
     }
     Publish-Items
     Write-McKayLog 'Actualizar' ("Análisis: {0}" -f (Plural $Items.Count 'ítem' 'ítems'))
