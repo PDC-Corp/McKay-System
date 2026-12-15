@@ -797,7 +797,9 @@ namespace McKay
                 if (nombre == null)
                 {
                     string b = Encoding.ASCII.GetString(corto, 0, 8).TrimEnd(), x = Encoding.ASCII.GetString(corto, 8, 3).TrimEnd();
-                    if (del) b = "_" + b.Substring(Math.Min(1, b.Length));
+                    if ((d[o + 12] & 0x08) != 0) b = b.ToLowerInvariant();   // Windows guarda "en minúscula" aparte
+                    if ((d[o + 12] & 0x10) != 0) x = x.ToLowerInvariant();
+                    if (del) b = "_" + b.Substring(Math.Min(1, b.Length));   // la primera letra se pierde al borrar
                     nombre = x.Length > 0 ? b + "." + x : b;
                 }
                 uint cl = ((uint)BitConverter.ToUInt16(d, o + 20) << 16) | BitConverter.ToUInt16(d, o + 26);

@@ -76,9 +76,11 @@ foreach ($fs in 'NTFS', 'FAT32', 'exFAT') {
         [IO.File]::WriteAllBytes("$($L):\Documentos\Sigue aca.pdf", (New-Contenido -Ext pdf -Tamano 90000 -Semilla 7))
         Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
 
-        # Borrar: los marcados, por la papelera (y después se vacía); el resto, directo
+        # Borrar: primero los que van a la papelera (y después se vacía), después el resto directo.
+        # (Al revés, Windows reusa el lugar de la tabla de los ya borrados para anotar los de la papelera:
+        # eso pasa de verdad, pero la prueba necesita saber qué esperar.)
         Add-Type -AssemblyName Microsoft.VisualBasic
-        foreach ($x in $lista) {
+        foreach ($x in @($lista | Where-Object { $_[4] }) + @($lista | Where-Object { -not $_[4] })) {
             $ruta = "$($L):\$($x[0])\$($x[1])"
             if ($x[0] -eq 'Documentos\Para tirar') { continue }
             if ($x[4]) { [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($ruta, 'OnlyErrorDialogs', 'SendToRecycleBin') }
@@ -107,7 +109,8 @@ foreach ($fs in 'NTFS', 'FAT32', 'exFAT') {
         if (@($res | Where-Object Nombre -eq 'Sigue aca.pdf').Count) { Falla "$($fs): mostró un archivo que no estaba borrado." }
 
         foreach ($x in $lista) {
-            $m = @($res | Where-Object { $_.Nombre -eq $x[1] })
+            # En FAT32, los nombres cortos (8.3) pierden la primera letra al borrarse: "nota.txt" vuelve como "_ota.txt"
+            $m = @($res | Where-Object { $_.Nombre -eq $x[1] -or ($fs -eq 'FAT32' -and $_.Nombre -eq ('_' + $x[1].Substring(1))) })
             if (-not $m.Count) { Falla "$($fs): no encontró '$($x[1])'."; continue }
             $r = $m[0]
             if ($r.Carpeta -ne "\$($x[0])") { Falla "$($fs): '$($x[1])' con carpeta '$($r.Carpeta)' (esperaba '\$($x[0])')." }
@@ -153,9 +156,18 @@ foreach ($fs in 'NTFS', 'FAT32', 'exFAT') {
         Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
         Dismount-DiscoPrueba -Ruta $vhd; Mount-DiscoPrueba -Ruta $vhd -Letra $L
         $res2 = @([McKay.Recupera]::Buscar($L, (New-Object McKay.RecFiltro)))
-        $promete = @($res2 | Where-Object { $_.Recuperable -eq 100 -and $_.Residente -eq $null -and $_.Estado -eq 'sano' })
-        foreach ($p in $promete) { Falla "$($fs): después de pisar el disco, todavía promete '$($p.Nombre)' entero." }
-        if (-not $promete.Count) { Bien "después de pisar: $($res2.Count) siguen en la lista, ninguno prometido como sano" }
+        # Nunca tiene que prometer algo falso: lo que dice "100 %" tiene que salir idéntico al original
+        $pisados = @($res2 | Where-Object { $_.Recuperable -lt 100 }).Count
+        foreach ($r in $res2) {
+            Write-Host ("         {0,-34} {1,3}% {2,-8} {3}" -f $r.Nombre, $r.Recuperable, $r.Estado, $r.Motivo)
+            if ($r.Recuperable -lt 100) { continue }
+            $orig = Join-Path $originales $(if ($fs -eq 'FAT32' -and $r.Nombre -like '_*' -and -not (Test-Path (Join-Path $originales $r.Nombre))) { @(Get-ChildItem $originales | Where-Object { $_.Name.Substring(1) -eq $r.Nombre.Substring(1) })[0].Name } else { $r.Nombre })
+            $dest = Join-Path $salida ("pisado-" + $r.Nombre)
+            try { [void][McKay.Recupera]::Copiar($r, $dest) } catch { Falla "$($fs): no se pudo copiar '$($r.Nombre)' después de pisar: $($_.Exception.Message)"; continue }
+            if ((Get-Hash $dest) -ne (Get-Hash $orig)) { Falla "$($fs): después de pisar el disco, prometió '$($r.Nombre)' entero y salió distinto." }
+        }
+        if (-not $pisados) { Falla "$($fs): después de llenar el disco, ningún archivo figura como pisado (el mapa de lugares ocupados no se está leyendo)." }
+        else { Bien "después de pisar: $pisados marcados como pisados; lo que promete entero sale idéntico" }
     }
     catch { Falla "$($fs): $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     finally { Remove-DiscoPrueba -Ruta $vhd }
