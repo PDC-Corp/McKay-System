@@ -185,7 +185,8 @@ try {
     Remove-Item $destino -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $destino -Force | Out-Null
     $L = New-DiscoPrueba -Ruta $vhd -Formato NTFS -TamanoMB 1024 -Etiqueta 'MODULO'
     $orig = @{}
-    foreach ($x in @(@('Fotos', 'Borrada.jpg', 'jpg', 500000), @('Papelera', 'En la papelera.pdf', 'pdf', 300000), @('Copias', 'Solo en copia.png', 'png', 200000))) {
+    # Primero el archivo que va a quedar en la copia de Windows; los otros se crean después de la copia
+    foreach ($x in @(@('Copias', 'Solo en copia.png', 'png', 200000))) {
         New-Item -ItemType Directory -Path "$($L):\$($x[0])" -Force | Out-Null
         $b = New-Contenido -Ext $x[2] -Tamano $x[3] -Semilla ($x[3] % 997)
         [IO.File]::WriteAllBytes("$($L):\$($x[0])\$($x[1])", $b); $orig[$x[1]] = $b
@@ -196,6 +197,12 @@ try {
     $hayCopia = $false
     try { $rc = (Get-WmiObject -List Win32_ShadowCopy).Create("$($L):\", 'ClientAccessible'); $hayCopia = ($rc.ReturnValue -eq 0) } catch {}
     if (-not $hayCopia) { Write-Host "::warning::No se pudo crear una copia de Windows en el disco de prueba: se salta esa parte." }
+    foreach ($x in @(@('Fotos', 'Borrada.jpg', 'jpg', 500000), @('Papelera', 'En la papelera.pdf', 'pdf', 300000))) {
+        New-Item -ItemType Directory -Path "$($L):\$($x[0])" -Force | Out-Null
+        $b = New-Contenido -Ext $x[2] -Tamano $x[3] -Semilla ($x[3] % 997)
+        [IO.File]::WriteAllBytes("$($L):\$($x[0])\$($x[1])", $b); $orig[$x[1]] = $b
+    }
+    Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath "$($L):\Copias\Solo en copia.png" -Force
     Remove-Item -LiteralPath "$($L):\Fotos\Borrada.jpg" -Force
     Add-Type -AssemblyName Microsoft.VisualBasic

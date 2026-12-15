@@ -132,9 +132,9 @@ if ($Modo -eq 'Analizar' -and -not @($Ids).Count) {
 if ($Modo -eq 'Analizar') {
     Add-Type -Path (Join-Path $AppDir 'core\Recuperar.cs') -ErrorAction Stop
     # --- Lo que eligió la persona
-    $tipos = @($Ids | Where-Object { $_ -like 'tipo:*' } | ForEach-Object { $_.Substring(5) })
+    $tiposElegidos = @($Ids | Where-Object { $_ -like 'tipo:*' } | ForEach-Object { $_.Substring(5) })
     $script:Ext = $null
-    if ($tipos.Count -and $tipos -notcontains 'todo') { $script:Ext = @($tipos | Where-Object { $Tipos.Contains($_) } | ForEach-Object { $Tipos[$_][2] -split ' ' }) }
+    if ($tiposElegidos.Count -and $tiposElegidos -notcontains 'todo') { $script:Ext = @($tiposElegidos | Where-Object { $Tipos.Contains($_) } | ForEach-Object { $Tipos[$_][2] -split ' ' }) }
     $cuandos = @($Ids | Where-Object { $_ -like 'cuando:*' } | ForEach-Object { $_.Substring(7) })
     $script:Desde = [datetime]::MinValue
     if ($cuandos.Count -and $cuandos -notcontains 'nose') { $dias = ($cuandos | Where-Object { $Cuando.Contains($_) } | ForEach-Object { $Cuando[$_][1] } | Measure-Object -Maximum).Maximum; $script:Desde = (Get-Date).Date.AddDays(-[int]$dias) }
@@ -148,7 +148,7 @@ if ($Modo -eq 'Analizar') {
     $discos = if (-not $elegidos.Count -or $elegidos -contains 'todos') { $todos } else { @($todos | Where-Object { $elegidos -contains $_.DeviceID.TrimEnd(':') }) }
     if ($rutasDonde.Count) { $discos = @($discos | Where-Object { $d = $_.DeviceID; @($rutasDonde | Where-Object { $_ -like "$d\*" }).Count }) }
     $total = 3 + $discos.Count
-    Log ("   Tipos: {0} · Desde: {1} · Carpetas: {2} · Discos: {3}" -f $(if ($script:Ext) { $tipos -join ', ' } else { 'todos' }), $(if ($script:Desde -gt [datetime]::MinValue) { $script:Desde.ToString('dd/MM/yyyy') } else { 'sin fecha' }), $(if ($rutasDonde) { $rutasDonde -join '; ' } else { 'todas' }), (@($discos | ForEach-Object { $_.DeviceID }) -join ' '))
+    Log ("   Tipos: {0} · Desde: {1} · Carpetas: {2} · Discos: {3}" -f $(if ($script:Ext) { $tiposElegidos -join ', ' } else { 'todos' }), $(if ($script:Desde -gt [datetime]::MinValue) { $script:Desde.ToString('dd/MM/yyyy') } else { 'sin fecha' }), $(if ($rutasDonde) { $rutasDonde -join '; ' } else { 'todas' }), (@($discos | ForEach-Object { $_.DeviceID }) -join ' '))
     $vistos = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 
     # --- 1. Lo que todavía está en la papelera
@@ -167,6 +167,7 @@ if ($Modo -eq 'Analizar') {
             if ($esCarpeta -and $script:Ext) { continue }
             if ($rutasDonde.Count -and -not @($rutasDonde | Where-Object { "$($info.Carpeta)\" -like "$_\*" }).Count) { continue }
             $nPap++
+            [void]$vistos.Add("$($info.Carpeta)\$($info.Nombre)")
             Add-Item -Id "papelera|$r" -Grupo 'Todavía en la papelera' -Titulo $info.Nombre -Detalle ("Lo borraste el {0} de {1}. Sigue entero en la papelera." -f (Format-FechaRec $info.FechaBorrado), $info.Carpeta) -Tamano $(if ($esCarpeta) { 'carpeta' } else { Format-Tamano $info.Tamano }) -Marcado $false -Fecha ([long]$info.FechaBorrado.ToString('yyyyMMdd'))
         }
     }
@@ -235,6 +236,7 @@ if ($Modo -eq 'Analizar') {
                 if (-not $sistema -and $relF -match '(?i)\\(AppData|\$Recycle\.Bin|Windows|Program Files[^\\]*|ProgramData)\\') { continue }
                 if (-not (Test-FiltroArchivo $f.Name $f.LastWriteTime $f.Length)) { continue }
                 if (Test-Path -LiteralPath ($letra + $relF)) { continue }   # sigue estando: no hace falta
+                if ($vistos.Contains($letra + $relF)) { continue }           # ya está en la papelera
                 $porRelativa[$relF] = 1; $n++; $nVer++
                 [void]$vistos.Add(($letra + $relF))
                 $fs = [datetime]$sc.InstallDate
