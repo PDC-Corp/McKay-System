@@ -139,7 +139,7 @@ function Get-AccesosRotos {
     $sh = New-Object -ComObject WScript.Shell
     $res = New-Object System.Collections.Generic.List[object]
     foreach ($base in $CarpetasInicio) {
-        foreach ($f in @(Get-ChildItem -LiteralPath $base -Filter '*.lnk' -File -Recurse -Force -ErrorAction SilentlyContinue)) {
+        foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $base -Filter '*.lnk' -File -Recurse -Force -ErrorAction SilentlyContinue })) {
             try { $t = "$($sh.CreateShortcut($f.FullName).TargetPath)".Trim() } catch { continue }
             # Sin destino = acceso de instalador MSI o de app de la Store: no se puede saber, se deja
             if (-not (EsRutaCompleta $t)) { continue }
@@ -161,7 +161,7 @@ function Get-AccesosHacia { param([string]$Carpeta)
     $c = $Carpeta.TrimEnd('\') + '\'
     $res = New-Object System.Collections.Generic.List[string]
     foreach ($base in $CarpetasInicio) {
-        foreach ($f in @(Get-ChildItem -LiteralPath $base -Filter '*.lnk' -File -Recurse -Force -ErrorAction SilentlyContinue)) {
+        foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $base -Filter '*.lnk' -File -Recurse -Force -ErrorAction SilentlyContinue })) {
             try { $t = "$($sh.CreateShortcut($f.FullName).TargetPath)".Trim() } catch { continue }
             if ($t -and ($t.TrimEnd('\') + '\').StartsWith($c, [StringComparison]::OrdinalIgnoreCase)) { $res.Add($f.FullName) }
         }

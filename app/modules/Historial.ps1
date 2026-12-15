@@ -149,7 +149,7 @@ if ($Modo -eq 'Analizar') {
         $grupo = "$($Origenes[$info.Tipo]) · $($info.Texto)"
 
         if ($info.Tipo -eq 'drivers') {
-            $n = @(Get-ChildItem -LiteralPath $c.FullName -Recurse -Filter '*.inf' -ErrorAction SilentlyContinue).Count
+            $n = @(Invoke-SinCorte { Get-ChildItem -LiteralPath $c.FullName -Recurse -Filter '*.inf' -ErrorAction SilentlyContinue }).Count
             if ($n) { $filas.Add([pscustomobject]@{ Id = "drv:$($c.Name)"; Titulo = "Reinstalar los drivers de este respaldo ($(Plural $n 'driver' 'drivers'))"; Detalle = 'Vuelve a instalar los drivers como estaban ese día. Útil si un driver nuevo trajo problemas. Puede pedir reiniciar.'; Tamano = (Format-Tamano (Get-TamanoCarpeta $c.FullName)) }) }
         }
 
@@ -344,7 +344,7 @@ foreach ($id in $Ids) {
 
 # Copias de respaldo que quedaron vacías
 foreach ($c in @(Get-ChildItem -LiteralPath $BaseRespaldos -Directory -ErrorAction SilentlyContinue)) {
-    if ((Get-InfoCarpeta $c.Name) -and -not @(Get-ChildItem -LiteralPath $c.FullName -Recurse -File -Force -ErrorAction SilentlyContinue).Count) {
+    if ((Get-InfoCarpeta $c.Name) -and -not @(Invoke-SinCorte { Get-ChildItem -LiteralPath $c.FullName -Recurse -File -Force -ErrorAction SilentlyContinue }).Count) {
         Remove-Item -LiteralPath $c.FullName -Recurse -Force -ErrorAction SilentlyContinue
     }
 }

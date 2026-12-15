@@ -90,7 +90,7 @@ if ($Modo -eq 'Ejecutar') {
                 'instaladores' {
                     Paso 'Mandando a la papelera los instaladores viejos de Descargas' $total
                     $lim = (Get-Date).AddDays(-30)
-                    $fs = @(Get-ChildItem -LiteralPath $descE -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^(?i)\.(exe|msi|msix|iso|zip|rar|7z|img)$' -and $_.LastWriteTime -lt $lim })
+                    $fs = @(Invoke-SinCorte { Get-ChildItem -LiteralPath $descE -File -Recurse -Force -ErrorAction SilentlyContinue } | Where-Object { $_.Extension -match '^(?i)\.(exe|msi|msix|iso|zip|rar|7z|img)$' -and $_.LastWriteTime -lt $lim })
                     foreach ($f in $fs) { try { $t = $f.Length; Send-Papelera $f.FullName; $aPapelera += $t } catch { Add-Aviso "no se pudo: $($f.Name) ($($_.Exception.Message))." } }
                     $hechos++
                     Log "   $(Plural $fs.Count 'archivo' 'archivos') a la papelera." 'Green'
@@ -342,7 +342,7 @@ foreach ($obj in $objetivos) {
     # --- Es tuyo: revisalo ---
     if ($perfil.StartsWith($raiz, [StringComparison]::OrdinalIgnoreCase)) {
         if (Test-Path -LiteralPath $desc) {
-            $inst = @(Get-ChildItem -LiteralPath $desc -File -Recurse -Force -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^(?i)\.(exe|msi|msix|iso|zip|rar|7z|img)$' })
+            $inst = @(Invoke-SinCorte { Get-ChildItem -LiteralPath $desc -File -Recurse -Force -ErrorAction SilentlyContinue } | Where-Object { $_.Extension -match '^(?i)\.(exe|msi|msix|iso|zip|rar|7z|img)$' })
             $instViejos = @($inst | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) })
             if ($instViejos.Count) {
                 $suma = [double]($instViejos | Measure-Object Length -Sum).Sum

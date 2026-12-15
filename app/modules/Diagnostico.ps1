@@ -1080,7 +1080,7 @@ if ($ie.ProxyEnable -eq 1 -or $ie.AutoConfigURL) {
 #  15. ESPACIO Y ENERGÍA
 # =====================================================================
 Seccion '15. ARCHIVOS TEMPORALES Y ENERGÍA' 'Rendimiento'
-function TamCarpeta { param($p) if (Test-Path -LiteralPath $p) { [math]::Round(((Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum) / 1GB, 2) } else { 0 } }
+function TamCarpeta { param($p) if (Test-Path -LiteralPath $p) { [math]::Round(((Invoke-SinCorte { Get-ChildItem -LiteralPath $p -Recurse -Force -File -ErrorAction SilentlyContinue } | Measure-Object Length -Sum).Sum) / 1GB, 2) } else { 0 } }
 $tmpU = TamCarpeta $env:TEMP
 $tmpW = TamCarpeta "$env:windir\Temp"
 $tmpD = TamCarpeta "$env:windir\SoftwareDistribution\Download"

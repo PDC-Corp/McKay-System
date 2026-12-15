@@ -103,7 +103,7 @@ function Get-Extensiones {
         if (-not (Test-Path $n.B)) { continue }
         foreach ($perfil in @(Get-ChildItem $n.B -Directory | Where-Object { $_.Name -eq 'Default' -or $_.Name -like 'Profile *' })) {
             foreach ($ext in @(Get-ChildItem (Join-Path $perfil.FullName 'Extensions') -Directory -ErrorAction SilentlyContinue)) {
-                $man = Get-ChildItem $ext.FullName -Recurse -Filter manifest.json -ErrorAction SilentlyContinue | Select-Object -First 1
+                $man = Invoke-SinCorte { Get-ChildItem $ext.FullName -Recurse -Filter manifest.json -ErrorAction SilentlyContinue } | Select-Object -First 1
                 if (-not $man) { continue }
                 try { $j = Get-Content $man.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
                 $nombre = "$($j.name)"
@@ -196,7 +196,7 @@ if ($Modo -eq 'Analizar') {
             $raiz = $carpeta -match '(?i)^[a-z]:\\(users\\[^\\]+\\(appdata\\(local|roaming|locallow)|downloads|descargas|desktop|documents)|programdata|windows\\temp|users\\public)$' -or $carpeta -match '(?i)\\temp$'
             if ($carpeta -and -not $raiz -and $carpeta -match '(?i)\\(appdata|programdata)\\' -and (Test-Path -LiteralPath $carpeta)) {
                 $RastrosRutas.Add([pscustomobject]@{ Ruta = $carpeta.ToLower() + '\'; Amenaza = $nombre })
-                $n = @(Get-ChildItem -LiteralPath $carpeta -File -Recurse -Force -ErrorAction SilentlyContinue).Count
+                $n = @(Invoke-SinCorte { Get-ChildItem -LiteralPath $carpeta -File -Recurse -Force -ErrorAction SilentlyContinue }).Count
                 Add-Item -Id "info:rastrodir:$carpeta" -Grupo 'Rastros de esas amenazas' -Titulo "La carpeta de la amenaza sigue ahí ($(Plural $n 'archivo' 'archivos'))" -Detalle "$carpeta · Suele ser lo que deja un programa infectado o un virus. Revisala y borrala si no la reconocés." -Url $carpeta -Marcado $false
             }
         }

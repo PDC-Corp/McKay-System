@@ -1,4 +1,5 @@
 ﻿#requires -version 5.1
+if (-not (Get-Command Invoke-SinCorte -ErrorAction SilentlyContinue)) { function Invoke-SinCorte { param([scriptblock]$Bloque) try { & $Bloque } catch {} } }
 <#
     MCKAY SYSTEM - motor común de los módulos de mantenimiento
     -------------------------------------------------------
@@ -113,7 +114,7 @@ function Get-TamanoCarpeta { param([string[]]$Rutas, [int]$DiasMin = 0, [string]
     }
     foreach ($r in $Rutas) {
         if (-not (Test-Path -LiteralPath $r)) { continue }
-        foreach ($f in (Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue)) {
+        foreach ($f in (Invoke-SinCorte { Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue })) {
             if ($DiasMin -gt 0 -and $f.LastWriteTime -ge $limite) { continue }
             if ($SoloBorrables -and -not [McKayArchivoLibre]::Si($f.FullName)) { continue }
             $total += $f.Length
@@ -147,14 +148,14 @@ function Clear-Carpeta { param([string[]]$Rutas, [int]$DiasMin = 0, [string]$Fil
     foreach ($r in $Rutas) {
         if (-not (Test-Path -LiteralPath $r)) { continue }
         if (Test-RutaProtegida $r) { Log "   Protegida, no se toca: $r" 'Yellow'; Write-McKayLog 'Limpiar' "CANDADO: se evitó borrar en $r"; continue }
-        foreach ($f in (Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue)) {
+        foreach ($f in (Invoke-SinCorte { Get-ChildItem -LiteralPath $r -Recurse -Force -File -Filter $Filtro -ErrorAction SilentlyContinue })) {
             if ($DiasMin -gt 0 -and $f.LastWriteTime -ge $limite) { continue }
             if (Test-RutaProtegida $f.FullName) { continue }
             $len = $f.Length
             try { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $liberado += $len } catch {}
         }
         # carpetas vacías que quedaron
-        Get-ChildItem -LiteralPath $r -Recurse -Force -Directory -ErrorAction SilentlyContinue | Sort-Object { $_.FullName.Length } -Descending |
+        Invoke-SinCorte { Get-ChildItem -LiteralPath $r -Recurse -Force -Directory -ErrorAction SilentlyContinue } | Sort-Object { $_.FullName.Length } -Descending |
             ForEach-Object { if (-not (Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue } }
     }
     return $liberado

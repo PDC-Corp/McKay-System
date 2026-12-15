@@ -1,4 +1,5 @@
 ﻿#requires -version 5.1
+if (-not (Get-Command Invoke-SinCorte -ErrorAction SilentlyContinue)) { function Invoke-SinCorte { param([scriptblock]$Bloque) try { & $Bloque } catch {} } }
 <#
     MCKAY SYSTEM - Restos de programas desinstalados (solo lee)
     --------------------------------------------------------
@@ -170,7 +171,7 @@ function Get-RestosProgramas { param([switch]$ConPersonales)
     }
     # Contenido de demostración que traen algunas PC de fábrica (Dell RetailDemo y parecidos)
     foreach ($d in @(Get-ChildItem -LiteralPath ($env:SystemDrive + '\') -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(?i)(dell|hp|lenovo|asus|acer)$' })) {
-        foreach ($rd in @(Get-ChildItem -LiteralPath $d.FullName -Directory -Recurse -Depth 2 -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)retaildemo' } | Select-Object -First 3)) {
+        foreach ($rd in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $d.FullName -Directory -Recurse -Depth 2 -Force -ErrorAction SilentlyContinue } | Where-Object { $_.Name -match '(?i)retaildemo' } | Select-Object -First 3)) {
             $m = [McKay.Escaner]::Medir($rd.FullName, 400000)
             if ($m.Tam -ge 20MB) { $res.Add([pscustomobject]@{ Ruta = $rd.FullName; Nombre = "Modo demostración de $($d.Name)"; Bytes = [double]$m.Tam; Ultima = $m.Ultima; Motivo = 'Videos y fotos que se muestran en las PC de exhibición de los negocios. No sirven para nada en tu PC.'; Tipo = 'instalador' }) }
         }

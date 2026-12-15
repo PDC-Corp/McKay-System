@@ -301,7 +301,7 @@ function Get-SinDesinstalador { param($Registrados)
         foreach ($i in $infos) { $c = [McKay.BuscaRestos]::Coincidencia($i, $nombre); if ($c -ge 0 -and $c -le 2) { return } }
         # Seguridad: nada que use Windows ni drivers
         foreach ($u in $usados) { if (Test-Adentro $lugarRuta $u) { return } }
-        if (@(Get-ChildItem -LiteralPath $lugarRuta -Recurse -Filter *.sys -File -ErrorAction SilentlyContinue | Select-Object -First 1).Count) { return }
+        if (@(Invoke-SinCorte { Get-ChildItem -LiteralPath $lugarRuta -Recurse -Filter *.sys -File -ErrorAction SilentlyContinue } | Select-Object -First 1).Count) { return }
         if (@($res | Where-Object { $_.Ubicacion -ieq $lugarRuta }).Count) { return }
         $principal = Get-ExePrincipal $exes $nombre
         # Qué es: si es del fabricante del equipo va a ocultos; si no dice de quién es, se avisa
@@ -392,7 +392,7 @@ function Get-OtrosRestos { param($P)
     # Accesos directos del menú Inicio (el Escritorio tiene candado: no se toca)
     foreach ($m in @($InicioUsuario, $InicioTodos)) {
         if (-not $m) { continue }
-        foreach ($l in @(Get-ChildItem -LiteralPath $m -Recurse -Filter *.lnk -ErrorAction SilentlyContinue)) {
+        foreach ($l in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $m -Recurse -Filter *.lnk -ErrorAction SilentlyContinue })) {
             if (Test-EsDelPrograma (Get-DestinoLnk $l.FullName) $dirs) { $out.Add([pscustomobject]@{ Tipo = 'lnk'; Dato = $l.FullName; Titulo = "Acceso directo en el menú Inicio: $($l.BaseName)"; Admin = ($m -eq $InicioTodos) }) }
         }
     }
