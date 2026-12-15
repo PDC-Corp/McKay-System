@@ -2760,7 +2760,7 @@ function Show-Modulo { param([string]$Clave)
         $lstModRevisa.ItemsSource = @(if ($ModRevisa.ContainsKey($Clave)) { foreach ($r in $ModRevisa[$Clave]) { [pscustomobject]@{ Ico = (Glifo $r[0]); T = $r[1] } } })
         $txtModDura.Text = if ($ModDura.ContainsKey($Clave)) { $ModDura[$Clave] } else { '' }
         $txtModRevisaEtq.Visibility = if ($ModRevisa.ContainsKey($Clave)) { 'Visible' } else { 'Collapsed' }
-        $btnModTodos.Visibility = if ($Clave -in 'Desinstalar', 'Asistente') { 'Collapsed' } else { 'Visible' }
+        $btnModTodos.Visibility = if ($Clave -in 'Desinstalar', 'Asistente', 'Recuperar') { 'Collapsed' } else { 'Visible' }
         $lstMod.ItemsSource = $null
         $script:ModItems = @()
         $script:ModFase = ''
@@ -2832,7 +2832,7 @@ function Update-Seleccion {
     } else {
         $txtModResLbl.Text = if ($ModResumen.ContainsKey($script:ModActual)) { $ModResumen[$script:ModActual] } else { 'Marcados para aplicar' }
         $txtModResNum.Text = "$n"
-        $txtModResSub.Text = if ($bytes -gt 0) { "de $($eleg.Count) · $(Format-Bytes $bytes)" } elseif ($script:ModActual -eq 'Ficha') { "de $($eleg.Count) secciones" } else { "de $($eleg.Count) que se pueden aplicar" }
+        $txtModResSub.Text = if ($bytes -gt 0) { "de $($eleg.Count) · $(Format-Bytes $bytes)" } elseif ($script:ModActual -eq 'Ficha') { "de $($eleg.Count) secciones" } elseif ($script:ModActual -eq 'Recuperar') { "de $($eleg.Count) encontrados" } else { "de $($eleg.Count) que se pueden aplicar" }
         $verbo = if ($ModVerbo.ContainsKey($script:ModActual)) { $ModVerbo[$script:ModActual] } else { 'Aplicar' }
         $txtModAplicar.Text = if ($script:ModActual -in $ModSinConfirmar) { $verbo } else { "$verbo ($n)" }
     }
