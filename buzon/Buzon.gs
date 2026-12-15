@@ -20,6 +20,8 @@ const MAX_TOTAL = 8 * 1024 * 1024;
 const MAX_POR_HORA = 20;
 const MAX_POR_DIA = 60;
 const TIPOS = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', txt: 'text/plain', log: 'text/plain' };
+// A dónde llegan los reportes (el mismo correo que figura en la página de soporte)
+const DESTINO = 'mckaysystem.soporte@gmail.com';
 
 function doPost(e) {
   try {
@@ -61,12 +63,20 @@ function doPost(e) {
 
     const opciones = { name: 'McKay System', attachments: adjuntos };
     if (correoValido) opciones.replyTo = correo;
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), asunto.slice(0, 200), cuerpo, opciones);
+    MailApp.sendEmail(DESTINO, asunto.slice(0, 200), cuerpo, opciones);
     return respuesta({ ok: true, rechazados: rechazados.length });
   } catch (err) {
     console.error(err);
-    return respuesta({ ok: false, error: 'interno' });
+    // El detalle queda anotado en la app que mandó el reporte, para saber qué pasó
+    return respuesta({ ok: false, error: 'interno', detalle: String((err && err.message) || err).slice(0, 300) });
   }
+}
+
+// PRUEBA: elegí esta función arriba y tocá "Ejecutar". Te manda un reporte de prueba a vos mismo
+// y, si falta algún permiso, Google lo pide en ese momento. Abajo se ve el resultado.
+function probarCorreo() {
+  const r = doPost({ postData: { contents: JSON.stringify({ descripcion: 'Reporte de prueba desde el editor de Apps Script.', version: 'prueba', reporte: 'Si te llegó este correo, el buzón anda.' }) } });
+  console.log(r.getContent());
 }
 
 // Para probar en el navegador que el buzón está publicado

@@ -13,7 +13,8 @@ El buzón es un pequeño programa de Google (Apps Script) que corre en **tu** cu
    - **Quién tiene acceso:** Cualquier usuario.
    - Tocá **Implementar**.
 5. Google te va a pedir permiso para que el script mande correos desde tu cuenta: **Autorizar acceso** → elegí la cuenta de soporte → si aparece "Google no verificó esta app", tocá **Configuración avanzada → Ir a McKay System - Buzón (no seguro)** → **Permitir**. Es normal: el script es tuyo y no está publicado para otros.
-6. Copiá la **URL de la aplicación web** (termina en `/exec`) y pasásela a Claude. Esa URL va en la app (`$McKayBuzon` en `app/core/Common.ps1`) y en la página de soporte (`soporte.html`).
+6. Opcional pero recomendado: arriba, al lado de **Ejecutar**, elegí la función **probarCorreo** y tocá **Ejecutar**. Te tiene que llegar un "Reporte de prueba" al correo de soporte; si falta un permiso, Google lo pide ahí.
+7. Copiá la **URL de la aplicación web** (termina en `/exec`) y pasásela a Claude. Esa URL va en la app (`$McKayBuzon` en `app/core/Common.ps1`) y en la página de soporte (`soporte.html`).
 
 Para comprobar que anda, abrí esa URL en el navegador: tiene que decir `"ok":true`.
 
