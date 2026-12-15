@@ -23,12 +23,17 @@ $btnVolverVer.Add_Click({
         $txt = @'
 param([int]$Proceso, [string]$Base)
 try { Wait-Process -Id $Proceso -Timeout 30 -ErrorAction SilentlyContinue } catch {}
-Start-Sleep -Milliseconds 500
+Start-Sleep -Milliseconds 1500
+Set-Location -LiteralPath $env:TEMP
 $app = Join-Path $Base 'app'
 Remove-Item (Join-Path $Base 'app.cambio') -Recurse -Force -ErrorAction SilentlyContinue
-Rename-Item $app 'app.cambio' -ErrorAction Stop
-Rename-Item (Join-Path $Base 'app.anterior') 'app' -ErrorAction Stop
-Rename-Item (Join-Path $Base 'app.cambio') 'app.anterior'
+# Cambios de nombre con reintentos (la app puede tardar en soltar sus archivos); si algo falla, queda como estaba
+$ok = $false
+for ($i = 0; $i -lt 60 -and -not $ok; $i++) { try { Rename-Item $app 'app.cambio' -ErrorAction Stop; $ok = $true } catch { Start-Sleep -Milliseconds 500 } }
+if ($ok) {
+    try { Rename-Item (Join-Path $Base 'app.anterior') 'app' -ErrorAction Stop; Rename-Item (Join-Path $Base 'app.cambio') 'app.anterior' -ErrorAction SilentlyContinue }
+    catch { Rename-Item (Join-Path $Base 'app.cambio') 'app' -ErrorAction SilentlyContinue }
+}
 $principal = if (Test-Path (Join-Path $app 'McKaySystem.ps1')) { 'McKaySystem.ps1' } else { 'TallerPC.ps1' }   # las versiones hasta la 3.0 usaban TallerPC.ps1
 $exe = Join-Path $app 'McKay System.exe'
 if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe }

@@ -3590,13 +3590,15 @@ function Start-Actualizacion {
     # 3) Si nada de eso se puede (antivirus, permisos): ofrece bajar la versión nueva desde la página.
     $exe = Join-Path $AppDir 'McKay System.exe'
     try {
-        if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -ArgumentList '--instalar' -ErrorAction Stop; $script:CerrarYa = $true; $Win.Close(); return }
+        # Se le pasa el número de este proceso para que espere a que la app se cierre, y se lo arranca
+        # fuera de la carpeta de la app (si no, Windows no deja reemplazarla)
+        if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -ArgumentList "--instalar --esperar $PID" -WorkingDirectory $env:TEMP -ErrorAction Stop; $script:CerrarYa = $true; $Win.Close(); return }
     } catch { Write-McKayLog 'App' "No se pudo abrir el instalador: $($_.Exception.Message)" }
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $run = Join-Path $env:TEMP 'McKay-actualizar.ps1'
         Invoke-WebRequest "https://raw.githubusercontent.com/$McKayRepo/main/run.ps1" -OutFile $run -UseBasicParsing -TimeoutSec 20 -ErrorAction Stop
-        Start-Process powershell.exe -ErrorAction Stop -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$run`""
+        Start-Process powershell.exe -WorkingDirectory $env:TEMP -ErrorAction Stop -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$run`" -EsperarProceso $PID"
         $script:CerrarYa = $true; $Win.Close(); return
     } catch { Write-McKayLog 'App' "No se pudo actualizar desde la app: $($_.Exception.Message)" }
     Show-Dialogo -Titulo 'No se pudo actualizar desde la app' -Texto 'Windows o el antivirus no dejaron abrir el instalador. Bajá la versión nueva desde la página: es un solo archivo, lo abrís y se instala encima sin perder nada.' -Si 'Abrir la descarga' -No 'Ahora no' -Icono 'E896' -Tono 'Ambar' -AlAceptar {

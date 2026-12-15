@@ -120,6 +120,46 @@ try {
 }
 catch { Write-Host "::error::Sin permisos: $($_.Exception.Message)"; $fallas++ }
 
+Write-Host '== 6. Actualizar desde la app sin que quede a medias'
+try {
+    $baseI = Join-Path $env:LOCALAPPDATA 'McKaySystem'; $destI = Join-Path $baseI 'app'
+    function Nueva-Instalacion {
+        foreach ($d in 'app', 'app.anterior', 'app.nueva') { Remove-Item (Join-Path $baseI $d) -Recurse -Force -ErrorAction SilentlyContinue }
+        New-Item -ItemType Directory $destI -Force | Out-Null
+        Copy-Item "$app\*" $destI -Recurse -Force
+        Copy-Item "$env:TEMP\McKay-prueba.exe" (Join-Path $destI 'McKay System.exe') -Force
+        [IO.File]::WriteAllText((Join-Path $destI 'version.txt'), '0.0.1')
+    }
+    # La "app abierta" es un PowerShell parado adentro de su carpeta, como la app de verdad
+    function Actualizar-Con-AppAbierta { param([int]$Segundos, [int]$Espera)
+        $abierta = Start-Process powershell.exe -WorkingDirectory $destI -ArgumentList "-NoProfile -Command Start-Sleep -Seconds $Segundos" -PassThru -WindowStyle Hidden
+        $env:MCKAY_PRUEBA_INSTALADOR = '1'
+        $inst = Start-Process -FilePath (Join-Path $destI 'McKay System.exe') -ArgumentList "--instalar --esperar $($abierta.Id)" -WorkingDirectory $destI -PassThru
+        $env:MCKAY_PRUEBA_INSTALADOR = $null
+        $t = Get-Date
+        do { Start-Sleep -Seconds 2; $vivos = @(Get-Process -Name 'McKay-System-Instalador' -ErrorAction SilentlyContinue) } while ($vivos.Count -and ((Get-Date) - $t).TotalSeconds -lt $Espera)
+        foreach ($v in $vivos) { try { $v.Kill() } catch {} }
+        try { $abierta.Kill() } catch {}
+    }
+    $mal = @()
+    # a) La app se cierra a los pocos segundos: tiene que quedar la versión nueva y la vieja en app.anterior
+    Nueva-Instalacion
+    Actualizar-Con-AppAbierta -Segundos 4 -Espera 180
+    $vNueva = "$(Get-Content (Join-Path $destI 'version.txt') -Raw -ErrorAction SilentlyContinue)".Trim()
+    $vAnt = "$(Get-Content (Join-Path $baseI 'app.anterior\version.txt') -Raw -ErrorAction SilentlyContinue)".Trim()
+    if (-not $vNueva -or $vNueva -eq '0.0.1' -or -not (Test-Path (Join-Path $destI 'McKaySystem.ps1')) -or -not (Test-Path (Join-Path $destI 'McKay System.exe'))) { $mal += "no quedó instalada la versión nueva (quedó: '$vNueva')" }
+    if ($vAnt -ne '0.0.1') { $mal += "la versión que estaba no quedó en app.anterior (quedó: '$vAnt')" }
+    if (Test-Path (Join-Path $baseI 'app.nueva')) { $mal += 'quedó la carpeta app.nueva' }
+    # b) La app no se cierra nunca: no se tiene que tocar la instalación que estaba
+    Nueva-Instalacion
+    Actualizar-Con-AppAbierta -Segundos 240 -Espera 200
+    $v2 = "$(Get-Content (Join-Path $destI 'version.txt') -Raw -ErrorAction SilentlyContinue)".Trim()
+    $n2 = @(Get-ChildItem $destI -Recurse -File -ErrorAction SilentlyContinue).Count; $n0 = @(Get-ChildItem $app -Recurse -File).Count
+    if ($v2 -ne '0.0.1' -or $n2 -lt $n0) { $mal += "con la app abierta, la instalación quedó cambiada o a medias (versión '$v2', $n2 de $n0 archivos)" }
+    if ($mal) { foreach ($m in $mal) { Write-Host "::error::Actualizar: $m"; $fallas++ } } else { Write-Host "   OK se actualiza a la $vNueva sin dejar nada a medias, y con la app abierta no toca nada" }
+}
+catch { Write-Host "::error::Actualizar: $($_.Exception.Message)"; $fallas++ }
+
 Write-Host "::notice::Módulos sin errores: $($okMods -join ' · ')"
 # La ficha técnica de prueba queda en el registro (en base64) para poder revisar cómo se ve
 $fichaP = if ($env:MCKAY_SIN_ABRIR_DIR) { Join-Path $env:MCKAY_SIN_ABRIR_DIR 'ficha.html' } else { '' }

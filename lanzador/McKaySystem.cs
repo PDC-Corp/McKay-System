@@ -10,7 +10,11 @@
 //     Baja la última versión publicada, comprueba su huella SHA256, la copia en
 //     %LOCALAPPDATA%\McKaySystem\app (la versión que estaba queda en app.anterior), crea los
 //     accesos directos y la registra en Configuración > Aplicaciones. No ejecuta nada bajado
-//     hasta haber comprobado la huella.
+//     hasta haber comprobado la huella. "--instalar --esperar <pid>" espera a que se cierre la
+//     app que pidió la actualización.
+//     El cambio de versión nunca queda a medias: la versión nueva se prepara al lado (app.nueva)
+//     y después se cambian las carpetas de nombre. Si Windows no deja (algo sigue usando la app),
+//     la versión que estaba queda intacta y se vuelve a abrir.
 //
 // Se compila en GitHub (csc de .NET Framework 4, que trae todo Windows 10 y 11):
 //   csc /target:winexe /win32icon:app\McKaySystem.ico /r:System.IO.Compression.dll
@@ -53,7 +57,12 @@ namespace McKay
             string aqui = AppDomain.CurrentDomain.BaseDirectory;
             bool hayApp = File.Exists(Path.Combine(aqui, "McKaySystem.ps1"));
 
-            if (args.Length > 0 && args[0] == "--instalar") return Instalar(true);
+            if (args.Length > 0 && args[0] == "--instalar")
+            {
+                int pid = 0;
+                if (args.Length > 2 && args[1] == "--esperar") int.TryParse(args[2], out pid);
+                return Instalar(true, pid);
+            }
             if (args.Length > 1 && args[0] == "--ps")
             {
                 bool esperar = args.Length > 2 && args[2] == "--esperar";
@@ -61,7 +70,7 @@ namespace McKay
                 string resto = Unir(args, desde);
                 return Correr(args[1], resto, esperar);
             }
-            if (!hayApp) return Instalar(false);
+            if (!hayApp) return Instalar(false, 0);
             return Correr(Path.Combine(aqui, "McKaySystem.ps1"), Unir(args, 0), false);
         }
 
@@ -103,10 +112,13 @@ namespace McKay
         }
 
         // ---------------------------------------------------------------- Instalador
-        static int Instalar(bool pedido)
+        static int Instalar(bool pedido, int esperarPid)
         {
             string baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "McKaySystem");
             string yo = Application.ExecutablePath;
+            // Nunca "pararse" adentro de la carpeta de la app: Windows no deja cambiarla mientras
+            // un programa la tiene como carpeta de trabajo (por eso las actualizaciones quedaban a medias)
+            try { Environment.CurrentDirectory = Path.GetTempPath(); } catch { }
 
             // Si corre desde la carpeta que va a reemplazar, se copia a TEMP y sigue desde ahí
             if (yo.StartsWith(Path.Combine(baseDir, "app"), StringComparison.OrdinalIgnoreCase))
@@ -115,7 +127,7 @@ namespace McKay
                 {
                     string copia = Path.Combine(Path.GetTempPath(), "McKay-System-Instalador.exe");
                     File.Copy(yo, copia, true);
-                    Process.Start(copia, "--instalar");
+                    Process.Start(new ProcessStartInfo(copia, "--instalar --esperar " + (esperarPid > 0 ? esperarPid : Process.GetCurrentProcess().Id)) { WorkingDirectory = Path.GetTempPath(), UseShellExecute = false });
                     return 0;
                 }
                 catch (Exception e)
@@ -127,7 +139,7 @@ namespace McKay
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            var v = new Ventana(baseDir);
+            var v = new Ventana(baseDir, esperarPid);
             Application.Run(v);
             return v.Resultado;
         }
@@ -135,19 +147,21 @@ namespace McKay
         class Ventana : Form
         {
             readonly string baseDir;
+            readonly int esperarPid;
             readonly Label titulo = new Label(), estado = new Label();
             readonly ProgressBar barra = new ProgressBar();
             readonly Button boton = new Button();
             public int Resultado = 1;
             bool terminado;
+            static readonly bool Prueba = Environment.GetEnvironmentVariable("MCKAY_PRUEBA_INSTALADOR") == "1";
 
             static readonly Color Fondo = Color.FromArgb(0x1B, 0x20, 0x26), Tarjeta = Color.FromArgb(0x25, 0x2C, 0x33),
                                   Texto = Color.FromArgb(0xE6, 0xEA, 0xEE), Suave = Color.FromArgb(0x9C, 0xA6, 0xB0),
                                   Azul = Color.FromArgb(0x4A, 0x9B, 0xE8);
 
-            public Ventana(string b)
+            public Ventana(string b, int pid)
             {
-                baseDir = b;
+                baseDir = b; esperarPid = pid;
                 Text = "Instalar McKay System";
                 try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
                 FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = true;
@@ -188,7 +202,7 @@ namespace McKay
                     estado.Text = t; estado.ForeColor = ok ? Color.FromArgb(0x3C, 0xC4, 0x8E) : Color.FromArgb(0xF2, 0x75, 0x6A);
                     barra.Style = ProgressBarStyle.Continuous; barra.Value = ok ? 100 : 0;
                     boton.Text = "Cerrar";
-                    if (ok) { var t2 = new System.Windows.Forms.Timer { Interval = 1500 }; t2.Tick += (s, e) => Close(); t2.Start(); }
+                    if (ok || Prueba) { var t2 = new System.Windows.Forms.Timer { Interval = 1500 }; t2.Tick += (s, e) => Close(); t2.Start(); }
                 }));
             }
 
@@ -229,21 +243,58 @@ namespace McKay
                     string origen = Path.Combine(tmp, "app");
                     if (!File.Exists(Path.Combine(origen, "McKaySystem.ps1"))) throw new Exception("La descarga no tiene los archivos esperados.");
 
-                    // Espera a que la app se cierre si se está actualizando desde ella
-                    Thread.Sleep(800);
-                    if (File.Exists(Path.Combine(destino, "version.txt")))
+                    // 1. La versión nueva se prepara al lado, sin tocar la que está instalada
+                    Directory.CreateDirectory(baseDir);
+                    Limpiar(baseDir);
+                    string nueva = Path.Combine(baseDir, "app.nueva");
+                    Copiar(origen, nueva);
+                    foreach (string f in Directory.GetFiles(nueva, "*", SearchOption.AllDirectories)) DeleteFile(f + ":Zone.Identifier");
+
+                    // 2. Espera a que se cierre la app que pidió la actualización (y su ayudante con permisos)
+                    Estado("Esperando que se cierre McKay System...");
+                    if (esperarPid > 0)
                     {
-                        string anterior = Path.Combine(baseDir, "app.anterior");
-                        try { if (Directory.Exists(anterior)) Directory.Delete(anterior, true); } catch { }
-                        try { Copiar(destino, anterior); } catch { }
+                        try { using (var p = Process.GetProcessById(esperarPid)) p.WaitForExit(30000); } catch { }
                     }
-                    for (int i = 0; Directory.Exists(destino); i++)
+                    Thread.Sleep(1500);
+
+                    // 3. Cambio de carpetas: app -> app.anterior y app.nueva -> app. Son cambios de nombre:
+                    //    o salen bien o no cambia nada, así nunca queda una app a medio borrar.
+                    Estado("Instalando...");
+                    string anterior = Path.Combine(baseDir, "app.anterior");
+                    bool habia = Directory.Exists(destino);
+                    if (habia)
                     {
-                        try { Directory.Delete(destino, true); }
-                        catch { if (i > 20) throw new Exception("McKay System sigue abierto: cerralo y volvé a intentar."); Thread.Sleep(500); }
+                        if (Directory.Exists(anterior))
+                        {
+                            try { Directory.Delete(anterior, true); }
+                            catch { try { Directory.Move(anterior, Path.Combine(baseDir, "app.borrar-" + Guid.NewGuid().ToString("N").Substring(0, 8))); } catch { } }
+                        }
+                        bool movida = false;
+                        for (int i = 0; i < 60 && !movida; i++)
+                        {
+                            try { Directory.Move(destino, anterior); movida = true; }
+                            catch
+                            {
+                                if (i == 6) Estado("McKay System todavía se está cerrando... (si lo abriste de nuevo, cerralo)");
+                                Thread.Sleep(500);
+                            }
+                        }
+                        if (!movida)
+                        {
+                            try { Directory.Delete(nueva, true); } catch { }
+                            AbrirApp(destino);
+                            throw new Exception("No se pudo actualizar porque McKay System seguía abierto. Tu versión sigue funcionando igual: cerrala y probá de nuevo.");
+                        }
                     }
-                    Copiar(origen, destino);
-                    foreach (string f in Directory.GetFiles(destino, "*", SearchOption.AllDirectories)) DeleteFile(f + ":Zone.Identifier");
+                    try { Directory.Move(nueva, destino); }
+                    catch (Exception e)
+                    {
+                        // Si falla el último paso, se deja todo como estaba
+                        if (habia) { try { Directory.Move(anterior, destino); } catch { } }
+                        AbrirApp(destino);
+                        throw new Exception("No se pudo terminar de instalar (" + e.Message + "). Tu versión sigue funcionando igual.");
+                    }
 
                     Estado("Creando los accesos directos...");
                     string exe = Path.Combine(destino, NombreExe);
@@ -257,7 +308,7 @@ namespace McKay
                     Registrar(destino, exe, ico);
 
                     Estado("Abriendo McKay System...");
-                    Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = destino, UseShellExecute = true });
+                    AbrirApp(destino);
                     Fin(true, "Listo: McKay System quedó instalado.");
                 }
                 catch (Exception e) { Fin(false, e.Message); }
@@ -266,6 +317,29 @@ namespace McKay
                     try { File.Delete(zip); } catch { }
                     try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch { }
                 }
+            }
+
+            // Abre la app (la nueva, o la que ya estaba si no se pudo actualizar)
+            static void AbrirApp(string carpeta)
+            {
+                if (Prueba) return;   // las pruebas automáticas no abren la app
+                try
+                {
+                    string exe = Path.Combine(carpeta, NombreExe);
+                    if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = carpeta, UseShellExecute = true });
+                }
+                catch { }
+            }
+
+            // Restos de actualizaciones anteriores que no se pudieron borrar en su momento
+            static void Limpiar(string baseDir)
+            {
+                foreach (string d in Directory.GetDirectories(baseDir))
+                {
+                    string n = Path.GetFileName(d);
+                    if (n == "app.nueva" || n.StartsWith("app.borrar-", StringComparison.OrdinalIgnoreCase)) { try { Directory.Delete(d, true); } catch { } }
+                }
+                if (Directory.Exists(Path.Combine(baseDir, "app.nueva"))) throw new Exception("Quedó una instalación anterior a medio terminar y no se pudo limpiar. Reiniciá la PC y volvé a intentar.");
             }
 
             void Registrar(string destino, string exe, string ico)

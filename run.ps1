@@ -12,7 +12,10 @@
       4. Abre la app (los permisos de administrador los pide recien al aplicar algo).
 #>
 & {
+    param([int]$EsperarProceso = 0)
     $ErrorActionPreference = 'Stop'
+    # Nunca trabajar parado adentro de la carpeta de la app: Windows no deja reemplazarla
+    try { Set-Location -LiteralPath $env:TEMP } catch {}
     $ProgressPreference    = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
@@ -52,19 +55,45 @@
             $origen = Join-Path (Get-ChildItem $tmp -Directory | Select-Object -First 1).FullName 'app'
         }
         if (-not (Test-Path (Join-Path $origen 'McKaySystem.ps1'))) { throw 'La descarga no tiene los archivos esperados.' }
-        # Se guarda la version que estaba, para poder volver a ella desde Acerca de
-        if (Test-Path (Join-Path $destino 'version.txt')) {
-            $anterior = Join-Path $base 'app.anterior'
-            Remove-Item $anterior -Recurse -Force -ErrorAction SilentlyContinue
-            Copy-Item -Path $destino -Destination $anterior -Recurse -Force -ErrorAction SilentlyContinue
+        # 1. La version nueva se prepara al lado (app.nueva), sin tocar la instalada
+        if (-not (Test-Path $base)) { New-Item -ItemType Directory -Path $base -Force | Out-Null }
+        Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq 'app.nueva' -or $_.Name -like 'app.borrar-*' } | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        $nueva = Join-Path $base 'app.nueva'
+        New-Item -ItemType Directory -Path $nueva -Force | Out-Null
+        Copy-Item -Path (Join-Path $origen '*') -Destination $nueva -Recurse -Force
+        Get-ChildItem $nueva -Recurse -File | Unblock-File
+        # 2. Si la actualizacion la pidio la app, se espera a que se cierre
+        if ($EsperarProceso) { Write-Host '  Esperando que se cierre McKay System...'; try { Wait-Process -Id $EsperarProceso -Timeout 30 -ErrorAction SilentlyContinue } catch {}; Start-Sleep -Milliseconds 1500 }
+        # 3. Cambio de carpetas (app -> app.anterior, app.nueva -> app): nunca queda a medias.
+        #    La version que estaba queda en app.anterior, para poder volver a ella desde Acerca de.
+        $anterior = Join-Path $base 'app.anterior'
+        $habia = Test-Path $destino
+        if ($habia) {
+            if (Test-Path $anterior) {
+                try { Remove-Item $anterior -Recurse -Force -ErrorAction Stop }
+                catch { try { Rename-Item $anterior ('app.borrar-' + [guid]::NewGuid().ToString('N').Substring(0, 8)) -ErrorAction Stop } catch {} }
+            }
+            $movida = $false
+            for ($i = 0; $i -lt 60 -and -not $movida; $i++) {
+                try { Rename-Item -LiteralPath $destino 'app.anterior' -ErrorAction Stop; $movida = $true }
+                catch { if ($i -eq 6) { Write-Host '  McKay System todavia se esta cerrando...' }; Start-Sleep -Milliseconds 500 }
+            }
+            if (-not $movida) {
+                Remove-Item $nueva -Recurse -Force -ErrorAction SilentlyContinue
+                throw 'McKay System seguia abierto. Tu version sigue funcionando igual: cerrala y volve a intentar.'
+            }
         }
-        if (Test-Path $destino) { Remove-Item $destino -Recurse -Force }
-        New-Item -ItemType Directory -Path $destino -Force | Out-Null
-        Copy-Item -Path (Join-Path $origen '*') -Destination $destino -Recurse -Force
-        Get-ChildItem $destino -Recurse -File | Unblock-File
+        try { Rename-Item -LiteralPath $nueva 'app' -ErrorAction Stop }
+        catch {
+            if ($habia) { Rename-Item -LiteralPath $anterior 'app' -ErrorAction SilentlyContinue }
+            throw "No se pudo terminar de instalar ($($_.Exception.Message)). Tu version sigue funcionando igual."
+        }
     } catch {
         Write-Host "  No se pudo instalar: $($_.Exception.Message)" -ForegroundColor Red
         Write-Host '  Revisa la conexion a internet y volve a intentar.'
+        # Si habia una version instalada, se vuelve a abrir (sigue intacta)
+        $exeV = Join-Path $destino 'McKay System.exe'
+        if (Test-Path -LiteralPath $exeV) { Start-Process -FilePath $exeV -WorkingDirectory $destino }
         return
     } finally {
         Remove-Item $zip, $tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -186,4 +215,4 @@ namespace McKayInstalador {
     Write-Host '  Abriendo McKay System...' -ForegroundColor Green
     if ($hayExe) { Start-Process -FilePath $exe -WorkingDirectory $destino }
     else { Start-Process powershell.exe -WindowStyle Hidden -ArgumentList $args0 }
-}
+} @args
