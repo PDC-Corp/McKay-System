@@ -203,11 +203,12 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - **"Acceso denegado" al actualizar:** el antivirus bloqueaba `irm | iex`; hay caminos alternativos.
 - **Optimizar: "Cannot bind argument to parameter 'Path' because it is an empty string":** en PCs sin actualizar hay apps de Windows sin carpeta de instalación, y `Join-Path` con texto vacío corta todo el análisis (aunque esté `SilentlyContinue`). Se saltean. Lo mismo con carpetas especiales que no existen (`GetFolderPath` devuelve vacío): Inicio en Optimizar, Videos/Imágenes/Documentos en "Qué ocupa el disco".
 - **Listas que saltaban de golpe con la rueda:** el `ListBox` agrupado se desplazaba de a filas enteras. Se pasó a píxeles y con movimiento suave.
+- **Buzón: "No cuentas con el permiso para llamar a MailApp.sendEmail":** el permiso de Google quedó a medias (varias cuentas abiertas en Chrome mezclan la autorización). Se arregla borrando el acceso en myaccount.google.com/connections y ejecutando `probarCorreo` en una ventana de incógnito, marcando todas las casillas. Después de cambiar el código hay que publicar una **nueva versión** de la implementación. El buzón manda siempre a `DESTINO` (fijo) y devuelve el `detalle` del error.
 - **"Optimizar no pide permisos" en algunas PCs:** Windows configurado para rechazar el pedido (o el control de cuentas apagado). Ahora se detecta y se explica cómo abrir la app como administrador.
 
 ## 12. Pendientes
 
-- **3.6.5:** el buzón ya está activado (15/12/2026, URL puesta en `$McKayBuzon` y en `soporte.html`). Falta: en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
+- **3.6.5:** publicada en GitHub el 15/12/2026. El buzón está activado y probado (llegan los reportes de la app). Falta: en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
 - **Partner Center:** cambiar el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.4 y enviar.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.
