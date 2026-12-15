@@ -113,7 +113,7 @@ Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un
 - Actualización de programas con prioridad en seguridad
 - Optimización del arranque, la publicidad y la privacidad
 - Desinstalación a fondo con respaldo
-- Recuperación de archivos borrados, incluso de la papelera vaciada
+- Recuperación de archivos borrados, incluso de la papelera vaciada o de un pendrive formateado
 - Reparación de Windows con sus herramientas oficiales
 - Revisión de drivers y de seguridad
 - Prueba de velocidad de internet y comparación de DNS
