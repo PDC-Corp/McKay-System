@@ -8,7 +8,13 @@ $Error.Clear()
 try {
     if ($Modulo -eq 'Diagnostico') { & $ruta | Out-Null }
     else { & $ruta -Modo $Modo -Ids $lista | Out-Null }
-} catch { $Error.Insert(0, $_) }
+} catch {
+    $Error.Insert(0, $_)
+    # Si el módulo se cortó entero, se avisa con el motivo y la línea (antes pasaba en silencio)
+    $ii = $_.InvocationInfo
+    Write-Host ("::error::[$Modulo] se cortó: {0} ({1}:{2}: {3})" -f $_.Exception.Message, $(if ($ii.ScriptName) { Split-Path $ii.ScriptName -Leaf } else { '?' }), $ii.ScriptLineNumber, "$($ii.Line)".Trim())
+    exit 1
+}
 $graves = 0
 foreach ($e in @($Error)) {
     $ex = $e.Exception; if (-not $ex) { continue }
