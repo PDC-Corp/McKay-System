@@ -194,8 +194,8 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.2 | Volver atrás solo desde el Historial (sacado de Optimizar y Actualizar); botón de la Store en la página |
 | 3.6.3 | Licencias dentro de la app; se eliminó `AVISOS-DE-TERCEROS.md` |
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
-| 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
+| 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
 
@@ -215,7 +215,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 ## 12. Pendientes
 
-- **Partner Center (3.6.5):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.6 (ya verificado: versión 3.6.6.0, identidad correcta) y enviar. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
+- **Partner Center (3.6.6):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.6 (ya verificado: versión 3.6.6.0, identidad correcta) y enviar. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
 - Probar la 3.6.6 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
 - En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.6.6.
 - Idea pendiente (Juan no la pidió todavía): análisis rápido de Defender opcional en Mantenimiento completo.
