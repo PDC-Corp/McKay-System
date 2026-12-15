@@ -447,8 +447,8 @@ namespace McKay
                 }
                 return v[i - vIni];
             }
-            public long Be32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if (a < 0 || b < 0 || c < 0 || d < 0) return -1; return ((long)a << 24) | ((long)b << 16) | ((long)c << 8) | (long)d; }
-            public long Le32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if (a < 0 || b < 0 || c < 0 || d < 0) return -1; return ((long)d << 24) | ((long)c << 16) | ((long)b << 8) | (long)a; }
+            public long Be32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if (a < 0 || b < 0 || c < 0 || d < 0) return -1; return (long)(((uint)a << 24) | ((uint)b << 16) | ((uint)c << 8) | (uint)d); }
+            public long Le32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if (a < 0 || b < 0 || c < 0 || d < 0) return -1; return (long)(((uint)d << 24) | ((uint)c << 16) | ((uint)b << 8) | (uint)a); }
             public int Le16(long i) { int a = B(i), b = B(i + 1); if (a < 0 || b < 0) return -1; return a | (b << 8); }
             public string Txt(long i, int n) { StringBuilder s = new StringBuilder(); for (int k = 0; k < n; k++) { int x = B(i + k); if (x < 0) return ""; s.Append((char)x); } return s.ToString(); }
             public long Buscar(byte[] p, long desde, long hasta)
