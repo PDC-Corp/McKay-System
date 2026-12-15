@@ -187,6 +187,7 @@ try {
     foreach ($k in $lejos.Keys) { Remove-Item -LiteralPath "$($L):\$k" -Force }
     Dismount-DiscoPrueba -Ruta $vhd; Mount-DiscoPrueba -Ruta $vhd -Letra $L
     $res = @([McKay.Recupera]::Buscar($L, (New-Object McKay.RecFiltro)))
+    if (Test-Path (Join-Path $PSScriptRoot 'RecViejo.cs')) { Add-Type -Path (Join-Path $PSScriptRoot 'RecViejo.cs'); foreach ($v in @([McKayViejo.Recupera]::Buscar($L, (New-Object McKayViejo.RecFiltro)))) { Write-Host ("         VERSION ANTERIOR: {0} · {1} · {2}% · {3}" -f $v.Nombre, $v.Clave, $v.Recuperable, $v.Estado) } }
     foreach ($k in $lejos.Keys) {
         $r = @($res | Where-Object { $_.Nombre -eq $k })[0]
         if (-not $r) { Falla "FAT32 lejos: no encontró '$k'."; continue }
