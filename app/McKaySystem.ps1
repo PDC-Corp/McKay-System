@@ -1364,6 +1364,17 @@ $Xaml = @'
                     <TextBlock Style="{StaticResource Ico}" Text="&#xE72E;" FontSize="12" Foreground="{{MUTE}}" Margin="0,0,6,0"/>
                     <TextBlock x:Name="txtModSub" Style="{StaticResource Mute}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
+                  <Border x:Name="bxModAdmin" Background="{{WARNT}}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xEA18;" FontSize="14" Foreground="{{WARN}}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                      <TextBlock Text="Esta sección necesita abrir McKay System como administrador." VerticalAlignment="Center" TextWrapping="Wrap"/>
+                      <Button x:Name="btnModAdminVer" Style="{StaticResource BtnLink}" Content="Ver cómo" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Border>
+                  <StackPanel x:Name="spModHace" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+                    <TextBlock Style="{StaticResource Ico}" Text="&#xE823;" FontSize="12" Foreground="{{ACC}}" Margin="0,0,6,0"/>
+                    <TextBlock x:Name="txtModHace" FontSize="12.5" Foreground="{{ACC}}" TextWrapping="Wrap"/>
+                  </StackPanel>
                 </StackPanel>
                 <Button x:Name="btnModAnalizar" Style="{StaticResource Btn}" HorizontalAlignment="Right" VerticalAlignment="Bottom">
                   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE72C;" FontSize="13" Margin="0,0,8,0"/><TextBlock x:Name="txtModAnalizar" Text="Analizar"/></StackPanel>
@@ -1475,6 +1486,7 @@ $Xaml = @'
                       <Button x:Name="btnModOtra" Style="{StaticResource Btn}" Content="Analizar de nuevo" Margin="0,0,8,8"/>
                       <Button x:Name="btnModInicio" Style="{StaticResource Btn}" Content="Volver al inicio" Margin="0,0,8,8"/>
                       <Button x:Name="btnModDiag" Style="{StaticResource Btn}" Content="Diagnosticar para comparar" Margin="0,0,8,8"/>
+                      <Button x:Name="btnModComoAdmin" Style="{StaticResource BtnAcc}" Content="Ver cómo abrirla como administrador" Margin="0,0,8,8" Visibility="Collapsed"/>
                       <Button x:Name="btnModReportar" Style="{StaticResource Btn}" Content="Reportar un problema" Margin="0,0,8,8" Visibility="Collapsed"/>
                     </WrapPanel>
                   </StackPanel>
@@ -1745,6 +1757,11 @@ $Xaml = @'
                     <TextBlock Text="Avisos de Windows" VerticalAlignment="Center"/>
                     <CheckBox x:Name="chkAjAvisos" Grid.Column="1" Content="Avisarme cuando termina una tarea larga"/>
                   </Grid>
+                  <Grid x:Name="gridIconoEsc" Margin="0,10,0,0" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Ícono en el escritorio" VerticalAlignment="Center"/>
+                    <Button x:Name="btnIconoEsc" Grid.Column="1" Style="{StaticResource Btn}" HorizontalAlignment="Left" Content="Crear ícono en el escritorio"/>
+                  </Grid>
                   <TextBlock x:Name="txtAjGuardado" Style="{StaticResource Mute}" FontSize="12" Margin="0,10,0,0" Text="Los cambios se guardan solos."/>
                 </StackPanel>
               </ContentControl>
@@ -1821,6 +1838,90 @@ $Xaml = @'
 
     <!-- Reportar un problema: la persona escribe qué pasó, ve todo lo que se envía y lo manda directo a soporte (o desde su correo si el buzón no responde) -->
     <!-- Créditos y licencia, dentro de la app (sin abrir carpetas ni el Bloc de notas) -->
+    <!-- Cómo abrir McKay System como administrador: cuatro pasos con dibujos -->
+    <Grid x:Name="ovAdmin" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
+      <Border Width="820" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
+        <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>
+        <StackPanel>
+          <TextBlock Text="Cómo abrir McKay System como administrador" FontSize="17" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
+          <TextBlock Style="{StaticResource Mute}" FontSize="13" Margin="0,6,0,0" TextWrapping="Wrap" Text="Algunas secciones revisan y cambian partes de Windows que solo puede tocar un administrador. En esta PC la app no puede pedir ese permiso sola, así que hay que abrirla así:"/>
+          <UniformGrid Columns="4" Margin="0,16,0,0">
+            <!-- 1. Cerrar -->
+            <Border Background="{{SUR}}" CornerRadius="10" Padding="12" Margin="0,0,8,0">
+              <StackPanel>
+                <Border Height="92" Background="{{BG}}" CornerRadius="6">
+                  <Border Width="118" Height="66" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="5" VerticalAlignment="Center">
+                    <Grid VerticalAlignment="Top" Height="16" Background="{{NAVH}}">
+                      <TextBlock Text="McKay System" FontSize="8" Margin="5,2,0,0" Foreground="{{MUTE}}"/>
+                      <Border Width="20" Height="16" Background="#C42B1C" HorizontalAlignment="Right"><TextBlock Style="{StaticResource Ico}" Text="&#xE711;" FontSize="8" Foreground="White" HorizontalAlignment="Center"/></Border>
+                    </Grid>
+                  </Border>
+                </Border>
+                <TextBlock Text="1. Cerrá la app" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" Text="Con la X de arriba a la derecha, o con el botón de abajo."/>
+              </StackPanel>
+            </Border>
+            <!-- 2. Buscar en Inicio -->
+            <Border Background="{{SUR}}" CornerRadius="10" Padding="12" Margin="4,0,4,0">
+              <StackPanel>
+                <Border Height="92" Background="{{BG}}" CornerRadius="6">
+                  <Border Height="26" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="13" Margin="10,0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xE782;" FontSize="12" Foreground="{{ACC}}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="10" Foreground="{{MUTE}}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                      <TextBlock Text="McKay System" FontSize="10" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </Border>
+                </Border>
+                <TextBlock Text="2. Buscala en Inicio" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" Text="Tocá el botón de Windows (o la tecla Windows) y escribí «McKay»."/>
+              </StackPanel>
+            </Border>
+            <!-- 3. Clic derecho -->
+            <Border Background="{{SUR}}" CornerRadius="10" Padding="12" Margin="4,0,4,0">
+              <StackPanel>
+                <Border Height="92" Background="{{BG}}" CornerRadius="6">
+                  <Border Width="132" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="5" VerticalAlignment="Center" Padding="3">
+                    <StackPanel>
+                      <TextBlock Text="Abrir" FontSize="9" Margin="6,3" Foreground="{{MUTE}}"/>
+                      <Border Background="{{ACCT}}" CornerRadius="3" BorderBrush="{{ACC}}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal" Margin="5,3"><TextBlock Style="{StaticResource Ico}" Text="&#xEA18;" FontSize="9" Foreground="{{ACC}}" Margin="0,0,4,0" VerticalAlignment="Center"/><TextBlock Text="Ejecutar como administrador" FontSize="8.5" FontWeight="SemiBold"/></StackPanel>
+                      </Border>
+                      <TextBlock Text="Anclar a Inicio" FontSize="9" Margin="6,3" Foreground="{{MUTE}}"/>
+                    </StackPanel>
+                  </Border>
+                </Border>
+                <TextBlock Text="3. Clic derecho" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" Text="Sobre McKay System, y elegí «Ejecutar como administrador». En Windows 11 puede estar dentro de «Más»."/>
+              </StackPanel>
+            </Border>
+            <!-- 4. Decir que sí -->
+            <Border Background="{{SUR}}" CornerRadius="10" Padding="12" Margin="8,0,0,0">
+              <StackPanel>
+                <Border Height="92" Background="{{BG}}" CornerRadius="6">
+                  <Border Width="124" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="5" VerticalAlignment="Center" Padding="7,6">
+                    <StackPanel>
+                      <TextBlock Text="¿Querés permitir que esta app haga cambios?" FontSize="8" TextWrapping="Wrap"/>
+                      <UniformGrid Columns="2" Margin="0,6,0,0">
+                        <Border Background="{{ACC}}" CornerRadius="3" Margin="0,0,3,0"><TextBlock Text="Sí" FontSize="9" Foreground="White" HorizontalAlignment="Center" Margin="0,2"/></Border>
+                        <Border BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="3" Margin="3,0,0,0"><TextBlock Text="No" FontSize="9" HorizontalAlignment="Center" Margin="0,2"/></Border>
+                      </UniformGrid>
+                    </StackPanel>
+                  </Border>
+                </Border>
+                <TextBlock Text="4. Tocá «Sí»" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                <TextBlock Style="{StaticResource Mute}" FontSize="12" TextWrapping="Wrap" Margin="0,3,0,0" Text="Si Windows pide una contraseña, es la de una cuenta de administrador de esta PC."/>
+              </StackPanel>
+            </Border>
+          </UniformGrid>
+          <TextBlock x:Name="txtAdminEstado" Style="{StaticResource Mute}" FontSize="12.5" Margin="0,14,0,0" TextWrapping="Wrap" Text="Cuando la abras así, todas las secciones funcionan sin volver a pedir permiso."/>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="btnAdminCerrarApp" Style="{StaticResource Btn}" Content="Cerrar McKay System ahora" Margin="0,0,8,0"/>
+            <Button x:Name="btnAdminListo" Style="{StaticResource BtnAcc}" Content="Entendido" MinWidth="110"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Grid>
     <Grid x:Name="ovLic" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
       <Border Width="600" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
         <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>
@@ -2501,6 +2602,28 @@ $script:TrabajoMod = $null
 $script:SyncMod = $null
 $script:ModItems = @()
 $script:AnchoOk = $true
+# Último análisis de cada sección: al volver a ella se muestra de nuevo, mientras no quede viejo
+$script:Guardado = @{}
+$MinutosAnalisis = 30
+$script:UltimoTic = Get-Date; $script:UltimaSuspension = [datetime]::MinValue
+# Si el reloj de la app estuvo parado un rato, la PC se suspendió (o hibernó) en el medio
+$TimerSueno = New-Object System.Windows.Threading.DispatcherTimer
+$TimerSueno.Interval = [TimeSpan]::FromSeconds(20)
+$TimerSueno.Add_Tick({
+    $ahora = Get-Date
+    if (($ahora - $script:UltimoTic).TotalSeconds -gt 90) { $script:UltimaSuspension = $ahora; Write-McKayLog 'App' 'La PC volvió de suspenderse: los análisis anteriores quedan viejos' }
+    $script:UltimoTic = $ahora
+})
+$TimerSueno.Start()
+# ¿El análisis guardado sigue sirviendo? No, si pasó más de media hora o la PC se suspendió después
+function Test-AnalisisViejo { param($G)
+    if (-not $G) { return $true }
+    (((Get-Date) - $G.Fecha).TotalMinutes -gt $MinutosAnalisis) -or ($script:UltimaSuspension -gt $G.Fecha)
+}
+function Get-HaceCuanto { param([datetime]$F)
+    $min = [int][math]::Floor(((Get-Date) - $F).TotalMinutes)
+    if ($min -lt 1) { 'recién' } elseif ($min -eq 1) { 'hace 1 minuto' } elseif ($min -lt 60) { "hace $min minutos" } else { "a las $($F.ToString('HH:mm'))" }
+}
 $TimerMod = New-Object System.Windows.Threading.DispatcherTimer
 $TimerMod.Interval = [TimeSpan]::FromMilliseconds(250)
 
@@ -2520,12 +2643,45 @@ function Set-ModEstado { param([string]$E)
     $bxModFin.Visibility = if ($E -eq 'fin') { 'Visible' } else { 'Collapsed' }
     $btnModLog.Visibility = if ($E -eq 'trabajando' -or $E -eq 'fin') { 'Visible' } else { 'Collapsed' }
     if ($E -ne 'trabajando' -and $E -ne 'fin') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = 'Ver detalle técnico' }
-    if ($E -ne 'lista') { $bxModPie.Visibility = 'Collapsed' }
+    if ($E -ne 'lista') { $bxModPie.Visibility = 'Collapsed'; $spModHace.Visibility = 'Collapsed' }
     Update-Detalle
+}
+
+# Al volver a una sección: si el último análisis sigue sirviendo, se muestra igual que como quedó
+function Restore-Analisis { param([string]$Clave)
+    $script:AvisoViejo = $false
+    $g = $script:Guardado[$Clave]
+    if (-not $g) { return }
+    if (Test-AnalisisViejo $g) {
+        [void]$script:Guardado.Remove($Clave)
+        $txtModUltima.Text = "El último análisis ($(Get-HaceCuanto $g.Fecha)) quedó viejo$(if ($script:UltimaSuspension -gt $g.Fecha) { ': la PC se suspendió después' } else { '' }). Analizá de nuevo para ver cómo está la PC ahora."
+        $script:AvisoViejo = $true
+        Write-McKayLog 'App' "$Clave`: el análisis anterior quedó viejo, se pide analizar de nuevo"
+        return
+    }
+    try {
+        Show-ResultadoAnalisis @{ Items = $g.Items; Fase = $g.Fase }
+        if ($null -ne $g.Marcas) {
+            $script:EnLote = $true
+            foreach ($i in $script:ModItems) { if ($i.VerCheck -eq 'Visible') { $i.Marcado = ($g.Marcas -contains $i.Id) } }
+            $script:EnLote = $false
+            Update-Seleccion
+        }
+        $txtModHace.Text = "Es el análisis de $(Get-HaceCuanto $g.Fecha). Si cambiaste algo en la PC, tocá «Analizar de nuevo»."
+        $spModHace.Visibility = 'Visible'
+    } catch {
+        $script:EnLote = $false
+        [void]$script:Guardado.Remove($Clave)
+        Write-McKayLog 'App' "$Clave`: no se pudo mostrar el análisis anterior: $($_.Exception.Message)"
+        Set-ModEstado 'inicio'
+    }
 }
 
 function Show-Modulo { param([string]$Clave)
     if ($Clave -ne $script:ModActual) {
+        # Lo que estaba marcado en la sección de la que se va, para dejarlo igual al volver
+        $ant = $script:ModActual
+        if ($ant -and $script:Guardado.ContainsKey($ant) -and $script:ModEstado -eq 'lista') { $script:Guardado[$ant].Marcas = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id }) }
         $script:ModActual = $Clave
         $txtModTit.Text = $ModInfo[$Clave].T
         $txtModSub.Text = if ($ModSub.ContainsKey($Clave)) { $ModSub[$Clave] } else { '' }
@@ -2543,10 +2699,13 @@ function Show-Modulo { param([string]$Clave)
         $script:ModTablero = $false; $script:ModTiles = $false
         $bxModFiltro.Visibility = 'Collapsed'
         Set-ModEstado 'inicio'
+        Restore-Analisis $Clave
     }
     elseif ($script:TrabajoMod -or $script:ModEstado -eq 'fin') { Write-McKayLog 'App' "Volvió a $Clave (estado: $($script:ModEstado))" }
     $pgModulo.Visibility = 'Visible'
-    if ($script:ModEstado -eq 'inicio') { $txtModUltima.Text = Get-UltimaVez $Clave }
+    Update-AvisoAdmin
+    if ($script:ModEstado -eq 'inicio' -and -not $script:AvisoViejo) { $txtModUltima.Text = Get-UltimaVez $Clave }
+    $script:AvisoViejo = $false
     if (($Clave -eq 'Asistente' -or $Clave -eq 'Espacio') -and -not $script:TrabajoMod -and $script:ModEstado -eq 'inicio') { Start-Modulo 'Analizar' }
 }
 
@@ -2645,6 +2804,7 @@ function Set-ModFin { param([string]$Tipo, [string]$Titulo, [string]$Texto, [boo
     $txtModFin.Text = $Titulo
     $txtModFinSub.Text = $Texto + $(if ($Reinicio) { "`n`nHace falta reiniciar la PC para terminar." } else { '' })
     $btnModReiniciar.Visibility = if ($Reinicio) { 'Visible' } else { 'Collapsed' }
+    $btnModComoAdmin.Visibility = 'Collapsed'
     # Si algo salió mal (o se cortó), se puede reportar desde acá con lo que mostró la app
     $btnModReportar.Visibility = if ($Tipo -ne 'ok') { 'Visible' } else { 'Collapsed' }
     $script:FinMostrado = "$Titulo`n$Texto".Trim()
@@ -2715,6 +2875,164 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
 $TextoComoAdmin = "Para usarla:`n1. Cerrá McKay System.`n2. Buscalo en el menú Inicio, hacé clic derecho y elegí «Ejecutar como administrador» (puede estar dentro de «Más»).`n3. Volvé a esta sección y tocá el botón de nuevo.`n`nSi Windows te pide una contraseña, es la de una cuenta de administrador de esta PC."
 $script:SesionElev = [hashtable]::Synchronized(@{ Dir = ''; N = 0 })
 
+# --- Ícono en el escritorio (versión de Microsoft Store: la Store no lo crea sola) -----------------------
+$IconoEscritorio = Join-Path ([Environment]::GetFolderPath('Desktop')) 'McKay System.lnk'
+# Identificador de la app de la Store (nombre del paquete + editor + app), sacado de la carpeta donde está instalada
+function Get-AumidStore {
+    $partes = (Split-Path -Leaf (Split-Path -Parent $McKayAppDir)) -split '_'
+    if ($partes.Count -ge 5 -and $partes[0] -and $partes[-1]) { return "$($partes[0])_$($partes[-1])!McKaySystem" }
+    $p = Get-AppxPackage -Name 'juangates.McKaySystem' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($p) { return "$($p.PackageFamilyName)!McKaySystem" }
+    return ''
+}
+function New-IconoEscritorio {
+    $aumid = Get-AumidStore
+    if (-not $aumid) { throw 'No se encontró McKay System entre las apps instaladas.' }
+    $sh = New-Object -ComObject WScript.Shell
+    $sc = $sh.CreateShortcut($IconoEscritorio)
+    $sc.TargetPath = Join-Path $env:windir 'explorer.exe'
+    $sc.Arguments = "shell:AppsFolder\$aumid"
+    $sc.IconLocation = (Join-Path $McKayAppDir 'McKaySystem.ico') + ',0'
+    $sc.Description = 'McKay System: diagnóstico y mantenimiento de Windows'
+    $sc.Save()
+    Write-McKayLog 'App' 'Ícono creado en el escritorio'
+}
+# La Store instala cada versión en otra carpeta: el dibujo del ícono se actualiza para que no quede en blanco
+function Update-IconoEscritorio {
+    if (-not $McKayStore -or -not (Test-Path -LiteralPath $IconoEscritorio)) { return }
+    try {
+        $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($IconoEscritorio)
+        $ico = (Join-Path $McKayAppDir 'McKaySystem.ico') + ',0'
+        if ($sc.Arguments -like 'shell:AppsFolder*' -and $sc.IconLocation -ne $ico) { $sc.IconLocation = $ico; $sc.Save() }
+    } catch {}
+}
+# Se ofrece una sola vez, la primera vez que se abre (nunca se crea sin preguntar)
+function Show-OfertaIcono {
+    if (-not $McKayStore) { return }
+    $a = Get-AjustesApp
+    if ($a.IconoPreguntado -or (Test-Path -LiteralPath $IconoEscritorio)) { return }
+    $a | Add-Member -NotePropertyName IconoPreguntado -NotePropertyValue $true -Force; Save-AjustesApp $a
+    Show-Dialogo -Titulo '¿Querés un ícono en el escritorio?' -Texto 'Así abrís McKay System más rápido. Si ahora no, lo podés crear cuando quieras desde Acerca de › Ajustes.' -Si 'Crear ícono' -No 'No, gracias' -Icono 'E8FC' -Tono 'Verde' -AlAceptar {
+        try { New-IconoEscritorio } catch { Show-Dialogo -Titulo 'No se pudo crear el ícono' -Texto "Podés usar el menú Inicio: buscá «McKay System» y, con clic derecho, «Anclar a Inicio» o «Anclar a la barra de tareas».`n`nDetalle: $($_.Exception.Message)" -Si 'Entendido' -No '' -Icono 'E7BA' -Tono 'Ambar' }
+    }
+}
+$gridIconoEsc.Visibility = if ($McKayStore) { 'Visible' } else { 'Collapsed' }
+$btnIconoEsc.Add_Click({
+    try { New-IconoEscritorio; $txtAjGuardado.Text = 'Listo: el ícono quedó en tu escritorio.' }
+    catch { $txtAjGuardado.Text = "No se pudo crear el ícono: $($_.Exception.Message)" }
+})
+try { Update-IconoEscritorio } catch {}
+
+# --- Abrir como administrador: guía con dibujos y aviso en las secciones que lo necesitan --------------
+# El aviso aparece recién cuando ya se sabe que en esta PC la app no puede pedir permisos sola
+$script:SinElevacion = [bool](Get-AjustesApp).SinElevacion
+function Set-SinElevacion {
+    if ($script:SinElevacion) { return }
+    $script:SinElevacion = $true
+    $a = Get-AjustesApp; $a | Add-Member -NotePropertyName SinElevacion -NotePropertyValue $true -Force; Save-AjustesApp $a
+}
+function Update-AvisoAdmin {
+    $ver = $script:SinElevacion -and -not (Test-Admin) -and $script:ModActual -and $script:ModActual -ne 'Ficha'
+    $bxModAdmin.Visibility = if ($ver) { 'Visible' } else { 'Collapsed' }
+}
+function Show-GuiaAdmin {
+    $btnAdminCerrarApp.IsEnabled = -not ($script:TrabajoMod -or $script:Trabajo)
+    $txtAdminEstado.Text = if ($btnAdminCerrarApp.IsEnabled) { 'Cuando la abras así, todas las secciones funcionan sin volver a pedir permiso.' } else { 'Hay algo trabajando: cuando termine, cerrá la app y seguí estos pasos.' }
+    $ovAdmin.Visibility = 'Visible'
+    [void]$btnAdminListo.Focus()
+}
+$btnAdminListo.Add_Click({ $ovAdmin.Visibility = 'Collapsed' })
+$btnAdminCerrarApp.Add_Click({ Write-McKayLog 'App' 'Se cerró para abrirla como administrador'; $script:CerrarYa = $true; $Win.Close() })
+$btnModAdminVer.Add_Click({ Show-GuiaAdmin })
+$btnModComoAdmin.Add_Click({ Show-GuiaAdmin })
+
+# Muestra la lista de un análisis (recién hecho, o el último guardado al volver a la sección)
+function Show-ResultadoAnalisis { param($s)
+    # Agrupar respetando el orden en que el módulo mandó los grupos
+    $ordenGrupos = New-Object System.Collections.Generic.List[string]
+    foreach ($i in @($s.Items)) { if (-not $ordenGrupos.Contains("$($i.Grupo)")) { $ordenGrupos.Add("$($i.Grupo)") } }
+    $todosItems = @($s.Items)
+    $ordenados = New-Object System.Collections.Generic.List[object]
+    foreach ($og in $ordenGrupos) { foreach ($i in $todosItems) { if ("$($i.Grupo)" -eq $og) { $ordenados.Add($i) } } }
+    $lista = New-Object System.Collections.Generic.List[object]
+    foreach ($i in $ordenados) {
+        $it = New-Object McKay.Item
+        $it.Id = "$($i.Id)"; $it.Grupo = "$($i.Grupo)"; $it.Titulo = "$($i.Titulo)"; $it.Detalle = "$($i.Detalle)"; $it.Tamano = "$($i.Tamano)"; $it.Url = "$($i.Url)"
+        $esLink = [bool]$it.Url
+        $esInfo = $it.Id -like 'info:*'
+        $it.VerBoton = if ($esLink) { 'Visible' } else { 'Collapsed' }
+        $it.TextoBoton = if ($it.Url -like 'mckay:*' -and $NavTitulo.ContainsKey($it.Url.Substring(6))) { "Ir a $($NavTitulo[$it.Url.Substring(6)])" } else { 'Abrir' }
+        $esBorrable = $it.Id -like 'del:*'       # Qué ocupa el disco: tiene casilla y también botón Abrir
+        $it.VerCheck = if ($esInfo -or ($esLink -and -not $esBorrable)) { 'Hidden' } else { 'Visible' }
+        $it.Marcado = [bool]$i.Marcado -and -not $esInfo -and ($esBorrable -or -not $esLink)
+        $est = Get-EstiloGrupo $it.Grupo $script:ModActual
+        $it.Icono = $est[0]; $it.Tinta = $est[1][0]; $it.Fondo = $est[1][1]
+        # Cada síntoma de "¿Qué le pasa a mi PC?" con su propio ícono
+        # Resultados de "¿Qué le pasa a mi PC?": el grupo lleva el ícono de su síntoma
+        if ($script:ModActual -eq 'Asistente' -and $it.Id -notlike 'sintoma:*' -and $script:GrupoSintoma.ContainsKey($it.Grupo)) {
+            $is = $IconosSintoma[$script:GrupoSintoma[$it.Grupo]]
+            $it.Icono = Glifo $is[0]; $it.Tinta = $Tonos[$is[1]][0]; $it.Fondo = $Tonos[$is[1]][1]
+        }
+        if ($it.Id -like 'sintoma:*' -and $IconosSintoma.ContainsKey($it.Id.Substring(8))) {
+            $script:GrupoSintoma[$it.Titulo] = $it.Id.Substring(8)
+            $is = $IconosSintoma[$it.Id.Substring(8)]
+            $it.Icono = Glifo $is[0]; $it.Tinta = $Tonos[$is[1]][0]; $it.Fondo = $Tonos[$is[1]][1]
+        }
+        # Ícono real del programa y claves para ordenar
+        if ($i.Imagen) { $img = Get-IconoPrograma "$($i.Imagen)"; if ($img) { $it.Imagen = $img; $it.Icono = ''; $it.Fondo = 'Transparent' } }
+        $it.OrdenTam = ConvertTo-Bytes $it.Tamano
+        $it.OrdenFecha = if ($i.Fecha) { [long]$i.Fecha } else { 0 }
+        $it.Oculto = [bool]$i.Oculto
+        $lista.Add($it)
+    }
+    # Mediciones como tablero (Internet y red, Rendimiento)
+    $script:ModTablero = $false
+    $lstTablero.ItemsSource = $null
+    if ($Tableros.ContainsKey($script:ModActual)) {
+        $tab = $Tableros[$script:ModActual]
+        $tarjetas = New-Object System.Collections.Generic.List[object]
+        foreach ($k in $tab.Keys) {
+            $m = $lista | Where-Object { $_.Id -eq $k } | Select-Object -First 1
+            if (-not $m -or -not $m.Tamano) { continue }
+            $sub = ''; $col = $Pal.MUTE
+            if ($m.Detalle -match '(\d+\s*%\s*(mejor|peor)[^.]*anterior)') { $sub = $matches[1]; $col = if ($matches[2] -eq 'mejor') { $Pal.OK } else { $Pal.BAD } }
+            elseif ($m.Detalle -match '(?i)(igual que la vez anterior)') { $sub = $matches[1] }
+            elseif ($m.Titulo -match '([\d.,]+) % perdidos') { if ($matches[1] -match '^0([.,]0+)?$') { $sub = 'Sin paquetes perdidos'; $col = $Pal.OK } else { $sub = "$($matches[1]) % de paquetes perdidos"; $col = $Pal.WARN } }
+            elseif ($k -in 'info:cpu1', 'info:disco') { $sub = (($m.Detalle -split '(?<=\.)\s')[0]).TrimEnd('.'); if ($sub.Length -gt 60) { $sub = $sub.Substring(0, 57) + '...' } }
+            else { $sub = 'Primera medición: la próxima se compara' }
+            $tarjetas.Add([pscustomobject]@{ Ico = (Glifo $tab[$k][0]); Etiqueta = $tab[$k][1]; Valor = $m.Tamano; Sub = $sub; Color = $col; Det = "$($m.Titulo). $($m.Detalle)" })
+            [void]$lista.Remove($m)
+        }
+        if ($tarjetas.Count) { $lstTablero.ItemsSource = $tarjetas.ToArray(); $script:ModTablero = $true }
+    }
+    $script:ModItems = $lista.ToArray()
+    $lstMod.ItemsSource = $script:ModItems
+    $lstMod.Items.Filter = $null
+    $lstMod.Items.SortDescriptions.Clear()
+    $lstMod.Items.GroupDescriptions.Clear()
+    $lstMod.Items.GroupDescriptions.Add((New-Object System.Windows.Data.PropertyGroupDescription 'Grupo'))
+    # Asistente: los síntomas se eligen con tarjetas grandes
+    $script:ModTiles = ($script:ModActual -eq 'Asistente' -and "$($s.Fase)" -eq 'Elegir' -and @($script:ModItems | Where-Object { $_.Id -like 'sintoma:*' }).Count)
+    $lstTiles.ItemsSource = if ($script:ModTiles) { @($script:ModItems | Where-Object { $_.Id -like 'sintoma:*' }) } else { $null }
+    $script:EspTab = ''; $script:EspDisco = 'todos'
+    Show-EspacioPanel
+    # Buscador y orden para listas de programas
+    $conFiltro = ($script:ModActual -eq 'Desinstalar' -and "$($s.Fase)" -eq 'Elegir')
+    $bxModFiltro.Visibility = if ($conFiltro) { 'Visible' } else { 'Collapsed' }
+    if ($conFiltro) {
+        # Texto de búsqueda sin acentos, calculado una sola vez por programa
+        foreach ($it in $script:ModItems) { $it.Busca = (Get-SinAcentos "$($it.Titulo) $($it.Detalle)").ToLower() }
+        $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; Update-FiltroOrden
+    }
+    $script:ModFase = "$($s.Fase)"
+    $txtModAnalizar.Text = if ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' }
+    $txtModAplicar.Text = 'Aplicar lo marcado'
+    Set-ModEstado 'lista'
+    Update-Seleccion
+    if ($script:ModActual -eq 'Limpiar') { Set-Badge 'Limpiar' $(if ($script:ModBytes -gt 0) { Format-Bytes $script:ModBytes } else { '' }) }
+    if ($script:ModActual -eq 'Actualizar') { Set-Badge 'Actualizar' $(if ($script:ModMarcados -gt 0) { "$($script:ModMarcados)" } else { '' }) }
+}
+
 function Complete-Modulo {
     Set-Badge $script:ModActual $script:BadgeAntes
     try {
@@ -2726,6 +3044,8 @@ function Complete-Modulo {
     $script:TrabajoMod = $null
     $btnModAnalizar.IsEnabled = $true
     $s = $script:SyncMod
+    # Después de aplicar, lo que se había analizado ya no vale
+    if ($s.Modo -eq 'Ejecutar') { [void]$script:Guardado.Remove($script:ModActual) }
     Set-Barra $cModA $cModB 100
     if ($s.Cancelado) {
         Set-ModFin 'cancel' 'Cancelado' 'Se detuvo a pedido tuyo. Lo que ya se había hecho queda hecho (está en el detalle técnico); lo que faltaba no se tocó.'
@@ -2739,13 +3059,16 @@ function Complete-Modulo {
     }
     if ("$($s.Error)" -like 'SIN_ELEVACION*') {
         # Windows no dejó pedir permisos (según cómo está configurada la PC): se explica cómo abrir la app como administrador
-        Set-ModFin 'aviso' 'Esta PC no deja pedir permisos desde la app' "Esta parte necesita permisos de administrador, y Windows no dejó que McKay System los pida (pasa en algunas PCs, según cómo está configurado Windows).`n`n$TextoComoAdmin"
+        Set-ModFin 'aviso' 'Hay que abrir McKay System como administrador' "Esta parte necesita permisos de administrador, y en esta PC Windows no deja que la app los pida sola (depende de cómo está configurado Windows, o de la versión de Microsoft Store). Se arregla abriendo la app como administrador: tocá el botón de abajo y te mostramos cómo, paso a paso."
+        $btnModComoAdmin.Visibility = 'Visible'
+        Set-SinElevacion; Update-AvisoAdmin
         Write-McKayLog $script:ModActual "Windows no dejó pedir permisos: $($s.Error)"
         return
     }
     if ($s.Error) {
         if (-not (Test-Admin) -and "$($s.Error)" -match '(?i)requires elevation|requiere elevaci|access is denied|acceso denegado|administrator|administrador') {
-            Set-ModFin 'error' 'Esto necesita permisos de administrador' "McKay System está abierto sin permisos, y esta parte los necesita para funcionar.`n`n$TextoComoAdmin"
+            Set-ModFin 'error' 'Esto necesita permisos de administrador' "McKay System está abierto sin permisos, y esta parte los necesita para funcionar. Tocá el botón de abajo y te mostramos cómo abrirla como administrador."
+            $btnModComoAdmin.Visibility = 'Visible'
         } else {
             Set-ModFin 'error' 'Algo salió mal' "Detalle: $($s.Error)"
         }
@@ -2753,89 +3076,10 @@ function Complete-Modulo {
         return
     }
     if ($s.Modo -eq 'Analizar') {
-        # Agrupar respetando el orden en que el módulo mandó los grupos
-        $ordenGrupos = New-Object System.Collections.Generic.List[string]
-        foreach ($i in @($s.Items)) { if (-not $ordenGrupos.Contains("$($i.Grupo)")) { $ordenGrupos.Add("$($i.Grupo)") } }
-        $todosItems = @($s.Items)
-        $ordenados = New-Object System.Collections.Generic.List[object]
-        foreach ($og in $ordenGrupos) { foreach ($i in $todosItems) { if ("$($i.Grupo)" -eq $og) { $ordenados.Add($i) } } }
-        $lista = New-Object System.Collections.Generic.List[object]
-        foreach ($i in $ordenados) {
-            $it = New-Object McKay.Item
-            $it.Id = "$($i.Id)"; $it.Grupo = "$($i.Grupo)"; $it.Titulo = "$($i.Titulo)"; $it.Detalle = "$($i.Detalle)"; $it.Tamano = "$($i.Tamano)"; $it.Url = "$($i.Url)"
-            $esLink = [bool]$it.Url
-            $esInfo = $it.Id -like 'info:*'
-            $it.VerBoton = if ($esLink) { 'Visible' } else { 'Collapsed' }
-            $it.TextoBoton = if ($it.Url -like 'mckay:*' -and $NavTitulo.ContainsKey($it.Url.Substring(6))) { "Ir a $($NavTitulo[$it.Url.Substring(6)])" } else { 'Abrir' }
-            $esBorrable = $it.Id -like 'del:*'       # Qué ocupa el disco: tiene casilla y también botón Abrir
-            $it.VerCheck = if ($esInfo -or ($esLink -and -not $esBorrable)) { 'Hidden' } else { 'Visible' }
-            $it.Marcado = [bool]$i.Marcado -and -not $esInfo -and ($esBorrable -or -not $esLink)
-            $est = Get-EstiloGrupo $it.Grupo $script:ModActual
-            $it.Icono = $est[0]; $it.Tinta = $est[1][0]; $it.Fondo = $est[1][1]
-            # Cada síntoma de "¿Qué le pasa a mi PC?" con su propio ícono
-            # Resultados de "¿Qué le pasa a mi PC?": el grupo lleva el ícono de su síntoma
-            if ($script:ModActual -eq 'Asistente' -and $it.Id -notlike 'sintoma:*' -and $script:GrupoSintoma.ContainsKey($it.Grupo)) {
-                $is = $IconosSintoma[$script:GrupoSintoma[$it.Grupo]]
-                $it.Icono = Glifo $is[0]; $it.Tinta = $Tonos[$is[1]][0]; $it.Fondo = $Tonos[$is[1]][1]
-            }
-            if ($it.Id -like 'sintoma:*' -and $IconosSintoma.ContainsKey($it.Id.Substring(8))) {
-                $script:GrupoSintoma[$it.Titulo] = $it.Id.Substring(8)
-                $is = $IconosSintoma[$it.Id.Substring(8)]
-                $it.Icono = Glifo $is[0]; $it.Tinta = $Tonos[$is[1]][0]; $it.Fondo = $Tonos[$is[1]][1]
-            }
-            # Ícono real del programa y claves para ordenar
-            if ($i.Imagen) { $img = Get-IconoPrograma "$($i.Imagen)"; if ($img) { $it.Imagen = $img; $it.Icono = ''; $it.Fondo = 'Transparent' } }
-            $it.OrdenTam = ConvertTo-Bytes $it.Tamano
-            $it.OrdenFecha = if ($i.Fecha) { [long]$i.Fecha } else { 0 }
-            $it.Oculto = [bool]$i.Oculto
-            $lista.Add($it)
-        }
-        # Mediciones como tablero (Internet y red, Rendimiento)
-        $script:ModTablero = $false
-        $lstTablero.ItemsSource = $null
-        if ($Tableros.ContainsKey($script:ModActual)) {
-            $tab = $Tableros[$script:ModActual]
-            $tarjetas = New-Object System.Collections.Generic.List[object]
-            foreach ($k in $tab.Keys) {
-                $m = $lista | Where-Object { $_.Id -eq $k } | Select-Object -First 1
-                if (-not $m -or -not $m.Tamano) { continue }
-                $sub = ''; $col = $Pal.MUTE
-                if ($m.Detalle -match '(\d+\s*%\s*(mejor|peor)[^.]*anterior)') { $sub = $matches[1]; $col = if ($matches[2] -eq 'mejor') { $Pal.OK } else { $Pal.BAD } }
-                elseif ($m.Detalle -match '(?i)(igual que la vez anterior)') { $sub = $matches[1] }
-                elseif ($m.Titulo -match '([\d.,]+) % perdidos') { if ($matches[1] -match '^0([.,]0+)?$') { $sub = 'Sin paquetes perdidos'; $col = $Pal.OK } else { $sub = "$($matches[1]) % de paquetes perdidos"; $col = $Pal.WARN } }
-                elseif ($k -in 'info:cpu1', 'info:disco') { $sub = (($m.Detalle -split '(?<=\.)\s')[0]).TrimEnd('.'); if ($sub.Length -gt 60) { $sub = $sub.Substring(0, 57) + '...' } }
-                else { $sub = 'Primera medición: la próxima se compara' }
-                $tarjetas.Add([pscustomobject]@{ Ico = (Glifo $tab[$k][0]); Etiqueta = $tab[$k][1]; Valor = $m.Tamano; Sub = $sub; Color = $col; Det = "$($m.Titulo). $($m.Detalle)" })
-                [void]$lista.Remove($m)
-            }
-            if ($tarjetas.Count) { $lstTablero.ItemsSource = $tarjetas.ToArray(); $script:ModTablero = $true }
-        }
-        $script:ModItems = $lista.ToArray()
-        $lstMod.ItemsSource = $script:ModItems
-        $lstMod.Items.Filter = $null
-        $lstMod.Items.SortDescriptions.Clear()
-        $lstMod.Items.GroupDescriptions.Clear()
-        $lstMod.Items.GroupDescriptions.Add((New-Object System.Windows.Data.PropertyGroupDescription 'Grupo'))
-        # Asistente: los síntomas se eligen con tarjetas grandes
-        $script:ModTiles = ($script:ModActual -eq 'Asistente' -and "$($s.Fase)" -eq 'Elegir' -and @($script:ModItems | Where-Object { $_.Id -like 'sintoma:*' }).Count)
-        $lstTiles.ItemsSource = if ($script:ModTiles) { @($script:ModItems | Where-Object { $_.Id -like 'sintoma:*' }) } else { $null }
-        $script:EspTab = ''; $script:EspDisco = 'todos'
-        Show-EspacioPanel
-        # Buscador y orden para listas de programas
-        $conFiltro = ($script:ModActual -eq 'Desinstalar' -and "$($s.Fase)" -eq 'Elegir')
-        $bxModFiltro.Visibility = if ($conFiltro) { 'Visible' } else { 'Collapsed' }
-        if ($conFiltro) {
-            # Texto de búsqueda sin acentos, calculado una sola vez por programa
-            foreach ($it in $script:ModItems) { $it.Busca = (Get-SinAcentos "$($it.Titulo) $($it.Detalle)").ToLower() }
-            $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; Update-FiltroOrden
-        }
-        $script:ModFase = "$($s.Fase)"
-        $txtModAnalizar.Text = if ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' }
-        $txtModAplicar.Text = 'Aplicar lo marcado'
-        Set-ModEstado 'lista'
-        Update-Seleccion
-        if ($script:ModActual -eq 'Limpiar') { Set-Badge 'Limpiar' $(if ($script:ModBytes -gt 0) { Format-Bytes $script:ModBytes } else { '' }) }
-        if ($script:ModActual -eq 'Actualizar') { Set-Badge 'Actualizar' $(if ($script:ModMarcados -gt 0) { "$($script:ModMarcados)" } else { '' }) }
+        Show-ResultadoAnalisis $s
+        # Se guarda para mostrarlo de nuevo si la persona se va a otra sección y vuelve
+        $script:Guardado[$script:ModActual] = @{ Items = @($s.Items); Fase = "$($s.Fase)"; Fecha = Get-Date; Marcas = $null }
+        $txtModHace.Visibility = 'Collapsed'
     } else {
         $r = $s.Resumen
         $tit = if ($r) { "$($r.Titulo)" } else { 'Terminado' }
@@ -2910,6 +3154,13 @@ $btnModLog.Add_Click({
     else { $txtModLog.Visibility = 'Visible'; $txtModLogBtn.Text = 'Ocultar detalle técnico'; $txtModLog.ScrollToEnd() }
 })
 $btnModAplicar.Add_Click({
+    # Nada se aplica en base a un análisis viejo: si pasó mucho tiempo o la PC se suspendió, se vuelve a analizar
+    $g = $script:Guardado[$script:ModActual]
+    if ($g -and (Test-AnalisisViejo $g)) {
+        $porque = if ($script:UltimaSuspension -gt $g.Fecha) { 'La PC se suspendió después de analizar' } else { "El análisis es de $(Get-HaceCuanto $g.Fecha)" }
+        Show-Dialogo -Titulo 'Primero hay que analizar de nuevo' -Texto "$porque, y desde entonces la PC pudo cambiar. Para no tocar nada en base a información vieja, se vuelve a analizar y después elegís de nuevo." -Si 'Analizar de nuevo' -No 'Cancelar' -Icono 'E72C' -Tono 'Ambar' -AlAceptar { [void]$script:Guardado.Remove($script:ModActual); Start-Modulo 'Analizar' }
+        return
+    }
     if ($script:ModFase -eq 'Elegir') {
         $ele = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id })
         if ($ele.Count) { Start-Modulo 'Analizar' $ele }
@@ -3322,7 +3573,9 @@ function Restart-ConPermisos {
     } catch {
         Write-McKayLog 'App' "No se pudo reabrir con permisos: $($_.Exception.Message)"
         if ($McKayStore) {
-            $texto = "Esta versión es de Microsoft Store, y Windows no le deja pedir permisos desde adentro de la app. Para abrirla con permisos: cerrala, buscala en el menú Inicio, tocá el botón derecho del mouse y elegí «Ejecutar como administrador» (puede estar dentro de «Más»). Si esa opción no aparece, es una limitación de la versión de la Store."
+            # En la versión de la Store Windows no deja pedir permisos desde adentro: se muestra cómo hacerlo a mano
+            Set-SinElevacion; Update-AvisoAdmin; Show-GuiaAdmin
+            return
         } else {
             $texto = "Windows no dejó abrirla con permisos de administrador. Si cancelaste el aviso de Windows (UAC), tocá el botón de nuevo y aceptalo. Mientras tanto, la app sigue abierta como estaba."
         }
@@ -3435,7 +3688,7 @@ try {
     }
 } catch {}
 
-$Win.Add_ContentRendered({ Close-Splash; Send-VentanaLista; Start-Vivo; if (-not $Prueba) { Show-Novedades } })
+$Win.Add_ContentRendered({ Close-Splash; Send-VentanaLista; Start-Vivo; if (-not $Prueba) { $hubo = Show-Novedades; if (-not $hubo) { try { Show-OfertaIcono } catch {} } } })
 $Win.Add_Closed({
     $script:Vivo.Fin = $true; try { $script:VivoTimer.Stop() } catch {}
     try { . (Join-Path $AppDir 'core\ElevadoCliente.ps1'); Stop-AyudanteConPermisos $script:SesionElev } catch {}
@@ -3546,11 +3799,12 @@ function Show-Novedades {
     if ("$($a.UltimaVersionVista)" -eq $McKayVersion) { return }
     $primera = -not "$($a.UltimaVersionVista)"
     $a.UltimaVersionVista = $McKayVersion; Save-AjustesApp $a
-    if ($primera) { return }      # recién instalada: no hay nada "nuevo" que contar
+    if ($primera) { return $false }      # recién instalada: no hay nada "nuevo" que contar
     try {
         $nov = @(Get-Content (Join-Path $AppDir 'novedades.json') -Raw -Encoding UTF8 | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.Version -eq $McKayVersion } | Select-Object -First 1
-        if ($nov) { Show-Dialogo -Titulo "Qué hay de nuevo en la $McKayVersion" -Lista @($nov.Cambios) -Si 'Entendido' -No '' -Icono 'E789' -Tono 'Verde' }
+        if ($nov) { Show-Dialogo -Titulo "Qué hay de nuevo en la $McKayVersion" -Lista @($nov.Cambios) -Si 'Entendido' -No '' -Icono 'E789' -Tono 'Verde'; return $true }
     } catch {}
+    return $false
 }
 Write-McKayLog 'App' "McKay System $McKayVersion abierto (admin: $(Test-Admin))"
 if (-not $Prueba -and -not $McKayStore) { try { Start-ChequeoVersion } catch {} }

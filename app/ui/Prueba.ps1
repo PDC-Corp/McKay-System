@@ -76,6 +76,40 @@ Probar 'Adjuntos del reporte' {
         $ovRep.Visibility = 'Collapsed'
     } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
+Probar 'Volver a una sección con el último análisis' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $items = @(
+        [pscustomobject]@{ Id = 'prueba:1'; Grupo = 'Archivos temporales'; Titulo = 'Temporales de Windows'; Detalle = 'x'; Tamano = '1,0 GB'; Url = ''; Marcado = $true },
+        [pscustomobject]@{ Id = 'prueba:2'; Grupo = 'Archivos temporales'; Titulo = 'Temporales de programas'; Detalle = 'y'; Tamano = '2,0 GB'; Url = ''; Marcado = $true })
+    Show-Pagina 'Drivers'
+    $script:Guardado['Limpiar'] = @{ Items = $items; Fase = ''; Fecha = (Get-Date).AddMinutes(-5); Marcas = @('prueba:2') }
+    Show-Pagina 'Limpiar'
+    if ($script:ModEstado -ne 'lista' -or @($script:ModItems).Count -ne 2) { & $err 'Al volver a Limpiar no se mostró el último análisis' }
+    if (@($script:ModItems | Where-Object { $_.Marcado }).Count -ne 1 -or $spModHace.Visibility -ne 'Visible') { & $err 'Al volver no quedaron las mismas casillas marcadas o falta el aviso de cuándo se analizó' }
+    Show-Pagina 'Drivers'
+    if ($null -eq $script:Guardado['Limpiar'].Marcas) { & $err 'No se guardó lo marcado al irse de la sección' }
+    $script:Guardado['Limpiar'].Fecha = (Get-Date).AddHours(-2)
+    Show-Pagina 'Limpiar'
+    if ($script:ModEstado -ne 'inicio' -or $script:Guardado.ContainsKey('Limpiar') -or $txtModUltima.Text -notmatch 'viejo') { & $err 'Un análisis viejo se mostró como si sirviera' }
+    $script:Guardado['Limpiar'] = @{ Items = $items; Fase = ''; Fecha = (Get-Date).AddMinutes(-5); Marcas = $null }
+    $script:UltimaSuspension = Get-Date
+    if (-not (Test-AnalisisViejo $script:Guardado['Limpiar'])) { & $err 'Después de suspender la PC, el análisis anterior no quedó viejo' }
+    $script:UltimaSuspension = [datetime]::MinValue; $script:Guardado.Clear()
+    Show-Pagina 'Inicio'
+}
+Probar 'Guía para abrir como administrador' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    Show-Pagina 'Limpiar'; Update-AvisoAdmin
+    Show-GuiaAdmin
+    if ($ovAdmin.Visibility -ne 'Visible') { & $err 'No se abre la guía para abrir como administrador' }
+    $btnAdminListo.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent)))
+    if ($ovAdmin.Visibility -ne 'Collapsed') { & $err 'El botón Entendido no cierra la guía' }
+    Set-ModFin 'aviso' 'Prueba' 'x'
+    if ($btnModComoAdmin.Visibility -ne 'Collapsed') { & $err 'El botón de la guía aparece cuando no corresponde' }
+    Set-ModEstado 'inicio'
+    if ($gridIconoEsc.Visibility -ne $(if ($McKayStore) { 'Visible' } else { 'Collapsed' })) { & $err 'El botón del ícono en el escritorio aparece en la versión que no corresponde' }
+    Show-Pagina 'Inicio'
+}
 Probar 'Créditos y licencia' {
     Show-Pagina 'Acerca'; Show-Licencia
     if ($ovLic.Visibility -ne 'Visible' -or $txtLicTexto.Text -notmatch 'LICENCIA ORI' -or $txtLicTexto.Text -notmatch 'no recopila') { throw [System.Management.Automation.MethodException]::new('La licencia no se muestra completa dentro de la app') }

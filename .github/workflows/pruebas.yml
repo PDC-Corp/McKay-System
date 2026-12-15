@@ -13,4 +13,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: Probar McKay System
         shell: powershell
+        env:
+          MCKAY_SIN_ABRIR: '1'
+          MCKAY_SIN_ABRIR_DIR: ${{ github.workspace }}\dist-prueba
         run: .\ci\Probar.ps1
+      - name: Guardar la ficha técnica de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ficha-de-prueba
+          path: dist-prueba/
+          if-no-files-found: ignore

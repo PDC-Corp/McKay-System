@@ -64,13 +64,15 @@ $casos = @(
     @('Red', '', 300),
     @('Desinstalar', '', 300),
     @('Ficha', '', 120),
+    @('Ficha', 'equipo,discos,licencia,puntaje', 180, 'Ejecutar'),
     @('Historial', '', 120)
 )
 foreach ($c in $casos) {
-    $nombre = "$($c[0])$(if ($c[1]) { ' (con elección)' })"
+    $nombre = "$($c[0])$(if ($c.Count -gt 3) { " ($($c[3]))" } elseif ($c[1]) { ' (con elección)' })"
     $ini = Get-Date
     $arg = "-NoProfile -ExecutionPolicy Bypass -File `"$PSScriptRoot\Modulo.ps1`" -Modulo $($c[0])"
     if ($c[1]) { $arg += " -Ids `"$($c[1])`"" }
+    if ($c.Count -gt 3) { $arg += " -Modo $($c[3])" }
     $p = Start-Process powershell.exe -ArgumentList $arg -NoNewWindow -PassThru
     $null = $p.Handle
     if (-not $p.WaitForExit($c[2] * 1000)) { try { $p.Kill() } catch {}; Write-Host "::warning::$nombre no terminó en $($c[2]) s (se cortó)."; continue }

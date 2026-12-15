@@ -1,148 +1,138 @@
 ﻿[
   {
+    "Version": "3.6.6",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Si en tu PC la app no puede pedir permisos de administrador (por ejemplo, en la versión de Microsoft Store), te muestra con dibujos cómo abrirla como administrador, y las secciones que lo necesitan te lo recuerdan.",
+      "Versión de Microsoft Store: la primera vez que la abrís te pregunta si querés un ícono en el escritorio. También se crea desde Acerca de › Ajustes.",
+      "Si vas a otra sección y volvés, el último análisis te espera como lo dejaste, con lo que habías marcado. Si pasó más de media hora o la PC se suspendió, te pide analizar de nuevo antes de aplicar, para no tocar nada en base a información vieja.",
+      "Ficha técnica más completa: un resumen pensado para cambiar o sumar partes (qué memoria comprar, qué disco entra, qué procesador y placa tenés), con más datos de cada componente."
+    ]
+  },
+  {
     "Version": "3.6.5",
     "Fecha": "2026-12-15",
     "Cambios": [
-      "Reportar un problema: ahora se envía directo a soporte desde la app, sin abrir tu correo. Dejar tu correo es opcional, y podés sumar capturas o archivos de texto.",
-      "Si Windows no deja que la app pida permisos de administrador, ahora te explica cómo abrirla como administrador en vez de fallar.",
-      "Optimizar ya no se corta con \"Algo salió mal\" en PCs con apps de Windows a medio instalar (pasaba sobre todo en PCs sin actualizar).",
-      "La rueda del mouse mueve las listas de a poco y con suavidad: ya no saltan de golpe.",
-      "El color de fábrica pasó a llamarse Daedalus.",
-      "Nueva página de soporte en la web, con el correo y un formulario para escribirnos."
+      "Reportar un problema ahora se envía directo desde la app, sin abrir tu correo. Dejar tu correo es opcional y podés sumar capturas o archivos de texto.",
+      "Si Windows no deja que la app pida permisos de administrador, te explica paso a paso cómo abrirla como administrador.",
+      "Optimizar funciona mejor en PCs con muchas apps de Windows instaladas.",
+      "La rueda del mouse mueve las listas con más suavidad.",
+      "El color de fábrica ahora se llama Daedalus.",
+      "Nueva página de soporte en la web, con un formulario para escribirnos."
     ]
   },
   {
     "Version": "3.6.4",
     "Fecha": "2026-12-14",
     "Cambios": [
-      "Licencia más clara y corta: uso, restricciones, garantía, Microsoft Store y privacidad.",
-      "Nueva dirección: la página ahora está en pdc-corp.github.io/McKay-System."
+      "Licencia más clara y corta.",
+      "Nueva dirección de la página: pdc-corp.github.io/McKay-System."
     ]
   },
   {
     "Version": "3.6.3",
     "Fecha": "2026-12-14",
     "Cambios": [
-      "Créditos y licencia: \"Ver licencias\" ahora muestra el texto dentro de la app, sin abrir carpetas ni el Bloc de notas. El aviso de terceros pasó a la propia licencia."
+      "«Ver licencias» muestra el texto dentro de la app."
     ]
   },
   {
     "Version": "3.6.2",
     "Fecha": "2026-12-13",
     "Cambios": [
-      "Optimizar y Actualizar ya no ofrecen volver atrás: eso se hace solo desde el Historial de cambios."
+      "Todo lo que la app cambió se deshace desde un solo lugar: el Historial de cambios."
     ]
   },
   {
     "Version": "3.6.1",
     "Fecha": "2026-12-13",
     "Cambios": [
-      "Las barras de puntaje de Inicio y Diagnóstico ahora muestran la proporción real de cada categoría.",
-      "Abrir con permisos: si Windows no lo deja, la app te explica por qué y sigue abierta como estaba.",
-      "Acerca de: más sobria, sin enlaces de código; quedan la página, la privacidad y las licencias.",
-      "Limpiar: el total \"Podés liberar\" solo suma lo que de verdad se libera. Lo que depende de Windows (hibernación, compresión, puntos de restauración) ya no muestra un número inventado.",
-      "Limpiar: los restos de programas se borran del todo, sin pasar por la papelera. La papelera solo se vacía si la marcás.",
-      "Limpiar: al terminar se ve cuánto se liberó de cada cosa, y avisa si algo quedó porque estaba en uso. La papelera se mide con sus archivos reales y Limpiar revisa con permisos de administrador.",
-      "Windows pide el permiso de administrador una sola vez: el mismo ayudante sirve para analizar y para limpiar, hasta que cierres la app."
+      "Limpiar muestra cuánto espacio vas a liberar de verdad y, al terminar, cuánto liberó de cada cosa.",
+      "La papelera solo se vacía si la marcás.",
+      "Windows pide el permiso de administrador una sola vez por sesión.",
+      "Las barras de puntaje de Inicio y Diagnóstico muestran mejor cada categoría.",
+      "Acerca de, más simple y ordenado."
     ]
   },
   {
     "Version": "3.6.0",
     "Fecha": "2026-12-13",
     "Cambios": [
-      "Nuevo «Reportar un problema» (en Acerca de y cuando algo sale mal): contás qué pasó y se abre tu correo con el reporte listo para mandar. Antes de enviarlo ves todo lo que va, sin tus archivos ni tu nombre de usuario.",
-      "Si te vas a otra sección mientras una revisión trabaja, el menú muestra «en curso» y te avisa cuando termina.",
-      "El registro de la app anota más detalles cuando algo se corta, para poder encontrar la causa.",
-      "Actualizar ya no dice «Todo actualizado» si un programa quedó igual: comprueba cada uno después de actualizarlo y, si no se pudo, te dice por qué (por ejemplo, que estaba abierto o que hay que actualizarlo desde el propio programa). La próxima vez esos vienen sin marcar.",
-      "Programas con versión desconocida: ahora se actualizan de verdad.",
-      "El saludo usa el nombre de tu cuenta de Windows (también con cuenta de Microsoft) y, si es genérico como «Usuario» o la marca de la PC, saluda sin nombre. Tocando el saludo lo cambiás; con un guion (-) no usa nombre."
+      "Nuevo «Reportar un problema», en Acerca de y cuando algo sale mal.",
+      "Si te vas a otra sección mientras algo trabaja, el menú muestra «en curso» y te avisa cuando termina.",
+      "Actualizar comprueba cada programa después de actualizarlo y te dice si alguno necesita que lo cierres o que lo actualices desde el propio programa.",
+      "El saludo usa tu nombre de Windows, y lo podés cambiar tocándolo."
     ]
   },
   {
     "Version": "3.5.1",
     "Fecha": "2026-12-12",
     "Cambios": [
-      "Primera versión preparada para publicarse en Microsoft Store."
+      "McKay System llega a Microsoft Store."
     ]
   },
   {
     "Version": "3.5.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Lista para Microsoft Store: la versión de la Store se actualiza sola por la Store.",
-      "Nueva política de privacidad (botón Privacidad en Acerca de): la app no recopila ni envía datos personales.",
-      "La Licencia Orión suma la Microsoft Store como canal oficial."
+      "La versión de Microsoft Store se actualiza sola desde la Store.",
+      "Nueva política de privacidad, en Acerca de: la app no recopila datos personales."
     ]
   },
   {
     "Version": "3.4.1",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Si Windows o el antivirus no dejan actualizar desde la app, ya no aparece un error en inglés: prueba otra forma y, si tampoco puede, ofrece bajar la versión nueva desde la página."
+      "Si un antivirus no deja actualizar desde la app, te ofrece bajar la versión nueva desde la página."
     ]
   },
   {
     "Version": "3.4.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Nuevo «McKay System.exe»: la app se abre sin ninguna consola de PowerShell ni Windows Terminal, y lo mismo al aplicar cambios con permisos o al desinstalar.",
-      "Para instalarla alcanza con bajar un solo archivo desde la página y abrirlo.",
-      "Las actualizaciones se hacen en una ventanita con su barra de progreso, sin consola.",
-      "Los accesos directos abren el .exe; el «Iniciar McKay System.bat» ya no hace falta."
+      "Se instala bajando un solo archivo desde la página.",
+      "La app y sus actualizaciones se abren en su propia ventana, sin pantallas negras de por medio."
     ]
   },
   {
     "Version": "3.3.1",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Con los colores Daedalus y Oscuro, los títulos de \"¿Qué le pasa a mi PC?\" y de las listas (Historial, Limpiar, búsqueda...) salían en negro: ahora se leen bien.",
-      "La sugerencia de Inicio pasa a la columna derecha, debajo de \"Tu último mantenimiento\"."
+      "Mejor lectura de los títulos con los colores oscuros.",
+      "Inicio más ordenado."
     ]
   },
   {
     "Version": "3.3.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Nuevo color de fábrica: Daedalus, gris acero de nave con luces de consola azules. También quedan Oscuro y Claro (el Azul marino se quitó).",
-      "Nueva pantalla de carga: el borde de un planeta visto desde órbita.",
-      "Inicio más limpio: se quitó \"Cómo viene tu PC\" y la sugerencia pasó a una tarjeta chica abajo a la derecha.",
-      "El repositorio ahora se llama McKay-System: la app, el instalador y la página usan la dirección nueva."
-    ]
-  },
-  {
-    "Version": "3.2.1",
-    "Fecha": "2026-12-11",
-    "Cambios": [
-      "El color Azul ahora es Azul marino: oscuro, como el fondo del logo."
+      "Nuevo color de fábrica, gris acero con detalles azules. También están Oscuro y Claro.",
+      "Nueva pantalla de carga.",
+      "Inicio más limpio."
     ]
   },
   {
     "Version": "3.2.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Tres colores para la app: Claro (el de siempre), Oscuro y Azul, como el logo. Se eligen en Acerca de › Ajustes.",
-      "La barra de título de Windows también toma el color elegido (en Windows 11)."
+      "Elegí los colores de la app en Acerca de › Ajustes. La barra de título también los toma (en Windows 11)."
     ]
   },
   {
     "Version": "3.1.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Todo lleva el nombre McKay System: la carpeta de datos pasa a ser McKaySystem (tus informes, historial y respaldos se mudan solos).",
-      "McKay System ahora es © 2026 Juan, con la Licencia Orión 1.0: se usa gratis, pero no se puede modificar ni redistribuir modificado sin autorización.",
-      "Los informes y Acerca de muestran los créditos."
+      "Todo lleva el nombre McKay System. Tus informes, historial y respaldos se mudan solos."
     ]
   },
   {
     "Version": "3.0.0",
     "Fecha": "2026-12-11",
     "Cambios": [
-      "Cada versión se prueba sola en una PC con Windows antes de salir: si algo falla, no se publica.",
-      "Las actualizaciones bajan una versión publicada y verificada, y en Acerca de podés volver a la anterior.",
       "La app se abre sin permisos de administrador: Windows te los pide recién cuando aplicás algo.",
-      "Historial de cambios ahora también deshace los ajustes de Seguridad.",
+      "Historial de cambios también deshace los ajustes de Seguridad.",
       "Nueva tarjeta de Ajustes: cómo te saluda, qué sección abre y si querés avisos de Windows.",
-      "Esta pantalla: después de cada actualización te cuenta qué cambió."
+      "Después de cada actualización, la app te cuenta qué cambió."
     ]
   }
 ]

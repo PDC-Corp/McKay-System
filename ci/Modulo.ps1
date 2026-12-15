@@ -1,13 +1,13 @@
 ﻿#requires -version 5.1
 # Corre un módulo en modo Analizar y falla si aparece un error de programación.
-param([string]$Modulo, [string]$Ids = '')
+param([string]$Modulo, [string]$Ids = '', [string]$Modo = 'Analizar')
 $app = Join-Path (Split-Path -Parent $PSScriptRoot) 'app'
 $ruta = Join-Path $app "modules\$Modulo.ps1"
 $lista = @($Ids -split ',' | Where-Object { $_ })
 $Error.Clear()
 try {
     if ($Modulo -eq 'Diagnostico') { & $ruta | Out-Null }
-    else { & $ruta -Modo Analizar -Ids $lista | Out-Null }
+    else { & $ruta -Modo $Modo -Ids $lista | Out-Null }
 } catch { $Error.Insert(0, $_) }
 $graves = 0
 foreach ($e in @($Error)) {
