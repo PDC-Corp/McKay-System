@@ -135,7 +135,7 @@ if ($Modo -eq 'Analizar') {
     # Registro único de cambios (ajustes de Seguridad y lo que se sume)
     foreach ($c in @(Get-CambiosApp)) {
         $f = [datetime]::MinValue; [void][datetime]::TryParseExact("$($c.Fecha)", 'yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$f)
-        $menos = if ("$($c.Modulo)" -eq 'Seguridad') { ' Ojo: vuelve a dejar ese punto de seguridad como estaba, o sea, menos protegido. Hacelo solo si el cambio te trajo un problema.' } else { '' }
+        $menos = if ("$($c.Modulo)" -eq 'Seguridad') { ' Atención: vuelve a dejar ese punto de seguridad como estaba, es decir, menos protegido. Hacelo solo si el cambio te trajo un problema.' } else { '' }
         $grupos.Add([pscustomobject]@{ Fecha = $f; Grupo = "$($c.Modulo) · $(Format-Fecha "$($c.Fecha)")"; Items = @(
             [pscustomobject]@{ Id = "app:$($c.Id)"; Titulo = "Volver atrás: $($c.Titulo)"; Detalle = "Lo deja como estaba antes del cambio.$menos"; Tamano = '' }
         ) })

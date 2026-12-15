@@ -3,7 +3,7 @@
     MCKAY SYSTEM - Módulo Seguridad
     ----------------------------
     No hace análisis de virus (para eso está Windows Defender). Revisa lo que
-    Defender no muestra y lo que dejan los virus y los "técnicos" truchos:
+    Defender no muestra y lo que dejan los virus y los falsos "técnicos":
       - Amenazas que encontró Defender y los rastros que quedaron (archivos,
         carpetas, cosas que arrancan solas desde ahí).
       - Acceso remoto: programas como AnyDesk o TeamViewer, Asistencia remota,
@@ -158,7 +158,7 @@ if ($Modo -eq 'Analizar') {
         # Si Windows no informa la fecha, se toma como vieja (sin cortar el análisis)
         $horas = if ($mp.AntivirusSignatureLastUpdated -is [datetime]) { [math]::Round(((Get-Date) - $mp.AntivirusSignatureLastUpdated).TotalHours) } else { 999 }
         if ($horas -ge 24) { Add-Item -Id 'firmas' -Grupo 'Antivirus' -Titulo 'Actualizar la lista de virus de Defender' -Detalle "La última actualización fue hace $horas horas. Con la lista vieja, Defender no reconoce los virus nuevos." -Marcado $true }
-        if ($pref -and $pref.PUAProtection -ne 1) { Add-Item -Id 'pua_on' -Grupo 'Antivirus' -Titulo 'Bloquear programas no deseados' -Detalle 'Defender frena los instaladores que meten publicidad, barras de búsqueda o "optimizadores" truchos. En muchas PCs viene apagado.' -Marcado $true }
+        if ($pref -and $pref.PUAProtection -ne 1) { Add-Item -Id 'pua_on' -Grupo 'Antivirus' -Titulo 'Bloquear programas no deseados' -Detalle 'Defender frena los instaladores que agregan publicidad, barras de búsqueda o falsos "optimizadores". En muchas PCs viene apagado.' -Marcado $true }
         if ($pref -and $pref.EnableControlledFolderAccess -ne 1) { Add-Item -Id 'cfa_on' -Grupo 'Antivirus' -Titulo 'Protección contra ransomware (acceso controlado a carpetas)' -Detalle 'Solo los programas confiables pueden cambiar Documentos, Imágenes, Escritorio y otras carpetas tuyas, así un virus no puede cifrarlas. A veces frena a un programa normal: Windows te avisa y lo podés permitir.' -Marcado $false }
         if (-not $mp.IsTamperProtected) { Add-Item -Id 'link:tamper' -Grupo 'Antivirus' -Titulo 'Protección contra alteraciones apagada' -Detalle 'Evita que un virus apague Defender. Windows solo deja activarla a mano: Seguridad de Windows > Protección antivirus > Administrar la configuración.' -Url 'windowsdefender://threatsettings' -Marcado $false }
     }
@@ -256,19 +256,19 @@ if ($Modo -eq 'Analizar') {
     Paso 'Revisando la red' $pasos
     $compartidas = @(); try { $compartidas = @(Get-SmbShare -ErrorAction Stop | Where-Object { $_.Name -notmatch '\$$' }) } catch {}
     foreach ($s in $compartidas) {
-        Add-Item -Id "share_off:$($s.Name)" -Grupo 'Red' -Titulo "Dejar de compartir la carpeta «$($s.Name)»" -Detalle "Carpeta: $($s.Path). La puede ver cualquiera en tu misma red (la facu, un bar, otro Wi-Fi). Dejar de compartirla no borra nada. Si la compartís a propósito, dejala." -Marcado $false
+        Add-Item -Id "share_off:$($s.Name)" -Grupo 'Red' -Titulo "Dejar de compartir la carpeta «$($s.Name)»" -Detalle "Carpeta: $($s.Path). La puede ver cualquiera en tu misma red (una facultad, un café o cualquier Wi-Fi compartido). Dejar de compartirla no borra nada. Si la compartís a propósito, dejala." -Marcado $false
     }
     try { if ((Get-SmbServerConfiguration -ErrorAction Stop).EnableSMB1Protocol) { Add-Item -Id 'smb1_off' -Grupo 'Red' -Titulo 'Desactivar SMBv1' -Detalle 'Es una forma vieja de compartir archivos, sin seguridad, que usaron virus como WannaCry para pasar de una PC a otra. Windows ya no la necesita.' -Marcado $true } } catch {}
     $wifi = @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' -and ("$($_.PhysicalMediaType)" -match '802\.11' -or "$($_.InterfaceDescription)" -match '(?i)wi-?fi|wireless|wlan') })
     foreach ($perfil in @(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object { $_.NetworkCategory -eq 'Private' -and $_.InterfaceIndex -in @($wifi.ifIndex) })) {
-        Add-Item -Id "red_publica:$($perfil.InterfaceIndex)" -Grupo 'Red' -Titulo "Poner el Wi-Fi «$($perfil.Name)» como red pública" -Detalle 'Hoy está como "privada": tu PC se deja ver por los demás conectados. Si es tu casa, dejala así. Si es la facu, un bar o un lugar público, marcalo.' -Marcado $false
+        Add-Item -Id "red_publica:$($perfil.InterfaceIndex)" -Grupo 'Red' -Titulo "Poner el Wi-Fi «$($perfil.Name)» como red pública" -Detalle 'Hoy está como "privada": tu PC se deja ver por los demás conectados. Si es tu casa, dejala así. Si es una facultad, un café o un lugar público, marcalo.' -Marcado $false
     }
     foreach ($ad in @(Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' })) {
         $ns = "$((Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($ad.InterfaceGuid)" -ErrorAction SilentlyContinue).NameServer)".Trim()
         if (-not $ns) { continue }
         $raros = @($ns -split '[,\s]+' | Where-Object { $_ -and -not $DnsConocidos.ContainsKey($_) })
         if ($raros.Count) {
-            Add-Item -Id "dns_auto:$($ad.ifIndex)" -Grupo 'Red' -Titulo "Volver al DNS automático en «$($ad.Name)»" -Detalle ("Alguien puso a mano el DNS {0}. El DNS traduce los nombres de las páginas: si no lo cambiaste vos ni tu trabajo, puede ser un virus que te manda a páginas falsas (por ejemplo, un banco trucho)." -f ($raros -join ', ')) -Marcado $false
+            Add-Item -Id "dns_auto:$($ad.ifIndex)" -Grupo 'Red' -Titulo "Volver al DNS automático en «$($ad.Name)»" -Detalle ("Alguien puso a mano el DNS {0}. El DNS traduce los nombres de las páginas: si no lo cambiaste vos ni tu trabajo, puede ser un virus que te manda a páginas falsas (por ejemplo, una copia de la página de tu banco)." -f ($raros -join ', ')) -Marcado $false
         }
     }
     $porApp = @{}
@@ -383,7 +383,7 @@ if ($Modo -eq 'Analizar') {
     $ultimoParche = @(Get-HotFix -ErrorAction SilentlyContinue | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -Descending)[0]
     if ($ultimoParche) {
         $dias = [math]::Floor(((Get-Date) - [datetime]$ultimoParche.InstalledOn).TotalDays)
-        if ($dias -ge 60) { Add-Item -Id 'link:parches' -Grupo 'Protecciones de Windows' -Titulo "Hace $dias días que Windows no instala parches" -Detalle 'Microsoft saca arreglos de seguridad todos los meses. Abrí Windows Update y fijate qué lo frena.' -Url 'ms-settings:windowsupdate' -Marcado $false }
+        if ($dias -ge 60) { Add-Item -Id 'link:parches' -Grupo 'Protecciones de Windows' -Titulo "Hace $dias días que Windows no instala parches" -Detalle 'Microsoft saca arreglos de seguridad todos los meses. Abrí Windows Update y revisá qué lo frena.' -Url 'ms-settings:windowsupdate' -Marcado $false }
     }
 
     # ===================== 6. Navegador, Office y cambios sospechosos =====================
@@ -570,7 +570,7 @@ foreach ($id in $lista) {
                 $res.Add("$prog vuelve a abrirse normal (con copia de respaldo).")
             }
             'appinit' {
-                Paso 'Apagando las DLL que se meten en todos los programas' $total
+                Paso 'Desactivando las DLL que se cargan en todos los programas' $total
                 $k = if ($dato -eq '32') { 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows NT\CurrentVersion\Windows' } else { 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows' }
                 Save-RespaldoReg $k "appinit_$dato"
                 Set-ItemProperty $k -Name LoadAppInit_DLLs -Value 0 -Type DWord -ErrorAction Stop; $reinicio = $true

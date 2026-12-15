@@ -55,7 +55,7 @@ if ($Modo -eq 'Analizar') {
     Add-Item -Id 'link:soporte' -Grupo 'Web del fabricante' -Titulo "Drivers y BIOS de $marca $modelo" -Detalle $(if ($web) { 'Abrí la página de soporte y buscá tu modelo: ahí están los drivers oficiales.' } else { 'Búsqueda de la página de soporte de tu modelo.' }) -Url $(if ($web) { $web } else { Url-Busqueda "$marca $modelo" }) -Marcado $false
     $fBios = if ($bios.ReleaseDate) { ([datetime]$bios.ReleaseDate).ToString('dd/MM/yyyy') } else { '?' }
     $viejo = $bios.ReleaseDate -and ([datetime]$bios.ReleaseDate) -lt (Get-Date).AddYears(-2)
-    Add-Item -Id 'link:bios' -Grupo 'Web del fabricante' -Titulo "BIOS versión $($bios.SMBIOSBIOSVersion) del $fBios" -Detalle $(if ($viejo) { 'Tiene más de 2 años: fijate si hay una versión nueva. Actualizar el BIOS es delicado: seguí las instrucciones del fabricante y no apagues la PC.' } else { 'Es reciente.' }) -Url (Url-Busqueda "$marca $modelo BIOS") -Marcado $false
+    Add-Item -Id 'link:bios' -Grupo 'Web del fabricante' -Titulo "BIOS versión $($bios.SMBIOSBIOSVersion) del $fBios" -Detalle $(if ($viejo) { 'Tiene más de 2 años: revisá si hay una versión nueva. Actualizar el BIOS es delicado: seguí las instrucciones del fabricante y no apagues la PC.' } else { 'Es reciente.' }) -Url (Url-Busqueda "$marca $modelo BIOS") -Marcado $false
 
     foreach ($v in @(Get-CimInstance Win32_VideoController)) {
         $n = "$($v.Name)"

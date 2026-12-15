@@ -35,7 +35,7 @@ Clear-Host
 Write-Host '=================================================================' -ForegroundColor Cyan
 Write-Host '   MCKAY SYSTEM - Pruebas manuales' -ForegroundColor Cyan
 Write-Host '=================================================================' -ForegroundColor Cyan
-Write-Host ' Vamos a probar cosas que necesitan que mires o escuches.'
+Write-Host ' Estas pruebas necesitan que mires o escuches.'
 Write-Host ' Al terminar, el resultado queda guardado para el próximo Diagnóstico.'
 function Prueba-Pantalla {
     $colores = @('Black', 'White', 'Red', 'Lime', 'Blue', 'Gray')
@@ -75,7 +75,7 @@ function Prueba-Teclado {
 
 function CuentaUSB { @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_*' -or $_.InstanceId -like 'USBSTOR\*' }).Count }
 
-Write-Host '   Vamos a probar cosas que necesitan que mires o escuches.' -ForegroundColor White
+Write-Host '   Estas pruebas necesitan que mires o escuches.' -ForegroundColor White
 
 # 1. Parlantes
 Write-Host ''; Write-Host '   [1/8] PARLANTES' -ForegroundColor White
