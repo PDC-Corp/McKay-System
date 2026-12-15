@@ -243,7 +243,7 @@ try {
     $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iRec.Id, "destino:$($L):\") -Sync $s
     if (-not @($s.Resumen.Avisos | Where-Object { $_ -match 'mismo disco' }).Count) { Falla 'Módulo: dejó guardar en el mismo disco.' } else { Bien 'no deja guardar en el mismo disco' }
 }
-catch { Falla "Módulo: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
+catch { Falla "Módulo: $($_.Exception.Message) | $("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- ')" }
 finally {
     Remove-Item -LiteralPath $bak -Force -ErrorAction SilentlyContinue
     try { Get-WmiObject Win32_ShadowCopy | Where-Object { $_.VolumeName -and (Get-WmiObject Win32_Volume | Where-Object { $_.DriveLetter -eq "$($L):" }).DeviceID -eq $_.VolumeName } | ForEach-Object { $_.Delete() } } catch {}
