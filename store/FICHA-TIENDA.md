@@ -50,11 +50,11 @@ Subí `McKay-System-para-Store.msix`, que está en la versión publicada en GitH
 
 Partner Center pide explicar por qué la app usa `runFullTrust`. Texto para pegar:
 
-> McKay System is a classic desktop (Win32) maintenance tool for Windows. It needs full trust to run the built-in Windows tools it relies on (PowerShell, DISM, SFC, winget, Windows Update) in order to diagnose the PC and, only after the user reviews and confirms each change, clean temporary files, repair Windows components and update installed programs. Changes that require administrator rights trigger the standard Windows UAC prompt. The app collects no personal data and every change can be undone from its change history.
+> McKay System is a classic desktop (Win32) maintenance tool for Windows. It needs full trust to run the built-in Windows tools it relies on (PowerShell, DISM, SFC, winget, Windows Update) in order to diagnose the PC and, only after the user reviews and confirms each change, clean temporary files, repair Windows components and update installed programs. Its "Recuperar archivos" (file recovery) section opens disk volumes in read-only mode to find deleted files and copies them, only when the user asks, to a different drive; it never writes to the scanned disk. Changes that require administrator rights trigger the standard Windows UAC prompt. The app collects no personal data and every change can be undone from its change history.
 
 ### Notas para la certificación (Notes for certification)
 
-> No account or login is needed. To test: open McKay System; the Home page shows a live summary. "Diagnóstico" → "Diagnosticar ahora" runs a read-only analysis (5–8 minutes) and shows a health score. "Limpiar" → "Analizar ahora" lists what can be cleaned; nothing is deleted until the user presses the apply button. Administrator rights are only requested (UAC) when applying changes that need them. The app is in Spanish.
+> No account or login is needed. To test: open McKay System; the Home page shows a live summary. "Diagnóstico" → "Diagnosticar ahora" runs a read-only analysis (5–8 minutes) and shows a health score. "Limpiar" → "Analizar ahora" lists what can be cleaned; nothing is deleted until the user presses the apply button. Administrator rights are only requested (UAC) when applying changes that need them. "Recuperar archivos" (file recovery) asks a few questions, then requests administrator rights to read the disk in read-only mode; recovered files are saved only to a different drive chosen by the user. The app is in Spanish.
 
 ## 6. Ficha de la Store (idioma: español)
 
