@@ -77,6 +77,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - Aspecto Windows 11 nativo, pero premium. Que no parezca "hecho por IA".
 - Colores con significado: verde = bien, ámbar = revisar, rojo = problema, gris = información, azul = botones.
 - Temas: **Daedalus** (de fábrica), **Oscuro** y **Claro**.
+- **Color Aurora (cobre):** detalle sutil solo de Recuperar archivos, inspirado en el casco cobrizo de la nave Aurora: ícono del menú, el aviso "Motor Aurora" bajo el título y la barra de progreso. Claves `AUR`, `AURT`, `AURB` en `ui/Temas.ps1`.
 
 **Acerca de y créditos (decidido por Juan)**
 
@@ -84,7 +85,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - Botones de créditos: Página, Privacidad y Ver licencias. **No** se muestra que es de código abierto, ni GitHub, ni Bulk Crap Uninstaller, ni "con la asistencia de Claude".
 - Créditos: "McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."
 - **Marca:** en la app, la web, la licencia, el instalador y el copyright de la Store va **PDC**. En la Store el editor sigue siendo "juangates" hasta que Juan decida cambiarlo en Partner Center (Configuración de la cuenta › Nombre del editor). Si lo cambia: Microsoft revisa la cuenta de nuevo, y hay que poner el nombre nuevo en `PublisherDisplayName` de `store/identidad.json` y subir un paquete nuevo; `Name` y `Publisher` (CN) no cambian, así que la app sigue siendo la misma para quien ya la tiene.
-- Atribución obligatoria (Apache 2.0), con este texto exacto: **"Desinstalar a fondo © Marcin Szeniak, Apache 2.0"**. El código adaptado (`core/BuscaRestos.cs`) se deja como está.
+- **Créditos (desde la 3.8.3, decidido por Juan):** en Ajustes › Créditos y licencias solo va McKay System; los componentes de terceros van dentro de «Ver licencias», que muestra la Licencia Orión, el motor Aurora, los componentes de terceros y el texto MIT de ntfstool. Atribución obligatoria (Apache 2.0): **"Desinstalar a fondo © Marcin Szeniak, Apache 2.0"** (dentro de Ver licencias). El código adaptado (`core/BuscaRestos.cs`) se deja como está.
 - Atribución de Recuperar archivos (MIT): **"Recuperar archivos funciona con el motor Aurora, basado en ntfstool © thewhiteninja (MIT) y en las firmas de archivos de Foremost (dominio público)"**. El texto de la licencia MIT va en `app/licencias/MIT-ntfstool.txt` (lo exige la licencia). PhotoRec, RecuperaBit y Kickass Undelete son GPL: solo se tomaron ideas, nada de código.
 - "Ver licencias" muestra el texto **dentro de la app** (no abre carpetas ni el Bloc de notas).
 
@@ -204,6 +205,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 | 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
+| 3.8.3 | Tiempo estimado y tiempo que falta en Recuperar archivos; color cobre del motor Aurora; Ver licencias con terceros; aviso de Windows sin actualizar hace más de un año; ficha de notebooks sin la frase de piezas cambiables |
 | 3.8.2 | Recuperar archivos: búsqueda a fondo por contenido (opcional; también con el disco formateado), Historial de archivos de Windows, pendrives FAT32 grandes, "se puede intentar" cuando el comienzo sigue ahí, carpeta raíz bien mostrada |
 | 3.8.1 | Recuperar archivos presenta su motor: Aurora (créditos y nota de la sección) |
 | 3.8.0 | Recuperar archivos: papelera (también vaciada), copias automáticas de AutoCAD y Office, copias de Windows y archivos borrados en NTFS, FAT32 y exFAT |

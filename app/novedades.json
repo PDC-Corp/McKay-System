@@ -1,5 +1,16 @@
 ﻿[
   {
+    "Version": "3.8.3",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Recuperar archivos te dice cuánto puede tardar la búsqueda, y durante la búsqueda a fondo, cuánto falta.",
+      "Recuperar archivos estrena el color cobre de su motor, Aurora.",
+      "Ver licencias, más completo: la licencia de McKay System, el motor Aurora y los componentes de terceros.",
+      "El diagnóstico te avisa si Windows lleva más de un año sin actualizarse.",
+      "Ficha técnica más clara en notebooks."
+    ]
+  },
+  {
     "Version": "3.8.2",
     "Fecha": "2026-12-15",
     "Cambios": [

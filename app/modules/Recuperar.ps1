@@ -323,9 +323,17 @@ if ($Modo -eq 'Analizar') {
             $trabajo = [powershell]::Create()
             [void]$trabajo.AddScript({ param($u, $fi, $ex) [McKay.Recupera]::Tallar($u, $fi, $ex) }).AddArgument($l).AddArgument($f).AddArgument($excluir)
             $h = $trabajo.BeginInvoke()
+            $iniFondo = Get-Date
             while (-not $h.IsCompleted) {
                 Start-Sleep -Milliseconds 700
-                if ($Sync) { $Sync.Estado = "Búsqueda a fondo en $($d.DeviceID): $([McKay.Recupera]::Progreso) %"; if ($Sync.Cancelado) { [McKay.Recupera]::Cancelar = $true } }
+                $pr = [McKay.Recupera]::Progreso
+                # Cuánto falta, según cuánto tardó lo que ya recorrió
+                $falta = ''
+                if ($pr -ge 3 -and $pr -lt 100) {
+                    $resto = ((Get-Date) - $iniFondo).TotalSeconds * (100 - $pr) / $pr
+                    $falta = if ($resto -lt 90) { ' · falta menos de 2 minutos' } elseif ($resto -lt 5400) { " · faltan unos $([math]::Ceiling($resto / 60)) minutos" } else { " · faltan unas $([math]::Round($resto / 3600, 1)) horas" }
+                }
+                if ($Sync) { $Sync.Estado = "Búsqueda a fondo en $($d.DeviceID): $pr %$falta"; if ($Sync.Cancelado) { [McKay.Recupera]::Cancelar = $true } }
             }
             $tall = @()
             try { $tall = @($trabajo.EndInvoke($h)) } catch { Add-Aviso "La búsqueda a fondo en $($d.DeviceID) no pudo terminar: $($_.Exception.Message)" 'Buscar' }

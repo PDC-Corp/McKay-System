@@ -822,7 +822,8 @@ $hf = Get-HotFix | Where-Object { $_.InstalledOn } | Sort-Object InstalledOn -De
 if ($hf) {
     $dias = [math]::Round(((Get-Date) - $hf.InstalledOn).TotalDays)
     Out-R ("{0} instalada el {1} (hace {2} días)" -f $hf.HotFixID, (Fecha $hf.InstalledOn), $dias)
-    if ($dias -gt 60) { Hallazgo 'Actualizaciones' 'REVISAR' "Hace $dias días que no se instala ninguna actualización de Windows." -Accion 'Buscar e instalar actualizaciones.' -Modulo 'Actualizar' }
+    if ($dias -gt 365) { Hallazgo 'Actualizaciones' 'REVISAR' ("Windows lleva más de {0} sin actualizarse. Conviene ponerlo al día: además de la seguridad, McKay System usa herramientas de Windows (winget, Microsoft Store, reparación del sistema) que funcionan mejor con Windows actualizado." -f $(if ($dias -ge 540) { 'un año y medio' } else { 'un año' })) -Accion 'Abrir Configuración > Windows Update, tocar «Buscar actualizaciones» e instalar todo. Puede pedir reiniciar.' }
+    elseif ($dias -gt 60) { Hallazgo 'Actualizaciones' 'REVISAR' "Hace $dias días que no se instala ninguna actualización de Windows." -Accion 'Buscar e instalar actualizaciones.' -Modulo 'Actualizar' }
 }
 $pausa = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings').PauseUpdatesExpiryTime
 if ($pausa) { try { $fp2 = [datetime]$pausa; if ($fp2 -gt (Get-Date)) { Out-R "Actualizaciones en pausa hasta: $(Fecha $fp2)"; Hallazgo 'Actualizaciones' 'REVISAR' "Las actualizaciones están en pausa hasta el $(Fecha $fp2)." -Accion 'Reanudar las actualizaciones.' -Modulo 'Actualizar' } } catch {} }

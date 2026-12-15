@@ -339,7 +339,7 @@ if ('puntaje' -in $Ids) {
 }
 
 # --- Resumen para cambiar o sumar partes ---
-Res 'Tipo de equipo' $(if ($portatil) { 'Notebook' } else { 'PC de escritorio' }) $(if ($portatil) { 'En una notebook normalmente se pueden cambiar la memoria RAM (si no está soldada), el disco, la batería y la placa Wi-Fi. El procesador y la placa de video vienen soldados.' } else { 'En una PC de escritorio se puede cambiar casi todo; lo importante es que cada parte nueva sea compatible con la placa madre.' })
+Res 'Tipo de equipo' $(if ($portatil) { 'Notebook' } else { 'PC de escritorio' }) $(if ($portatil) { '' } else { 'En una PC de escritorio se puede cambiar casi todo; lo importante es que cada parte nueva sea compatible con la placa madre.' })
 Res 'Procesador' ((@((Limpio $cpu.Name), $(if ((Limpio $cpu.SocketDesignation) -and -not $portatil) { "zócalo $(Limpio $cpu.SocketDesignation)" })) | Where-Object { $_ }) -join ' · ') $(if ($portatil) { '' } else { 'Para cambiarlo, el nuevo tiene que ser del mismo zócalo y estar en la lista de procesadores compatibles de tu placa (está en la página del fabricante de la placa).' })
 if (-not $portatil) { Res 'Placa madre' ((@((Limpio $bb.Manufacturer), (Limpio $bb.Product), $(if ($chipset) { "chipset $chipset" })) | Where-Object { $_ -and $_ -notmatch '(?i)^(to be filled|default string)' }) -join ' · ') 'Con este modelo buscás en la web del fabricante qué procesadores, memorias y discos acepta.' }
 if ($mods.Count) {

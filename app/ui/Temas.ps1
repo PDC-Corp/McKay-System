@@ -12,6 +12,7 @@ $McKayTemas = [ordered]@{
         ACC = '#1D5BD6'; ACCH = '#1A50BD'; ACCP = '#17459F'; ACCT = '#EBF2FE'; ACCB = '#C7D8F8'
         OK = '#0B7A55'; OKT = '#E3F4EC'; WARN = '#9A5700'; WARNT = '#FDF0DC'; BAD = '#B4291F'; BADT = '#FCE8E6'; GRAYT = '#EEF0F3'
         INFO = '#41506A'; INFOT = '#ECEFF4'; VERDE = '#0C8A6A'; VERDET = '#E1F3EE'
+        AUR = '#B0532E'; AURT = '#FBEDE6'; AURB = '#EBC2AF'
         TRACK = '#E9EDF2'; CHK = '#A5ADB9'; THUMB = '#C3CAD4'; THUMBH = '#9EA7B3'; ROWH = '#F4F6F9'; CHIP = '#E4E8EE'
         BAR2 = '#BCC4CF'; CHART = '#A3ACB9'; SHD = '#101828'; OVL = '#5913161B'
         ES1 = '#0C8A6A'; ES2 = '#D98A1C'; ES3 = '#8A96AD'; ES4 = '#4A5568'; ES5 = '#C3CAD5'
@@ -23,6 +24,7 @@ $McKayTemas = [ordered]@{
         ACC = '#3B82F6'; ACCH = '#5A95F7'; ACCP = '#2D6BD8'; ACCT = '#1B2A44'; ACCB = '#2C4778'
         OK = '#3CC48E'; OKT = '#163129'; WARN = '#E5A84A'; WARNT = '#382C18'; BAD = '#F2756A'; BADT = '#3B2020'; GRAYT = '#29303A'
         INFO = '#AAB6CB'; INFOT = '#262E3B'; VERDE = '#3CC48E'; VERDET = '#163129'
+        AUR = '#E38B5E'; AURT = '#38251C'; AURB = '#6A3E2B'
         TRACK = '#2C323C'; CHK = '#687181'; THUMB = '#464E5B'; THUMBH = '#5C6574'; ROWH = '#252A33'; CHIP = '#2C323C'
         BAR2 = '#4C5563'; CHART = '#6E7787'; SHD = '#000000'; OVL = '#A0000000'
         ES1 = '#3CC48E'; ES2 = '#E5A84A'; ES3 = '#8E9AB2'; ES4 = '#6D7C96'; ES5 = '#4C5563'
@@ -33,6 +35,7 @@ $McKayTemas = [ordered]@{
         ACC = '#4A9BE8'; ACCH = '#66ADF0'; ACCP = '#3A82CC'; ACCT = '#1C3044'; ACCB = '#2E5274'
         OK = '#3CC48E'; OKT = '#17322B'; WARN = '#E5A84A'; WARNT = '#3A2F1E'; BAD = '#F2756A'; BADT = '#3C2326'; GRAYT = '#2C343C'
         INFO = '#A9B4C0'; INFOT = '#2B333B'; VERDE = '#3CC48E'; VERDET = '#17322B'
+        AUR = '#E8956A'; AURT = '#3A2A22'; AURB = '#6E4632'   # cobre de la nave Aurora: solo para Recuperar archivos
         TRACK = '#313942'; CHK = '#6A7581'; THUMB = '#47515B'; THUMBH = '#5C6772'; ROWH = '#2A3138'; CHIP = '#313942'
         BAR2 = '#4D5762'; CHART = '#707B87'; SHD = '#000000'; OVL = '#A0000000'
         ES1 = '#3CC48E'; ES2 = '#E5A84A'; ES3 = '#8E9AA8'; ES4 = '#6B7886'; ES5 = '#4D5762'

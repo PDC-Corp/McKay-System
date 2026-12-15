@@ -272,7 +272,7 @@ $ModNota = @{
     Reparar = 'Antes de reparar se crea un punto de restauración.'
     Drivers = 'Antes de instalar se respaldan todos tus drivers.'
     Historial = 'Todo viene desmarcado: se deshace solo lo que elijas.'
-    Recuperar = 'Motor Aurora: solo lee el disco, y lo recuperado se guarda en otro disco o en un pendrive.'
+    Recuperar = 'Motor Aurora: hace todo lo que está a su alcance para encontrar tus archivos. Solo lee el disco, y lo recuperado se guarda en otro disco o en un pendrive.'
     Mantenimiento = 'Se aplica en el orden del menú, con un punto de restauración antes de empezar.'
     Espacio = 'Lo que borrás desde acá va a la papelera: si te arrepentís, lo recuperás.'
 }
@@ -335,7 +335,9 @@ $tplNav = '<RadioButton x:Name="nav@K" Tag="@K" Style="{StaticResource Nav}" Gro
 $navAjustes = $tplNav.Replace('@K', 'Acerca').Replace('@I', 'E713').Replace('@T', 'Ajustes')
 $navXaml = foreach ($m in $Menu) {
     if ($m.G) { '<TextBlock Text="' + $m.G + '" Foreground="{{MUTE}}" FontSize="11.5" FontWeight="SemiBold" Margin="10,7,0,2"/>'; continue }
-    $tplNav.Replace('@K', $m.K).Replace('@I', $m.I).Replace('@T', $m.T)
+    $x = $tplNav.Replace('@K', $m.K).Replace('@I', $m.I).Replace('@T', $m.T)
+    if ($m.K -eq 'Recuperar') { $x = $x.Replace('FontSize="15" Foreground="{{MUTE}}"', 'FontSize="15" Foreground="{{AUR}}"') }   # detalle de color del motor Aurora
+    $x
 }
 
 # --- Ventana (XAML) -------------------------------------------------------
@@ -1380,6 +1382,12 @@ $Xaml = @'
                     <TextBlock Style="{StaticResource Ico}" Text="&#xE72E;" FontSize="12" Foreground="{{MUTE}}" Margin="0,0,6,0"/>
                     <TextBlock x:Name="txtModSub" Style="{StaticResource Mute}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
+                  <Border x:Name="bxAurora" Background="{{AURT}}" BorderBrush="{{AURB}}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Ico}" Text="&#xE945;" FontSize="12" Foreground="{{AUR}}" Margin="0,0,6,0"/>
+                      <TextBlock Text="Motor Aurora: hace todo lo que está a su alcance para encontrar y recuperar tus archivos." FontSize="12" Foreground="{{AUR}}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </Border>
                   <Border x:Name="bxModAdmin" Background="{{WARNT}}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource Ico}" Text="&#xEA18;" FontSize="14" Foreground="{{WARN}}" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -1478,7 +1486,7 @@ $Xaml = @'
                       <Border Background="{{TRACK}}" CornerRadius="3"/>
                       <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition x:Name="cModA" Width="0*"/><ColumnDefinition x:Name="cModB" Width="100*"/></Grid.ColumnDefinitions>
-                        <Border Background="{{ACC}}" CornerRadius="3"/>
+                        <Border x:Name="bdModBarra" Background="{{ACC}}" CornerRadius="3"/>
                       </Grid>
                     </Grid>
                     <TextBlock x:Name="txtModTiempo" Style="{StaticResource Mute}" Margin="0,8,0,0"/>
@@ -1806,8 +1814,7 @@ $Xaml = @'
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,0" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,2,0,12" TextWrapping="Wrap" Text="Recuperar archivos funciona con el motor Aurora, basado en ntfstool © thewhiteninja (MIT) y en las firmas de archivos de Foremost (dominio público)"/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" TextWrapping="Wrap" Text="Los componentes de terceros y sus licencias están en «Ver licencias»."/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
                     <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>
@@ -2372,7 +2379,7 @@ function Set-NavActivo { param([string]$Clave)
     foreach ($m in $Menu) {
         if (-not $m.K) { continue }
         $i = $Win.FindName("ico$($m.K)")
-        if ($i) { $i.Foreground = if ($m.K -eq $Clave) { Pincel $Pal.ACC } else { Pincel $Pal.MUTE } }
+        if ($i) { $i.Foreground = if ($m.K -eq 'Recuperar') { Pincel $Pal.AUR } elseif ($m.K -eq $Clave) { Pincel $Pal.ACC } else { Pincel $Pal.MUTE } }
     }
 }
 
@@ -2756,6 +2763,7 @@ function Show-Modulo { param([string]$Clave)
         $txtModSub.Text = if ($ModSub.ContainsKey($Clave)) { $ModSub[$Clave] } else { '' }
         $txtModDesc.Text = if ($ModCorto.ContainsKey($Clave)) { $ModCorto[$Clave] } else { $ModInfo[$Clave].D }
         $txtModIniIco.Text = if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' }
+        $bxAurora.Visibility = if ($Clave -eq 'Recuperar') { 'Visible' } else { 'Collapsed' }
         $txtDetNota.Text = if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' }
         $txtModAnalizar.Text = 'Analizar'
         $lstModRevisa.ItemsSource = @(if ($ModRevisa.ContainsKey($Clave)) { foreach ($r in $ModRevisa[$Clave]) { [pscustomobject]@{ Ico = (Glifo $r[0]); T = $r[1] } } })
@@ -2809,7 +2817,7 @@ function Update-Seleccion {
         $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
         $txtModResLbl.Text = 'Vas a buscar'
         $txtModResNum.Text = if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" }
-        $txtModResSub.Text = if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } elseif (@($marc | Where-Object { $_.Id -eq 'opc:profundo' }).Count) { 'Con la búsqueda a fondo puede tardar bastante: podés seguir usando la PC.' } else { 'Tarda de unos segundos a pocos minutos.' }
+        $txtModResSub.Text = if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } else { Get-EstimacionRecuperar @($marc | ForEach-Object { $_.Id }) }
         $btnModAplicar.IsEnabled = [bool]@($marc | Where-Object { $_.Id -like 'disco:*' }).Count
         $txtModAplicar.Text = 'Buscar'
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Espacio') {
@@ -2892,7 +2900,8 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     if ($script:TrabajoMod) { return }
     $btnModAnalizar.IsEnabled = $false; $btnModAplicar.IsEnabled = $false
     $enCurso = @{ Espacio = 'Borrando'; Historial = 'Deshaciendo'; Ficha = 'Generando la ficha'; Desinstalar = 'Desinstalando'; Limpiar = 'Limpiando'; Actualizar = 'Actualizando'; Optimizar = 'Optimizando'; Seguridad = 'Arreglando'; Reparar = 'Reparando'; Drivers = 'Instalando drivers'; Mantenimiento = 'Haciendo el mantenimiento' }
-    $txtModProgTit.Text = if ($Modo -eq 'Ejecutar') { if ($enCurso.ContainsKey($script:ModActual)) { $enCurso[$script:ModActual] } else { 'Aplicando lo marcado' } } elseif (@($Ids).Count) { 'Preparando la revisión' } else { 'Analizando' }
+    $bdModBarra.Background = if ($script:ModActual -eq 'Recuperar') { Pincel $Pal.AUR } else { Pincel $Pal.ACC }
+    $txtModProgTit.Text = if ($script:ModActual -eq 'Recuperar' -and @($Ids).Count) { if ($Modo -eq 'Ejecutar') { 'Recuperando con el motor Aurora' } else { 'El motor Aurora está buscando tus archivos' } } elseif ($Modo -eq 'Ejecutar') { if ($enCurso.ContainsKey($script:ModActual)) { $enCurso[$script:ModActual] } else { 'Aplicando lo marcado' } } elseif (@($Ids).Count) { 'Preparando la revisión' } else { 'Analizando' }
     $txtModLog.Clear(); Set-Barra $cModA $cModB 0; $txtModPaso.Text = 'Preparando...'; $txtModTiempo.Text = ''
     Set-ModEstado 'trabajando'
     # En el menú se ve qué sección está trabajando, para volver a ella desde cualquier página
@@ -3243,7 +3252,7 @@ $TimerMod.Add_Tick({
     Set-Barra $cModA $cModB ([math]::Min(99, 100 * $s.Paso / [math]::Max(1, $s.Total)))
     $seg = [int]((Get-Date) - $script:TrabajoMod.Inicio).TotalSeconds
     $txtModPaso.Text = '{0} · paso {1} de {2}' -f $s.Estado, $s.Paso, $s.Total
-    $txtModTiempo.Text = 'Lleva {0}:{1:00}. Podés seguir usando la PC: te avisamos cuando termine.' -f [math]::Floor($seg / 60), ($seg % 60)
+    $txtModTiempo.Text = if ($script:ModActual -eq 'Recuperar' -and $s.Paso -gt 0) { 'Lleva {0}:{1:00}. El motor Aurora está haciendo todo lo posible: puede tardar, y podés seguir usando la PC (sin guardar nada en ese disco).' -f [math]::Floor($seg / 60), ($seg % 60) } else { 'Lleva {0}:{1:00}. Podés seguir usando la PC: te avisamos cuando termine.' -f [math]::Floor($seg / 60), ($seg % 60) }
     if ($s.Terminado) {
         $TimerMod.Stop()
         $afuera = ($pgModulo.Visibility -ne 'Visible')
@@ -3342,6 +3351,19 @@ $cambioCasilla = [System.Windows.RoutedEventHandler]{ param($s, $e)
         if ($script:ModActual -eq 'Recuperar' -and $script:ModFase -eq 'Elegir' -and $e.RoutedEvent.Name -eq 'Checked') { Set-RecExclusivo $e.OriginalSource.DataContext }
         Update-Seleccion
     }
+}
+# Recuperar archivos: cuánto puede tardar la búsqueda, según los discos elegidos y su espacio libre.
+# La búsqueda a fondo lee todo el espacio libre: pendrive ~30 MB/s, disco ~120 MB/s (se muestra un rango).
+function Get-EstimacionRecuperar { param([string[]]$Ids)
+    if (-not ($Ids -contains 'opc:profundo')) { return 'Tarda de unos segundos a pocos minutos. Recuperar lo encontrado, en general, unos segundos.' }
+    if (-not $script:RecDiscos) { $script:RecDiscos = @(Get-CimInstance Win32_LogicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DriveType -in 2, 3 }) }
+    $letras = @($Ids | Where-Object { $_ -like 'disco:*' } | ForEach-Object { $_.Substring(6) })
+    $ds = if ($letras -contains 'todos') { $script:RecDiscos } else { @($script:RecDiscos | Where-Object { $letras -contains $_.DeviceID.TrimEnd(':') }) }
+    $seg = 0.0
+    foreach ($d in $ds) { $seg += [double]$d.FreeSpace / $(if ($d.DriveType -eq 2) { 30MB } else { 120MB }) }
+    $min = [math]::Max(1, [math]::Round($seg * 0.6 / 60)); $max = [math]::Max(2, [math]::Round($seg * 1.6 / 60))
+    $txt = if ($max -lt 60) { "unos $min a $max minutos" } else { "entre $([math]::Max(1, [math]::Round($min / 60))) y $([math]::Round($max / 60)) horas" }
+    "Con la búsqueda a fondo puede tardar $txt. Podés seguir usando la PC y cancelarla cuando quieras."
 }
 # Recuperar archivos: en cada pregunta, «No sé» y las opciones concretas no van juntas
 function Set-RecExclusivo { param($It)
@@ -3711,6 +3733,26 @@ function Show-Licencia {
     $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
     $t = $null; try { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) } } catch {}
     if (-not $t) { $t = "McKay System · © 2026 PDC. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Para modificarlo o redistribuirlo hace falta autorización de PDC.`r`n`r`nMcKay System no recopila datos personales." }
+    # Después de la licencia de McKay System: el motor Aurora y los componentes de terceros, con sus avisos
+    $mit = ''; try { $mit = [IO.File]::ReadAllText((Join-Path $AppDir 'licencias\MIT-ntfstool.txt'), [Text.Encoding]::UTF8).Trim() } catch {}
+    $sep = "`r`n`r`n" + ('─' * 40) + "`r`n`r`n"
+    $t = $t.Trim() + $sep + @"
+MOTOR AURORA
+
+Recuperar archivos funciona con el motor Aurora, desarrollado por PDC para McKay System y cubierto por la Licencia Orión 1.0. Solo lee los discos: nunca escribe en el disco que revisa, y lo recuperado se guarda siempre en otro disco o en un pendrive. Busca en la papelera, en las copias automáticas de los programas, en las copias de Windows y en el propio disco, incluso por el contenido de los archivos cuando ya no queda su nombre.
+"@ + $sep + @"
+COMPONENTES DE TERCEROS
+
+McKay System incluye partes basadas en el trabajo de otras personas. Sus licencias permiten usarlas así, siempre que se mantengan estos avisos:
+
+• Desinstalar a fondo: la búsqueda de restos de programas está adaptada de Bulk Crap Uninstaller, © Marcin Szeniak, con licencia Apache 2.0. El texto completo de esa licencia está en la carpeta "licencias" de la app (Apache-2.0.txt).
+
+• Motor Aurora: la búsqueda de archivos borrados en discos NTFS está basada en ntfstool, © 2022 thewhiteninja, con licencia MIT (texto completo más abajo).
+
+• Motor Aurora: la forma de reconocer cada tipo de archivo por cómo empieza sigue la idea de Foremost, creado por la Oficina de Investigaciones Especiales de la Fuerza Aérea de EE. UU. y liberado al dominio público.
+
+• Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
+"@ + $(if ($mit) { $sep + "LICENCIA MIT DE NTFSTOOL`r`n`r`n" + $mit } else { '' })
     $txtLicTexto.Text = $t.Trim()
     $txtLicVer.Text = "Versión $McKayVersion · © 2026 PDC · Licencia Orión 1.0"
     $ovLic.Visibility = 'Visible'
