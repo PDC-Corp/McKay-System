@@ -186,7 +186,7 @@ try {
     $L = New-DiscoPrueba -Ruta $vhd -Formato NTFS -TamanoMB 1024 -Etiqueta 'MODULO'
     $orig = @{}
     # Primero el archivo que va a quedar en la copia de Windows; los otros se crean después de la copia
-    foreach ($x in @(@('Copias', 'Solo en copia.png', 'png', 200000))) {
+    foreach ($x in @(, @('Copias', 'Solo en copia.png', 'png', 200000))) {
         New-Item -ItemType Directory -Path "$($L):\$($x[0])" -Force | Out-Null
         $b = New-Contenido -Ext $x[2] -Tamano $x[3] -Semilla ($x[3] % 997)
         [IO.File]::WriteAllBytes("$($L):\$($x[0])\$($x[1])", $b); $orig[$x[1]] = $b
