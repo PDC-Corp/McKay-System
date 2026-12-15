@@ -172,5 +172,83 @@ foreach ($fs in 'NTFS', 'FAT32', 'exFAT') {
     catch { Falla "$($fs): $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
     finally { Remove-DiscoPrueba -Ruta $vhd }
 }
+# ===================== El módulo completo (lo que usa la ventana) =====================
+Write-Host '== Módulo Recuperar archivos'
+$mod = Join-Path $raiz 'app\modules\Recuperar.ps1'
+$vhd = Join-Path $env:TEMP 'mckay-rec-modulo.vhd'
+$destino = Join-Path $env:TEMP 'mckay-destino'
+$escritorio = [Environment]::GetFolderPath('Desktop'); if (-not $escritorio) { $escritorio = Join-Path $env:USERPROFILE 'Desktop' }
+New-Item -ItemType Directory -Path $escritorio -Force | Out-Null
+$bak = Join-Path $escritorio 'Prueba McKay.bak'
+function Nuevo-Sync { [hashtable]::Synchronized(@{ Log = (New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'); Paso = 0; Total = 1; Estado = ''; Items = $null; Resumen = $null; Error = $null; Cancelado = $false; Fase = '' }) }
+try {
+    Remove-Item $destino -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $destino -Force | Out-Null
+    $L = New-DiscoPrueba -Ruta $vhd -Formato NTFS -TamanoMB 1024 -Etiqueta 'MODULO'
+    $orig = @{}
+    foreach ($x in @(@('Fotos', 'Borrada.jpg', 'jpg', 500000), @('Papelera', 'En la papelera.pdf', 'pdf', 300000), @('Copias', 'Solo en copia.png', 'png', 200000))) {
+        New-Item -ItemType Directory -Path "$($L):\$($x[0])" -Force | Out-Null
+        $b = New-Contenido -Ext $x[2] -Tamano $x[3] -Semilla ($x[3] % 997)
+        [IO.File]::WriteAllBytes("$($L):\$($x[0])\$($x[1])", $b); $orig[$x[1]] = $b
+    }
+    [IO.File]::WriteAllBytes($bak, (New-Contenido -Ext dwg -Tamano 70000 -Semilla 3))
+    Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
+    # Copia de Windows del disco (como un punto de restauración) y después se borra el archivo
+    $hayCopia = $false
+    try { $rc = (Get-WmiObject -List Win32_ShadowCopy).Create("$($L):\", 'ClientAccessible'); $hayCopia = ($rc.ReturnValue -eq 0) } catch {}
+    if (-not $hayCopia) { Write-Host "::warning::No se pudo crear una copia de Windows en el disco de prueba: se salta esa parte." }
+    Remove-Item -LiteralPath "$($L):\Copias\Solo en copia.png" -Force
+    Remove-Item -LiteralPath "$($L):\Fotos\Borrada.jpg" -Force
+    Add-Type -AssemblyName Microsoft.VisualBasic
+    [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile("$($L):\Papelera\En la papelera.pdf", 'OnlyErrorDialogs', 'SendToRecycleBin')
+    Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+
+    # 1. Las preguntas
+    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids @() -Sync $s
+    $ids = @($s.Items | ForEach-Object { $_.Id })
+    if ($s.Fase -ne 'Elegir' -or $ids -notcontains 'tipo:todo' -or $ids -notcontains 'cuando:nose' -or $ids -notcontains 'donde:nose' -or $ids -notcontains "disco:$L") { Falla "Módulo: las preguntas no salieron bien ($($ids -join ', '))." } else { Bien "preguntas: $($ids.Count) opciones" }
+
+    # 2. Buscar
+    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:todo', 'cuando:nose', 'donde:nose', "disco:$L") -Sync $s
+    $l = @($s.Items)
+    foreach ($i in $l) { Write-Host ("         [{0}] {1} · {2} · {3}" -f $i.Grupo, $i.Titulo, $i.Tamano, ($i.Id -split '\|')[0]) }
+    $q = { param($Tit, $Pref) @($l | Where-Object { $_.Titulo -eq $Tit -and $_.Id -like "$Pref*" })[0] }
+    $iRec = & $q 'Borrada.jpg' 'rec|'
+    $iPap = & $q 'En la papelera.pdf' 'papelera|'
+    $iCop = & $q 'Prueba McKay.bak' 'copia|'
+    $iVer = & $q 'Solo en copia.png' 'version|'
+    if (-not $iRec) { Falla 'Módulo: no listó el archivo borrado del disco.' } elseif ($iRec.Grupo -ne 'Borrados que se pueden recuperar') { Falla "Módulo: el borrado quedó en '$($iRec.Grupo)'." } else { Bien 'borrado del disco' }
+    if (-not $iPap) { Falla 'Módulo: no listó lo que sigue en la papelera.' } else { Bien 'papelera' }
+    if (-not $iCop) { Falla 'Módulo: no listó la copia .bak de AutoCAD.' } else { Bien 'copia de AutoCAD' }
+    if ($hayCopia) { if (-not $iVer) { Falla 'Módulo: no listó el archivo que está en la copia de Windows.' } else { Bien 'copia de Windows' }
+        if (@($l | Where-Object { $_.Titulo -eq 'Solo en copia.png' }).Count -gt 1) { Falla 'Módulo: el archivo de la copia de Windows aparece repetido.' } }
+    if ($s.Fase -ne 'Resultados') { Falla "Módulo: la fase de resultados vino como '$($s.Fase)'." }
+    $f2 = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:planos', 'cuando:nose', 'donde:nose', "disco:$L") -Sync $f2
+    if (@($f2.Items | Where-Object { $_.Titulo -in 'Borrada.jpg', 'En la papelera.pdf' }).Count) { Falla 'Módulo: el filtro por tipo (planos) dejó pasar fotos o PDF.' } else { Bien 'filtro por tipo en el módulo' }
+
+    # 3. Recuperar en otra carpeta
+    $sel = @(@($iRec, $iPap, $iCop, $iVer) | Where-Object { $_ } | ForEach-Object { $_.Id })
+    $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids ($sel + "destino:$destino") -Sync $s
+    $carp = @(Get-ChildItem $destino -Directory)[0]
+    if (-not $carp) { Falla 'Módulo: no creó la carpeta de recuperados.' }
+    else {
+        $hechos = @(Get-ChildItem $carp.FullName -File | ForEach-Object { $_.Name })
+        Write-Host "         Recuperados: $($hechos -join ', ') · $($s.Resumen.Titulo)"
+        foreach ($n in 'Borrada.jpg', 'En la papelera.pdf') { if ($hechos -notcontains $n) { Falla "Módulo: falta '$n' en lo recuperado." } elseif ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $carp.FullName $n))) -ne [Convert]::ToBase64String($orig[$n])) { Falla "Módulo: '$n' recuperado no es idéntico." } else { Bien "$n recuperado idéntico" } }
+        if ($hechos -notcontains 'Prueba McKay.dwg') { Falla 'Módulo: la copia .bak no se guardó como .dwg.' } else { Bien 'la copia .bak quedó como .dwg' }
+        if ($hayCopia) { if ($hechos -notcontains 'Solo en copia.png') { Falla 'Módulo: falta lo de la copia de Windows.' } elseif ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $carp.FullName 'Solo en copia.png'))) -ne [Convert]::ToBase64String($orig['Solo en copia.png'])) { Falla 'Módulo: lo de la copia de Windows no es idéntico.' } else { Bien 'copia de Windows recuperada idéntica' } }
+        if (@($s.Resumen.Avisos).Count) { Falla "Módulo: avisos al recuperar: $(@($s.Resumen.Avisos) -join ' | ')" }
+    }
+    # 4. Nunca en el mismo disco
+    $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iRec.Id, "destino:$($L):\") -Sync $s
+    if (-not @($s.Resumen.Avisos | Where-Object { $_ -match 'mismo disco' }).Count) { Falla 'Módulo: dejó guardar en el mismo disco.' } else { Bien 'no deja guardar en el mismo disco' }
+}
+catch { Falla "Módulo: $($_.Exception.Message) $($_.InvocationInfo.PositionMessage)" }
+finally {
+    Remove-Item -LiteralPath $bak -Force -ErrorAction SilentlyContinue
+    try { Get-WmiObject Win32_ShadowCopy | Where-Object { $_.VolumeName -and (Get-WmiObject Win32_Volume | Where-Object { $_.DriveLetter -eq "$($L):" }).DeviceID -eq $_.VolumeName } | ForEach-Object { $_.Delete() } } catch {}
+    Remove-DiscoPrueba -Ruta $vhd
+}
+
 Write-Host "Fallas: $script:fallas"
 exit $script:fallas

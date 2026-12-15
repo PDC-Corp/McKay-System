@@ -204,6 +204,7 @@ $Menu = @(
     @{ K = 'Drivers';       I = 'EC7A'; T = 'Drivers' }
     @{ G = 'Herramientas' }
     @{ K = 'Historial';     I = 'E81C'; T = 'Historial de cambios' }
+    @{ K = 'Recuperar';     I = 'E777'; T = 'Recuperar archivos' }
     @{ K = 'Ficha';         I = 'E8A5'; T = 'Ficha técnica' }
 )
 $NavTitulo = @{}; $NavIcono = @{}
@@ -222,6 +223,7 @@ $ModInfo = @{
     Seguridad  = @{ T = 'Seguridad'; S = 'Seguridad.ps1'; D = 'No hace análisis de virus (para eso está Windows Defender): revisa lo que Defender no te muestra. Las amenazas que encontró y los rastros que dejaron, programas de acceso remoto (AnyDesk, TeamViewer...) y cuentas de administrador que no son la tuya, carpetas compartidas y red, escondites típicos de virus (tareas, servicios, registro), navegador secuestrado, macros de Office y protecciones de Windows apagadas. Antes de cambiar algo guarda una copia.' }
     Optimizar  = @{ T = 'Optimizar'; S = 'Optimizar.ps1'; D = 'Programas y tareas programadas que arrancan solos, actualizadores que quedan corriendo de fondo, apps que siguen activas cerradas, apps que vienen con Windows y casi nadie usa, funciones de IA, Edge de fondo, publicidad, privacidad básica y efectos visuales. Cada ajuste se puede deshacer desde el Historial de cambios, y después de reiniciar ves el antes y después.' }
     Espacio    = @{ T = 'Qué ocupa el disco'; S = 'Espacio.ps1'; D = 'Elegís qué discos revisar y te muestra qué ocupa lugar, separado en: lo que se puede borrar, lo tuyo (videos, descargas, capturas), juegos y Windows. Lo seguro se borra desde acá y va a la papelera.' }
+    Recuperar  = @{ T = 'Recuperar archivos'; S = 'Recuperar.ps1'; D = 'Busca lo que borraste: primero lo rápido (lo que sigue en la papelera, las copias automáticas de AutoCAD y Office y las copias que guarda Windows de tus carpetas) y después en el disco, donde quedan los nombres de lo borrado. Te dice de cada archivo si se puede recuperar entero, en parte o ya no. Solo lee: nunca escribe en el disco que revisa, y lo recuperado se guarda en otro disco o un pendrive.' }
     Historial  = @{ T = 'Historial de cambios'; S = 'Historial.ps1'; D = 'Todo lo que cambió McKay System y se puede deshacer, del más nuevo al más viejo: ajustes de Optimizar, actualizaciones, restos de programas desinstalados, configuración que quitó Limpiar o Seguridad y drivers respaldados.' }
     Drivers    = @{ T = 'Drivers'; S = 'Drivers.ps1'; D = 'Dispositivos con problemas, drivers nuevos de Windows Update y links a la web de tu fabricante y de tu placa de video. Antes de instalar respalda todos tus drivers.' }
 }
@@ -240,6 +242,7 @@ $ModSub = @{
     Optimizar = 'Arranque, segundo plano, publicidad y privacidad. Todo se deshace desde el Historial de cambios.'
     Drivers = 'Dispositivos con problemas y drivers nuevos, con respaldo antes.'
     Historial = 'Lo que cambió la app, con su botón para volver atrás.'
+    Recuperar = 'Fotos, planos, documentos y más que borraste, incluso de la papelera vaciada.'
     Espacio = 'Qué ocupa lugar en tus discos, y borrar desde acá lo que es seguro.'
 }
 # Descripción corta de la pantalla de inicio de cada módulo (el detalle va en los chips de "Qué revisa")
@@ -258,6 +261,7 @@ $ModCorto = @{
     Espacio = 'Te muestra qué ocupa lugar en tus discos, separado en lo que se puede borrar, lo que es tuyo, juegos y Windows. Lo seguro se borra desde acá mismo y va a la papelera.'
     Drivers = 'Busca dispositivos con problemas y drivers nuevos en Windows Update. Antes de instalar, respalda los tuyos.'
     Historial = 'Junta en una lista todo lo que cambió McKay System y se puede deshacer. Elegís qué volver atrás y vuelve a como estaba.'
+    Recuperar = 'Contestás qué buscás, cuándo lo borraste y dónde estaba (todo con «No sé»), y busca en la papelera, en las copias automáticas y en el disco. Cuanto antes busques, más chances hay.'
 }
 # Nota de tranquilidad al pie del panel de detalle
 $ModNota = @{
@@ -268,6 +272,7 @@ $ModNota = @{
     Reparar = 'Antes de reparar se crea un punto de restauración.'
     Drivers = 'Antes de instalar se respaldan todos tus drivers.'
     Historial = 'Todo viene desmarcado: se deshace solo lo que elijas.'
+    Recuperar = 'Solo lee el disco: lo recuperado se guarda en otro disco o en un pendrive.'
     Mantenimiento = 'Se aplica en el orden del menú, con un punto de restauración antes de empezar.'
     Espacio = 'Lo que borrás desde acá va a la papelera: si te arrepentís, lo recuperás.'
 }
@@ -287,6 +292,7 @@ $Claves = @{
     Reparar = 'reparar arreglar sfc dism chkdsk windows roto dañado'
     Drivers = 'drivers controladores dispositivos placa de video sonido bluetooth bios'
     Historial = 'historial cambios deshacer volver atras restaurar recuperar respaldo arrepenti me equivoque'
+    Recuperar = 'recuperar archivos borrados borre sin querer papelera vaciada perdi foto fotos plano autocad dwg documento word excel video pendrive tarjeta undelete rescatar'
     Ficha = 'ficha tecnica especificaciones vender comprar equipo modelo imprimir'
     Espacio = 'espacio disco lleno que ocupa pesa pesado carpetas archivos grandes videos juegos documentos descargas grabaciones capturas'
 }
@@ -1606,7 +1612,7 @@ $Xaml = @'
                     <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" FontSize="13" Foreground="{{MUTE}}" Margin="10,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
                     <TextBlock x:Name="txtModFiltroPh" Text="Buscar un programa" Foreground="{{SOFT}}" FontSize="13" Margin="31,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
                   </Grid>
-                  <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,0" HorizontalAlignment="Left">
+                  <StackPanel x:Name="spModTipo" Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,6,0,0" HorizontalAlignment="Left">
                     <TextBlock Text="Mostrar:" Style="{StaticResource Mute}" VerticalAlignment="Center" Margin="0,0,4,0"/>
                     <Button x:Name="btnTipoTodos" Style="{StaticResource BtnLink}" Content="Todos" Tag="todos"/>
                     <Button x:Name="btnTipoProg" Style="{StaticResource BtnLink}" Content="Programas" Tag="prog"/>
@@ -2170,7 +2176,8 @@ function Update-FiltroOrden {
     foreach ($b in $btnTipoTodos, $btnTipoProg, $btnTipoStore) { $b.FontWeight = if ("$($b.Tag)" -eq $script:Tipo) { [System.Windows.FontWeights]::Bold } else { [System.Windows.FontWeights]::Normal } }
     $nOc = @($script:ModItems | Where-Object { $_.Oculto }).Count
     $btnVerOcultos.Visibility = if ($nOc) { 'Visible' } else { 'Collapsed' }
-    $btnVerOcultos.Content = if ($script:VerOcultos) { "Esconder los ocultos ($nOc)" } else { "Mostrar también los ocultos ($nOc)" }
+    $btnVerOcultos.Content = if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } }
+        elseif ($script:VerOcultos) { "Esconder los ocultos ($nOc)" } else { "Mostrar también los ocultos ($nOc)" }
 }
 
 # Barra de progreso hecha con dos columnas proporcionales (lleno / vacío)
@@ -2223,17 +2230,18 @@ $ModRevisa = @{
     Desinstalar   = @(@('E7B8', 'Programas y apps de la Store'), @('E7FC', 'Juegos de Steam'), @('E8B7', 'Programas sin desinstalador'), @('E74D', 'Restos con puntaje de confianza'), @('E81C', 'Copia de respaldo'))
     Reparar       = @(@('E90F', 'Archivos de Windows (DISM y SFC)'), @('EDA2', 'Disco'), @('E895', 'Windows Update'), @('E701', 'Red'), @('E7B8', 'Microsoft Store'))
     Drivers       = @(@('E7BA', 'Dispositivos con problemas'), @('E895', 'Drivers de Windows Update'), @('E81C', 'Copia de respaldo'))
+    Recuperar     = @(@('E74D', 'Papelera (también vaciada)'), @('E8C8', 'Copias de AutoCAD y Office'), @('E81C', 'Copias de Windows'), @('EDA2', 'Lo borrado del disco'), @('E88E', 'Pendrives y tarjetas'))
     Historial     = @(@('E9E9', 'Ajustes de Optimizar'), @('E895', 'Versiones anteriores'), @('E7B8', 'Restos de desinstalados'), @('E74D', 'Lo que quitó Limpiar'), @('EA18', 'Lo que quitó Seguridad'), @('EC7A', 'Drivers respaldados'))
     Ficha         = @(@('E770', 'Procesador y placa'), @('E770', 'Cada memoria RAM'), @('EDA2', 'Discos'), @('E7F4', 'Video y pantalla'), @('E701', 'Red y sonido'), @('E83F', 'Batería'))
 }
 $ModDura = @{
     Mantenimiento = 'Tarda de 3 a 5 minutos'; Rendimiento = 'Tarda alrededor de 1 minuto'; Seguridad = 'Tarda menos de 1 minuto'; Red = 'Tarda de 1 a 2 minutos'
     Actualizar = 'Tarda de 1 a 2 minutos'; Limpiar = 'Tarda menos de 1 minuto'; Optimizar = 'Tarda menos de 1 minuto'; Desinstalar = 'Tarda unos segundos'
-    Reparar = 'Tarda 1 o 2 minutos'; Drivers = 'Tarda de 1 a 3 minutos'; Ficha = 'Tarda unos segundos'; Historial = 'Tarda unos segundos'
+    Reparar = 'Tarda 1 o 2 minutos'; Drivers = 'Tarda de 1 a 3 minutos'; Ficha = 'Tarda unos segundos'; Historial = 'Tarda unos segundos'; Recuperar = 'Tarda de unos segundos a pocos minutos'
 }
 # Texto del botón de aplicar y del resumen, según el módulo
-$ModVerbo = @{ Espacio = 'Borrar'; Historial = 'Deshacer'; Limpiar = 'Limpiar'; Actualizar = 'Actualizar'; Ficha = 'Generar ficha'; Desinstalar = 'Desinstalar'; Optimizar = 'Optimizar'; Seguridad = 'Arreglar'; Reparar = 'Reparar'; Drivers = 'Instalar'; Red = 'Aplicar'; Rendimiento = 'Aplicar'; Mantenimiento = 'Hacer el mantenimiento' }
-$ModResumen = @{ Espacio = 'Para borrar'; Historial = 'Cambios para deshacer'; Ficha = 'Secciones incluidas'; Desinstalar = 'Se va a hacer'; Optimizar = 'Cambios marcados'; Seguridad = 'Arreglos marcados'; Reparar = 'Reparaciones marcadas'; Drivers = 'Drivers marcados'; Mantenimiento = 'Tareas marcadas' }
+$ModVerbo = @{ Recuperar = 'Recuperar'; Espacio = 'Borrar'; Historial = 'Deshacer'; Limpiar = 'Limpiar'; Actualizar = 'Actualizar'; Ficha = 'Generar ficha'; Desinstalar = 'Desinstalar'; Optimizar = 'Optimizar'; Seguridad = 'Arreglar'; Reparar = 'Reparar'; Drivers = 'Instalar'; Red = 'Aplicar'; Rendimiento = 'Aplicar'; Mantenimiento = 'Hacer el mantenimiento' }
+$ModResumen = @{ Recuperar = 'Para recuperar'; Espacio = 'Para borrar'; Historial = 'Cambios para deshacer'; Ficha = 'Secciones incluidas'; Desinstalar = 'Se va a hacer'; Optimizar = 'Cambios marcados'; Seguridad = 'Arreglos marcados'; Reparar = 'Reparaciones marcadas'; Drivers = 'Drivers marcados'; Mantenimiento = 'Tareas marcadas' }
 # Módulos que no necesitan confirmación (no cambian nada en la PC)
 $ModSinConfirmar = @('Ficha')
 # Mediciones que se muestran como tablero (número grande) en lugar de en la lista
@@ -2277,6 +2285,20 @@ function Get-EstiloGrupo { param([string]$Grupo, [string]$Clave)
         if ($g -match 'tipo de archivo') { return @((Glifo 'E8F1'), $Tonos.Azul) }
         if ($g -match 'archivos más grandes|archivos mas grandes') { return @((Glifo 'E8A5'), $Tonos.Azul) }
         return @((Glifo 'E8B7'), $Tonos.Azul)
+    }
+    if ($Clave -eq 'Recuperar') {
+        if ($g -match 'qué buscás|que buscas') { return @((Glifo 'E721'), $Tonos.Azul) }
+        if ($g -match 'cuándo|cuando') { return @((Glifo 'E787'), $Tonos.Azul) }
+        if ($g -match 'dónde|donde') { return @((Glifo 'E8B7'), $Tonos.Azul) }
+        if ($g -match 'disco') { return @((Glifo 'EDA2'), $Tonos.Azul) }
+        if ($g -match 'papelera') { return @((Glifo 'E74D'), $Tonos.Verde) }
+        if ($g -match 'copias automáticas|copias automaticas') { return @((Glifo 'E8C8'), $Tonos.Verde) }
+        if ($g -match 'copias de windows') { return @((Glifo 'E81C'), $Tonos.Verde) }
+        if ($g -match 'se pueden recuperar') { return @((Glifo 'E73E'), $Tonos.Verde) }
+        if ($g -match 'en parte') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
+        if ($g -match 'ya no') { return @((Glifo 'E711'), $Tonos.Gris) }
+        if ($g -match 'tener en cuenta') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
+        return @((Glifo 'E946'), $Tonos.Gris)
     }
     if ($Clave -eq 'Desinstalar') {
         if ($g -match 'restos seguros') { return @((Glifo 'E74D'), $Tonos.Verde) }
@@ -2751,7 +2773,7 @@ function Show-Modulo { param([string]$Clave)
     Update-AvisoAdmin
     if ($script:ModEstado -eq 'inicio' -and -not $script:AvisoViejo) { $txtModUltima.Text = Get-UltimaVez $Clave }
     $script:AvisoViejo = $false
-    if (($Clave -eq 'Asistente' -or $Clave -eq 'Espacio') -and -not $script:TrabajoMod -and $script:ModEstado -eq 'inicio') { Start-Modulo 'Analizar' }
+    if (($Clave -eq 'Asistente' -or $Clave -eq 'Espacio' -or $Clave -eq 'Recuperar') -and -not $script:TrabajoMod -and $script:ModEstado -eq 'inicio') { Start-Modulo 'Analizar' }
 }
 
 . (Join-Path $AppDir 'ui\Espacio.ps1')
@@ -2781,6 +2803,13 @@ function Update-Seleccion {
     } elseif ($script:ModEspacio) {
         $txtModResLbl.Text = 'Para borrar'; $txtModResNum.Text = Format-Bytes $bytes; $txtModResSub.Text = ''
         $txtModAplicar.Text = if ($n) { "Borrar $(Format-Bytes $bytes)" } else { 'Borrar lo marcado' }
+    } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Recuperar') {
+        $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
+        $txtModResLbl.Text = 'Vas a buscar'
+        $txtModResNum.Text = if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" }
+        $txtModResSub.Text = if (@($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Tarda de unos segundos a pocos minutos.' } else { 'Elegí al menos un disco.' }
+        $btnModAplicar.IsEnabled = [bool]@($marc | Where-Object { $_.Id -like 'disco:*' }).Count
+        $txtModAplicar.Text = 'Buscar'
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Espacio') {
         $txtModResLbl.Text = 'Elegidos'; $txtModResNum.Text = "$n"; $txtModResSub.Text = 'Un disco entero tarda de 1 a 5 minutos.'
         $txtModAplicar.Text = 'Revisar lo marcado'
@@ -2874,7 +2903,7 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
         Items = $null; Resumen = $null; Error = $null; Terminado = $false; Cancelado = $false; PidExterno = 0; Fase = ''; DirElevado = ''
     })
     # Aplicar siempre pide permisos (salvo la ficha); algunas revisiones también, porque Windows solo se las muestra a un administrador
-    $elevar = -not (Test-Admin) -and (($Modo -eq 'Ejecutar' -and $script:ModActual -ne 'Ficha') -or ($Modo -eq 'Analizar' -and $script:ModActual -in 'Limpiar', 'Reparar', 'Seguridad', 'Mantenimiento', 'Rendimiento'))
+    $elevar = -not (Test-Admin) -and (($Modo -eq 'Ejecutar' -and $script:ModActual -ne 'Ficha') -or ($Modo -eq 'Analizar' -and $script:ModActual -in 'Limpiar', 'Reparar', 'Seguridad', 'Mantenimiento', 'Rendimiento') -or ($Modo -eq 'Analizar' -and $script:ModActual -eq 'Recuperar' -and @($Ids).Count))
     if ($elevar) { $txtModPaso.Text = 'Windows te va a pedir permiso de administrador...' }
     $btnModCancelar.IsEnabled = $true
     $iss = [initialsessionstate]::CreateDefault()
@@ -3113,15 +3142,17 @@ function Show-ResultadoAnalisis { param($s)
     $script:EspTab = ''; $script:EspDisco = 'todos'
     Show-EspacioPanel
     # Buscador y orden para listas de programas
-    $conFiltro = ($script:ModActual -eq 'Desinstalar' -and "$($s.Fase)" -eq 'Elegir')
+    $conFiltro = ($script:ModActual -eq 'Desinstalar' -and "$($s.Fase)" -eq 'Elegir') -or ($script:ModActual -eq 'Recuperar' -and "$($s.Fase)" -eq 'Resultados')
     $bxModFiltro.Visibility = if ($conFiltro) { 'Visible' } else { 'Collapsed' }
+    $spModTipo.Visibility = if ($script:ModActual -eq 'Desinstalar') { 'Visible' } else { 'Collapsed' }
+    $txtModFiltroPh.Text = if ($script:ModActual -eq 'Recuperar') { 'Buscar por nombre' } else { 'Buscar un programa' }
     if ($conFiltro) {
         # Texto de búsqueda sin acentos, calculado una sola vez por programa
         foreach ($it in $script:ModItems) { $it.Busca = (Get-SinAcentos "$($it.Titulo) $($it.Detalle)").ToLower() }
         $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; Update-FiltroOrden
     }
     $script:ModFase = "$($s.Fase)"
-    $txtModAnalizar.Text = if ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' }
+    $txtModAnalizar.Text = if ($script:ModActual -eq 'Recuperar' -and $s.Fase -eq 'Resultados') { 'Buscar otra cosa' } elseif ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' }
     $txtModAplicar.Text = 'Aplicar lo marcado'
     Set-ModEstado 'lista'
     Update-Seleccion
@@ -3191,6 +3222,11 @@ function Complete-Modulo {
         }
         if ($script:ModActual -eq 'Limpiar') { Set-Badge 'Limpiar' '' }
         if ($script:ModActual -eq 'Actualizar') { Set-Badge 'Actualizar' '' }
+        if ($script:ModActual -eq 'Recuperar' -and $script:RecDestino) {
+            # Se abre la carpeta con lo recuperado
+            $ult = @(Get-ChildItem -LiteralPath $script:RecDestino -Directory -Filter 'Recuperado por McKay*' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)[0]
+            if ($ult) { try { Start-Process explorer.exe -ArgumentList "`"$($ult.FullName)`"" } catch {} }
+        }
         if (-not $Win.IsActive -and $r) { Show-Aviso -Titulo "McKay System: $tit" -Texto (($txt -split "`n")[0]) }
     }
 }
@@ -3249,6 +3285,27 @@ $btnModLog.Add_Click({
     if ($txtModLog.Visibility -eq 'Visible') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = 'Ver detalle técnico' }
     else { $txtModLog.Visibility = 'Visible'; $txtModLogBtn.Text = 'Ocultar detalle técnico'; $txtModLog.ScrollToEnd() }
 })
+# Recuperar archivos: elegir dónde guardar. Lo que se rescata del disco va SIEMPRE a otro disco.
+function Start-RecuperarMarcados { param([string[]]$Ids)
+    $origen = @($Ids | Where-Object { $_ -like 'rec|*' } | ForEach-Object { ($_ -split '\|')[1].ToUpper() } | Select-Object -Unique)
+    $otros = @([IO.DriveInfo]::GetDrives() | Where-Object { $_.IsReady -and $_.DriveType -in 'Fixed', 'Removable' -and $origen -notcontains $_.Name.Substring(0, 1).ToUpper() })
+    if ($origen.Count -and -not $otros.Count) {
+        Show-Dialogo -Titulo 'Conectá un pendrive o un disco externo' -Texto "Lo que se rescata del disco $($origen -join ', '): no se puede guardar en ese mismo disco, porque podría pisar justo lo que querés recuperar.`n`nConectá un pendrive o un disco externo (con espacio libre) y volvé a tocar «Recuperar»." -Si 'Entendido' -No '' -Icono 'E88E' -Tono 'Ambar'
+        return
+    }
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    $dlg.Description = if ($origen.Count) { "Elegí dónde guardar lo recuperado: tiene que ser OTRO disco o un pendrive (no $($origen -join ', '):)." } else { 'Elegí dónde guardar lo recuperado.' }
+    $dlg.ShowNewFolderButton = $true
+    if ($otros.Count) { $dlg.SelectedPath = $otros[0].RootDirectory.FullName }
+    if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK -or -not $dlg.SelectedPath) { return }
+    $raiz = [IO.Path]::GetPathRoot($dlg.SelectedPath).Substring(0, 1).ToUpper()
+    if ($origen -contains $raiz) {
+        Show-Dialogo -Titulo 'Elegí otro disco' -Texto "Esa carpeta está en el disco $($raiz): y algunos archivos se rescatan de ahí. Guardarlos en el mismo disco puede pisar justo lo que querés recuperar. Elegí otro disco o un pendrive." -Si 'Entendido' -No '' -Icono 'E7BA' -Tono 'Ambar'
+        return
+    }
+    $script:RecDestino = $dlg.SelectedPath
+    Start-Modulo 'Ejecutar' (@($Ids) + "destino:$($dlg.SelectedPath)")
+}
 $btnModAplicar.Add_Click({
     # Nada se aplica en base a un análisis viejo: si pasó mucho tiempo o la PC se suspendió, se vuelve a analizar
     $g = $script:Guardado[$script:ModActual]
@@ -3265,6 +3322,7 @@ $btnModAplicar.Add_Click({
     $sel = @($script:ModItems | Where-Object { $_.VerCheck -eq 'Visible' -and $_.Marcado })
     $des = @($script:ModItems | Where-Object { $_.VerCheck -eq 'Visible' -and -not $_.Marcado })
     if (-not $sel.Count) { return }
+    if ($script:ModActual -eq 'Recuperar') { Start-RecuperarMarcados @($sel | ForEach-Object { $_.Id }); return }
     $script:DlgDatos = @(@($sel | ForEach-Object { $_.Id }), @($des | ForEach-Object { $_.Id }))
     if ($script:ModActual -in $ModSinConfirmar) { Start-Modulo 'Ejecutar' $script:DlgDatos[0] $script:DlgDatos[1]; return }
     $lista = @($sel | Select-Object -First 12 | ForEach-Object { $_.Titulo })
@@ -3276,7 +3334,24 @@ $btnModReiniciar.Add_Click({
     Show-Dialogo -Titulo '¿Reiniciar la PC ahora?' -Texto 'Guardá lo que tengas abierto antes: se cierra todo.' -Si 'Reiniciar' -No 'Ahora no' -Icono 'E7E8' -Tono 'Ambar' -AlAceptar { Write-McKayLog 'App' 'Reinicio pedido por el usuario'; Restart-Computer -Force }
 })
 # Las casillas también se pueden cambiar sin clic (teclado, lectores de pantalla): el resumen se actualiza igual
-$cambioCasilla = [System.Windows.RoutedEventHandler]{ param($s, $e) if ($e.OriginalSource -is [System.Windows.Controls.CheckBox] -and -not $script:EnLote) { Update-Seleccion } }
+$cambioCasilla = [System.Windows.RoutedEventHandler]{ param($s, $e)
+    if ($e.OriginalSource -is [System.Windows.Controls.CheckBox] -and -not $script:EnLote) {
+        if ($script:ModActual -eq 'Recuperar' -and $script:ModFase -eq 'Elegir' -and $e.RoutedEvent.Name -eq 'Checked') { Set-RecExclusivo $e.OriginalSource.DataContext }
+        Update-Seleccion
+    }
+}
+# Recuperar archivos: en cada pregunta, «No sé» y las opciones concretas no van juntas
+function Set-RecExclusivo { param($It)
+    if (-not $It -or -not $It.Marcado) { return }
+    $nose = "$($It.Id)" -match ':(todo|nose|todos)$'
+    $script:EnLote = $true
+    foreach ($o in $script:ModItems) {
+        if ($o -eq $It -or $o.Grupo -ne $It.Grupo -or "$($o.Id)" -like 'opc:*') { continue }
+        $oNose = "$($o.Id)" -match ':(todo|nose|todos)$'
+        if ($nose -or $oNose) { $o.Marcado = $false }
+    }
+    $script:EnLote = $false
+}
 $lstMod.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::CheckedEvent, $cambioCasilla)
 $lstMod.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::UncheckedEvent, $cambioCasilla)
 $lstMod.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler]{
@@ -3309,6 +3384,7 @@ $btnVerOcultos.Add_Click({
         $script:EnLote = $true; foreach ($i in $script:ModItems) { if ($i.Oculto) { $i.Marcado = $false } }; $script:EnLote = $false
         $script:VerOcultos = $false; Update-FiltroOrden; Update-Seleccion; return
     }
+    if ($script:ModActual -eq 'Recuperar') { $script:VerOcultos = $true; Update-FiltroOrden; Update-Seleccion; return }
     Show-Dialogo -Titulo '¿Mostrar los ocultos?' -Texto 'Son partes que Windows no muestra porque las usan otros programas o el propio Windows: componentes internos, drivers, Visual C++, .NET y paneles del hardware. Si quitás uno que hace falta, puede dejar de andar otro programa, el sonido, la pantalla o el touchpad. Aparecen marcados como OCULTO y sus restos vienen sin marcar.' -Si 'Mostrarlos' -No 'Cancelar' -Icono 'E7BA' -Tono 'Ambar' -AlAceptar { $script:VerOcultos = $true; Update-FiltroOrden; Update-Seleccion }
 })
 # Tarjetas del asistente: al tocar una, se actualiza el resumen

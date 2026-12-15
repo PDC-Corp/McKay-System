@@ -353,6 +353,19 @@ namespace McKay
             return ruta.Length > 2;
         }
 
+        // Un archivo $I... de la papelera (sin vaciar): de dónde vino, cuándo se borró y cuánto pesa
+        public static RecArchivo LeerIndice(string rutaI)
+        {
+            byte[] d = File.ReadAllBytes(rutaI);
+            string ruta; DateTime fb;
+            if (!LeerIndicePapelera(d, out ruta, out fb)) return null;
+            RecArchivo a = new RecArchivo { Papelera = true, FechaBorrado = fb, Fecha = fb, Recuperable = 100 };
+            a.Nombre = Path.GetFileName(ruta);
+            a.Carpeta = Path.GetDirectoryName(ruta) ?? "";
+            a.Tamano = d.Length >= 16 ? I64(d, 8) : 0;
+            return a;
+        }
+
         internal static DateTime FechaDos(uint v) { return DeDos(v); }
         internal static DateTime FechaFt(long v) { return DeFiletime(v); }
         internal static DateTime Max(DateTime a, DateTime b) { return Mayor(a, b); }
