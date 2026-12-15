@@ -97,6 +97,34 @@ Probar 'Volver a una sección con el último análisis' {
     $script:UltimaSuspension = [datetime]::MinValue; $script:Guardado.Clear()
     Show-Pagina 'Inicio'
 }
+Probar 'El último análisis vuelve en todas las secciones' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $it = { param($Id, $Grupo, $Tit, $Tam = '', $Marc = $true) [pscustomobject]@{ Id = $Id; Grupo = $Grupo; Titulo = $Tit; Detalle = 'detalle'; Tamano = $Tam; Url = ''; Marcado = $Marc } }
+    $casos = [ordered]@{
+        Optimizar   = @{ Fase = ''; Items = @((& $it 'reg:a' 'Publicidad y sugerencias de Windows' 'Sin sugerencias'), (& $it 'reg:b' 'Privacidad básica' 'Datos al mínimo')) }
+        Actualizar  = @{ Fase = ''; Items = @((& $it 'winget:a' 'Versiones nuevas' 'Programa A' '10 MB'), (& $it 'winget:b' 'Versiones nuevas' 'Programa B' '20 MB')) }
+        Seguridad   = @{ Fase = ''; Items = @((& $it 'seg:a' 'Acceso remoto' 'Escritorio remoto activado')) }
+        Reparar     = @{ Fase = ''; Items = @((& $it 'rep:a' 'Windows' 'Reparar archivos de Windows')) }
+        Drivers     = @{ Fase = ''; Items = @((& $it 'drv:a' 'Dispositivos con problemas' 'Audio')) }
+        Red         = @{ Fase = ''; Items = @((& $it 'info:bajada' 'Velocidad' 'Bajada' '95 Mbps' $false), (& $it 'info:subida' 'Velocidad' 'Subida' '20 Mbps' $false), (& $it 'dns:a' 'DNS' 'Usar el DNS más rápido')) }
+        Rendimiento = @{ Fase = ''; Items = @((& $it 'info:cpu1' 'Velocidad' 'Procesador' '1.234' $false), (& $it 'plan:a' 'Energía' 'Plan de alto rendimiento')) }
+        Desinstalar = @{ Fase = 'Elegir'; Items = @((& $it 'prog:a' 'Programas' 'Programa A' '100 MB' $false), (& $it 'prog:b' 'Programas' 'Programa B' '50 MB' $false)) }
+        Asistente   = @{ Fase = 'Elegir'; Items = @((& $it 'sintoma:lenta' 'Síntomas' 'Anda lenta' '' $false), (& $it 'sintoma:internet' 'Síntomas' 'Internet' '' $false)) }
+        Mantenimiento = @{ Fase = ''; Items = @((& $it 'mant:a' 'Limpiar' 'Temporales' '1 GB')) }
+        Historial   = @{ Fase = ''; Items = @((& $it 'hist:a' 'Ajustes de Optimizar' 'Volver atrás un ajuste' '' $false)) }
+    }
+    foreach ($k in $casos.Keys) {
+        Show-Pagina 'Inicio'; Show-Pagina 'Ficha'
+        $script:Guardado[$k] = @{ Items = $casos[$k].Items; Fase = $casos[$k].Fase; Fecha = (Get-Date).AddMinutes(-3); Marcas = $null }
+        Show-Pagina $k
+        if ($script:ModEstado -ne 'lista' -or $spModHace.Visibility -ne 'Visible' -or $script:ModFase -ne $casos[$k].Fase) { & $err "Al volver a $k no se mostró el último análisis" }
+        if ($k -eq 'Red' -and -not $script:ModTablero) { & $err 'Internet y red no volvió a mostrar las mediciones' }
+        if ($k -eq 'Asistente' -and -not $script:ModTiles) { & $err '¿Qué le pasa a mi PC? no volvió a mostrar las tarjetas de síntomas' }
+        if ($k -eq 'Desinstalar' -and $bxModFiltro.Visibility -ne 'Visible') { & $err 'Desinstalar a fondo no volvió a mostrar el buscador' }
+    }
+    $script:Guardado.Clear()
+    Show-Pagina 'Inicio'
+}
 Probar 'Guía para abrir como administrador' {
     $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
     Show-Pagina 'Limpiar'; Update-AvisoAdmin
