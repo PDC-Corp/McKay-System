@@ -2,7 +2,7 @@
 
 - **Autor y dueño del proyecto:** Juan (Buenos Aires, Argentina)
 - **Fecha de este documento:** 15 de diciembre de 2026
-- **Versión actual de la app:** 3.6.6 (publicada en GitHub el 15/12/2026). En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
+- **Versión actual de la app:** 3.7.0 (publicada en GitHub el 15/12/2026). En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
 
 **Para qué sirve este documento:** guardar en un solo lugar qué es McKay System, cómo está hecho, qué decisiones se tomaron, cómo trabajamos con Claude y en qué estado quedó. Sirve para retomar el proyecto en una conversación nueva, con otra cuenta o con otra IA. La sección 13 trae un mensaje listo para pegar.
 
@@ -221,8 +221,8 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 ## 12. Pendientes
 
-- **Partner Center (3.6.6):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.6 (ya verificado: versión 3.6.6.0, identidad correcta) y enviar. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
-- Probar la 3.6.6 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
+- **Partner Center (3.7.0):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.7.0 (ya verificado: versión 3.7.0.0, identidad correcta, editor "juangates") y enviar, con la descripción nueva de `store/FICHA-TIENDA.md`. Si Juan cambia antes el nombre de editor, hay que cambiar `PublisherDisplayName` en `store/identidad.json` y publicar una versión nueva. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
+- Probar la 3.7.0 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
 - En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.6.6.
 - Idea pendiente (Juan no la pidió todavía): análisis rápido de Defender opcional en Mantenimiento completo.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
