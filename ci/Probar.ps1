@@ -162,6 +162,10 @@ try {
 catch { Write-Host "::error::Actualizar: $($_.Exception.Message)"; $fallas++ }
 
 Write-Host "::notice::Módulos sin errores: $($okMods -join ' · ')"
+# Capturas de pantalla (si se pidieron) también quedan en el registro, para revisarlas sin publicar
+if ($env:MCKAY_CAPTURA -and (Test-Path $env:MCKAY_CAPTURA)) {
+    foreach ($png in @(Get-ChildItem $env:MCKAY_CAPTURA -Filter 'colores-daedalus*.png')) { Write-Host ("CAPTURA64:$($png.BaseName):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))) }
+}
 # La ficha técnica de prueba queda en el registro (en base64) para poder revisar cómo se ve
 $fichaP = if ($env:MCKAY_SIN_ABRIR_DIR) { Join-Path $env:MCKAY_SIN_ABRIR_DIR 'ficha.html' } else { '' }
 if ($fichaP -and (Test-Path -LiteralPath $fichaP)) { Write-Host ('FICHA64:' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($fichaP))) }

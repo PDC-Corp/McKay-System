@@ -199,13 +199,16 @@ if ($env:MCKAY_CAPTURA) {
     }
     function Wait-Modulo { for ($i = 0; $i -lt 240 -and $script:TrabajoMod; $i++) { Wait-Ui 500 }; Wait-Ui 800 }
     # [pantalla, sufijo, qué hacer antes]
-    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'))) {
+    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'), @('Inicio', '-bienvenida', 'guia'), @('Acerca', '-licencias', 'licencias'))) {
     $script:PagCaptura = $pag
     Probar "Captura $($pag[0])" {
         Wait-Modulo
+        $ovBienvenida.Visibility = 'Collapsed'; $ovLic.Visibility = 'Collapsed'
         Show-Pagina $script:PagCaptura[0]; if ($script:PagCaptura[0] -eq 'Inicio') { Update-Vivo }
         if ($script:PagCaptura[2] -eq 'analizar') { Start-Modulo 'Analizar' }
-        if ($script:PagCaptura[2]) { Wait-Ui 500; Wait-Modulo }
+        if ($script:PagCaptura[2] -eq 'guia') { Show-Bienvenida; $script:BvPaso = 3; Show-PasoBienvenida }
+        if ($script:PagCaptura[2] -eq 'licencias') { Show-Licencia }
+        if ($script:PagCaptura[2] -in 'esperar', 'analizar') { Wait-Ui 500; Wait-Modulo }
         foreach ($pg in $pgInicio, $pgDiag, $pgAcerca, $pgModulo) { $pg.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null); $pg.Opacity = 1; $pg.RenderTransform = $null }
         $raiz = $Win.Content; $ancho = 1240; $alto = 720; $prefijo = 'colores'
         # Capturas para la ficha de Microsoft Store (piden 1366x768 o más)

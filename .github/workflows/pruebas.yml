@@ -16,6 +16,7 @@ jobs:
         env:
           MCKAY_SIN_ABRIR: '1'
           MCKAY_SIN_ABRIR_DIR: ${{ github.workspace }}\dist-prueba
+          MCKAY_CAPTURA: ${{ github.workspace }}\dist-capturas
         run: .\ci\Probar.ps1
       - name: Guardar la ficha técnica de prueba
         if: always()
