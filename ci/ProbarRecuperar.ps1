@@ -225,7 +225,7 @@ function New-Reales {
     foreach ($e in @(@('[Content_Types].xml', '<Types/>'), @('word/document.xml', ('<w:document>' + ('hola ' * 4000) + '</w:document>')))) { $w = New-Object IO.StreamWriter($z.CreateEntry($e[0]).Open()); $w.Write($e[1]); $w.Dispose() }
     $s = $z.CreateEntry('word/media/x.bin', [IO.Compression.CompressionLevel]::NoCompression).Open(); $s.Write($relleno, 0, $relleno.Length); $s.Dispose()
     $z.Dispose(); $r['docx'] = $ms.ToArray(); $ms.Dispose()
-    $be = { param([long]$v) [byte[]](($v -shr 24) -band 255, ($v -shr 16) -band 255, ($v -shr 8) -band 255, $v -band 255) }
+    $be = { param([long]$v) [byte[]]@((($v -shr 24) -band 255), (($v -shr 16) -band 255), (($v -shr 8) -band 255), ($v -band 255)) }
     $mdat = New-Object byte[] 300000; $rnd.NextBytes($mdat); $moov = New-Object byte[] 120; $rnd.NextBytes($moov)
     $r['mp4'] = (& $be 24) + [Text.Encoding]::ASCII.GetBytes('ftypmp42') + [byte[]](0, 0, 0, 0) + [Text.Encoding]::ASCII.GetBytes('mp42isom') + (& $be (8 + $mdat.Length)) + [Text.Encoding]::ASCII.GetBytes('mdat') + $mdat + (& $be (8 + $moov.Length)) + [Text.Encoding]::ASCII.GetBytes('moov') + $moov
     $audio = New-Object byte[] 60000; $rnd.NextBytes($audio)
