@@ -2231,7 +2231,7 @@ $ModRevisa = @{
     Desinstalar   = @(@('E7B8', 'Programas y apps de la Store'), @('E7FC', 'Juegos de Steam'), @('E8B7', 'Programas sin desinstalador'), @('E74D', 'Restos con puntaje de confianza'), @('E81C', 'Copia de respaldo'))
     Reparar       = @(@('E90F', 'Archivos de Windows (DISM y SFC)'), @('EDA2', 'Disco'), @('E895', 'Windows Update'), @('E701', 'Red'), @('E7B8', 'Microsoft Store'))
     Drivers       = @(@('E7BA', 'Dispositivos con problemas'), @('E895', 'Drivers de Windows Update'), @('E81C', 'Copia de respaldo'))
-    Recuperar     = @(@('E74D', 'Papelera (también vaciada)'), @('E8C8', 'Copias de AutoCAD y Office'), @('E81C', 'Copias de Windows'), @('EDA2', 'Lo borrado del disco'), @('E88E', 'Pendrives y tarjetas'))
+    Recuperar     = @(@('E74D', 'Papelera (también vaciada)'), @('E8C8', 'Copias de AutoCAD y Office'), @('E81C', 'Copias de Windows'), @('EDA2', 'Lo borrado del disco'), @('E721', 'Búsqueda a fondo por contenido'), @('E88E', 'Pendrives y tarjetas'))
     Historial     = @(@('E9E9', 'Ajustes de Optimizar'), @('E895', 'Versiones anteriores'), @('E7B8', 'Restos de desinstalados'), @('E74D', 'Lo que quitó Limpiar'), @('EA18', 'Lo que quitó Seguridad'), @('EC7A', 'Drivers respaldados'))
     Ficha         = @(@('E770', 'Procesador y placa'), @('E770', 'Cada memoria RAM'), @('EDA2', 'Discos'), @('E7F4', 'Video y pantalla'), @('E701', 'Red y sonido'), @('E83F', 'Batería'))
 }
@@ -2294,7 +2294,8 @@ function Get-EstiloGrupo { param([string]$Grupo, [string]$Clave)
         if ($g -match 'disco') { return @((Glifo 'EDA2'), $Tonos.Azul) }
         if ($g -match 'papelera') { return @((Glifo 'E74D'), $Tonos.Verde) }
         if ($g -match 'copias automáticas|copias automaticas') { return @((Glifo 'E8C8'), $Tonos.Verde) }
-        if ($g -match 'copias de windows') { return @((Glifo 'E81C'), $Tonos.Verde) }
+        if ($g -match 'copias de windows|historial de archivos') { return @((Glifo 'E81C'), $Tonos.Verde) }
+        if ($g -match 'por su contenido') { return @((Glifo 'E721'), $Tonos.Verde) }
         if ($g -match 'se pueden recuperar') { return @((Glifo 'E73E'), $Tonos.Verde) }
         if ($g -match 'en parte') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
         if ($g -match 'ya no') { return @((Glifo 'E711'), $Tonos.Gris) }
@@ -2808,7 +2809,7 @@ function Update-Seleccion {
         $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
         $txtModResLbl.Text = 'Vas a buscar'
         $txtModResNum.Text = if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" }
-        $txtModResSub.Text = if (@($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Tarda de unos segundos a pocos minutos.' } else { 'Elegí al menos un disco.' }
+        $txtModResSub.Text = if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } elseif (@($marc | Where-Object { $_.Id -eq 'opc:profundo' }).Count) { 'Con la búsqueda a fondo puede tardar bastante: podés seguir usando la PC.' } else { 'Tarda de unos segundos a pocos minutos.' }
         $btnModAplicar.IsEnabled = [bool]@($marc | Where-Object { $_.Id -like 'disco:*' }).Count
         $txtModAplicar.Text = 'Buscar'
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Espacio') {

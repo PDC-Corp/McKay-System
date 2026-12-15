@@ -202,6 +202,71 @@ try {
 catch { Falla "FAT32 lejos: $($_.Exception.Message) | $("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- ')" }
 finally { Remove-DiscoPrueba -Ruta $vhd }
 
+# ===================== Búsqueda a fondo (por contenido), con el disco FORMATEADO =====================
+# Archivos reales (fotos, PDF, Word, video, audio, plano), formateo rápido del disco (se pierden todos los nombres)
+# y la búsqueda a fondo los tiene que encontrar idénticos al original.
+Add-Type -AssemblyName System.Drawing
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+function New-Reales {
+    $r = [ordered]@{}
+    $rnd = New-Object System.Random 77
+    $bmp = New-Object System.Drawing.Bitmap 320, 240
+    for ($x = 0; $x -lt 320; $x += 2) { for ($y = 0; $y -lt 240; $y += 2) { $bmp.SetPixel($x, $y, [System.Drawing.Color]::FromArgb($rnd.Next(256), ($x * 3) % 256, ($y * 5) % 256)) } }
+    foreach ($fmt in @(@('jpg', [System.Drawing.Imaging.ImageFormat]::Jpeg), @('png', [System.Drawing.Imaging.ImageFormat]::Png), @('gif', [System.Drawing.Imaging.ImageFormat]::Gif), @('bmp', [System.Drawing.Imaging.ImageFormat]::Bmp))) {
+        $ms = New-Object IO.MemoryStream; $bmp.Save($ms, $fmt[1]); $r[$fmt[0]] = $ms.ToArray(); $ms.Dispose()
+    }
+    $bmp.Dispose()
+    $relleno = New-Object byte[] 40000; $rnd.NextBytes($relleno)
+    $txt = [Text.Encoding]::ASCII.GetString($relleno) -replace '%%EOF', 'xxxxx' -replace '%PDF', 'xxxx'
+    $r['pdf'] = [Text.Encoding]::ASCII.GetBytes("%PDF-1.4`n1 0 obj<<>>endobj`n") + [Text.Encoding]::ASCII.GetBytes($txt) + [Text.Encoding]::ASCII.GetBytes("`ntrailer<<>>`n%%EOF`n")
+    $ms = New-Object IO.MemoryStream
+    $z = New-Object IO.Compression.ZipArchive($ms, [IO.Compression.ZipArchiveMode]::Create, $true)
+    foreach ($e in @(@('[Content_Types].xml', '<Types/>'), @('word/document.xml', ('<w:document>' + ('hola ' * 4000) + '</w:document>')))) { $w = New-Object IO.StreamWriter($z.CreateEntry($e[0]).Open()); $w.Write($e[1]); $w.Dispose() }
+    $s = $z.CreateEntry('word/media/x.bin', [IO.Compression.CompressionLevel]::NoCompression).Open(); $s.Write($relleno, 0, $relleno.Length); $s.Dispose()
+    $z.Dispose(); $r['docx'] = $ms.ToArray(); $ms.Dispose()
+    $be = { param([long]$v) [byte[]](($v -shr 24) -band 255, ($v -shr 16) -band 255, ($v -shr 8) -band 255, $v -band 255) }
+    $mdat = New-Object byte[] 300000; $rnd.NextBytes($mdat); $moov = New-Object byte[] 120; $rnd.NextBytes($moov)
+    $r['mp4'] = (& $be 24) + [Text.Encoding]::ASCII.GetBytes('ftypmp42') + [byte[]](0, 0, 0, 0) + [Text.Encoding]::ASCII.GetBytes('mp42isom') + (& $be (8 + $mdat.Length)) + [Text.Encoding]::ASCII.GetBytes('mdat') + $mdat + (& $be (8 + $moov.Length)) + [Text.Encoding]::ASCII.GetBytes('moov') + $moov
+    $audio = New-Object byte[] 60000; $rnd.NextBytes($audio)
+    $le = { param([long]$v, [int]$n) [byte[]](0..($n - 1) | ForEach-Object { ($v -shr (8 * $_)) -band 255 }) }
+    $r['wav'] = [Text.Encoding]::ASCII.GetBytes('RIFF') + (& $le (36 + $audio.Length) 4) + [Text.Encoding]::ASCII.GetBytes('WAVEfmt ') + (& $le 16 4) + (& $le 1 2) + (& $le 1 2) + (& $le 8000 4) + (& $le 16000 4) + (& $le 2 2) + (& $le 16 2) + [Text.Encoding]::ASCII.GetBytes('data') + (& $le $audio.Length 4) + $audio
+    $plano = New-Object byte[] 150000; $rnd.NextBytes($plano); $plano[$plano.Length - 1] = 7
+    $r['dwg'] = [Text.Encoding]::ASCII.GetBytes('AC1032') + $plano
+    $r
+}
+$reales = New-Reales
+Write-Host ("   Archivos reales de prueba: " + (($reales.Keys | ForEach-Object { "$_ $($reales[$_].Length)" }) -join ', '))
+foreach ($fs in 'FAT32', 'exFAT', 'NTFS') {
+    Write-Host "== Búsqueda a fondo con el disco formateado ($fs)"
+    $vhd = Join-Path $env:TEMP "mckay-tallar-$fs.vhd"
+    try {
+        $L = New-DiscoPrueba -Ruta $vhd -Formato $fs -TamanoMB 300 -Etiqueta 'FONDO'
+        New-Item -ItemType Directory "$($L):\Fotos y cosas" -Force | Out-Null
+        foreach ($k in $reales.Keys) { [IO.File]::WriteAllBytes("$($L):\Fotos y cosas\archivo.$k", $reales[$k]) }
+        Write-VolumeCache -DriveLetter $L -ErrorAction SilentlyContinue
+        Format-Volume -DriveLetter $L -FileSystem $fs -NewFileSystemLabel 'FORMATEADO' -Force -Confirm:$false | Out-Null
+        Dismount-DiscoPrueba -Ruta $vhd; Mount-DiscoPrueba -Ruta $vhd -Letra $L
+        if (Test-Path "$($L):\Fotos y cosas") { Falla "$($fs) a fondo: el formateo no borró la carpeta." }
+        $t0 = Get-Date
+        $tall = @([McKay.Recupera]::Tallar($L, (New-Object McKay.RecFiltro), [long[]]@()))
+        Bien ("búsqueda a fondo: {0} encontrados en {1:N1} s" -f $tall.Count, ((Get-Date) - $t0).TotalSeconds)
+        foreach ($k in $reales.Keys) {
+            $m = @($tall | Where-Object { $_.Extension -eq $k -and $_.Tamano -eq $reales[$k].Length })
+            if (-not $m.Count) { $otros = @($tall | Where-Object { $_.Extension -eq $k } | ForEach-Object { $_.Tamano }) -join ','; $msg = "$($fs) a fondo: no encontró el .$k (de $($reales[$k].Length) bytes; encontró: $otros)."; if ($fs -eq 'NTFS') { Write-Host "::warning::$msg (en NTFS el formateo escribe su tabla nueva y puede pisar algo)" } else { Falla $msg }; continue }
+            $dest = Join-Path $salida "fondo-$fs.$k"
+            Remove-Item $dest -Force -ErrorAction SilentlyContinue
+            [void][McKay.Recupera]::Copiar($m[0], $dest)
+            if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($dest)) -ne [Convert]::ToBase64String($reales[$k])) { Falla "$($fs) a fondo: el .$k recuperado no es idéntico." } else { Bien ".$k encontrado por su contenido, idéntico" }
+        }
+        $f2 = New-Object McKay.RecFiltro; $f2.Extensiones = [string[]]@('jpg', 'png')
+        $s2 = @([McKay.Recupera]::Tallar($L, $f2, [long[]]@()))
+        if (@($s2 | Where-Object { $_.Extension -notin 'jpg', 'png' }).Count) { Falla "$($fs) a fondo: el filtro por tipo dejó pasar otros tipos." } else { Bien 'filtro por tipo en la búsqueda a fondo' }
+    }
+    catch { Falla "$($fs) a fondo: $($_.Exception.Message) | $("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- ')" }
+    finally { Remove-DiscoPrueba -Ruta $vhd }
+}
+
 # ===================== El módulo completo (lo que usa la ventana) =====================
 Write-Host '== Módulo Recuperar archivos'
 $mod = Join-Path $raiz 'app\modules\Recuperar.ps1'
@@ -279,6 +344,22 @@ try {
         if ($hayCopia) { if ($hechos -notcontains 'Solo en copia.png') { Falla 'Módulo: falta lo de la copia de Windows.' } elseif ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $carp.FullName 'Solo en copia.png'))) -ne [Convert]::ToBase64String($orig['Solo en copia.png'])) { Falla 'Módulo: lo de la copia de Windows no es idéntico.' } else { Bien 'copia de Windows recuperada idéntica' } }
         if (@($s.Resumen.Avisos).Count) { Falla "Módulo: avisos al recuperar: $(@($s.Resumen.Avisos) -join ' | ')" }
     }
+    # 3b. Historial de archivos de Windows (copia en un disco externo)
+    $u = $env:USERNAME
+    $dHis = "$($L):\FileHistory\$u\MIPC\Data\$($escritorio.Substring(0, 1))$($escritorio.Substring(2))"
+    New-Item -ItemType Directory $dHis -Force | Out-Null
+    $bHis = New-Contenido -Ext dwg -Tamano 90000 -Semilla 9
+    [IO.File]::WriteAllBytes((Join-Path $dHis 'Plano viejo (2026_12_10 14_00_00 UTC).dwg'), $bHis)
+    [IO.File]::WriteAllBytes((Join-Path $dHis 'Plano viejo (2026_12_01 10_00_00 UTC).dwg'), (New-Contenido -Ext dwg -Tamano 80000 -Semilla 8))
+    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids (@('tipo:planos', 'cuando:nose', 'donde:escritorio', "disco:$L", "ctx:usuario:$u") + $ctx) -Sync $s
+    $iHis = @($s.Items | Where-Object { $_.Id -like 'historial|*' })
+    if ($iHis.Count -ne 1 -or $iHis[0].Titulo -ne 'Plano viejo.dwg') { Falla "Módulo: el Historial de archivos dio $($iHis.Count) ($(@($iHis | ForEach-Object { $_.Titulo }) -join ', '))." }
+    else {
+        $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iHis[0].Id, "destino:$destino") -Sync $s
+        $hecho = @(Get-ChildItem $destino -Recurse -File -Filter 'Plano viejo.dwg' | Sort-Object LastWriteTime -Descending)[0]
+        if (-not $hecho -or [Convert]::ToBase64String([IO.File]::ReadAllBytes($hecho.FullName)) -ne [Convert]::ToBase64String($bHis)) { Falla 'Módulo: el Historial de archivos no recuperó la versión más nueva con su nombre original.' } else { Bien 'Historial de archivos: la versión más nueva, con su nombre original' }
+    }
+
     # 4. Nunca en el mismo disco
     $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iRec.Id, "destino:$($L):\") -Sync $s
     if (-not @($s.Resumen.Avisos | Where-Object { $_ -match 'mismo disco' }).Count) { Falla 'Módulo: dejó guardar en el mismo disco.' } else { Bien 'no deja guardar en el mismo disco' }
@@ -289,6 +370,30 @@ finally {
     try { Get-WmiObject Win32_ShadowCopy | Where-Object { $_.VolumeName -and (Get-WmiObject Win32_Volume | Where-Object { $_.DriveLetter -eq "$($L):" }).DeviceID -eq $_.VolumeName } | ForEach-Object { $_.Delete() } } catch {}
     Remove-DiscoPrueba -Ruta $vhd
 }
+
+# ===================== El módulo con la búsqueda a fondo (pendrive formateado) =====================
+Write-Host '== Módulo: búsqueda a fondo en un pendrive formateado'
+$vhd = Join-Path $env:TEMP 'mckay-modulo-fondo.vhd'
+try {
+    $L = New-DiscoPrueba -Ruta $vhd -Formato FAT32 -TamanoMB 200 -Etiqueta 'PENDRIVE'
+    foreach ($k in 'jpg', 'pdf', 'docx') { [IO.File]::WriteAllBytes("$($L):\archivo.$k", $reales[$k]) }
+    Format-Volume -DriveLetter $L -FileSystem FAT32 -Force -Confirm:$false | Out-Null
+    Dismount-DiscoPrueba -Ruta $vhd; Mount-DiscoPrueba -Ruta $vhd -Letra $L
+    $s = Nuevo-Sync; & $mod -Modo Analizar -Ids @('tipo:todo', 'cuando:nose', 'donde:nose', "disco:$L", 'opc:profundo') -Sync $s
+    $fondo = @($s.Items | Where-Object { $_.Grupo -eq 'Encontrados por su contenido (sin el nombre original)' })
+    Write-Host "         $(@($fondo | ForEach-Object { $_.Titulo }) -join ' · ')"
+    if ($fondo.Count -lt 3) { Falla "Módulo a fondo: encontró $($fondo.Count) (esperaba 3)." }
+    else {
+        Remove-Item $destino -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $destino -Force | Out-Null
+        $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids (@($fondo | ForEach-Object { $_.Id }) + "destino:$destino") -Sync $s
+        foreach ($k in 'jpg', 'pdf', 'docx') {
+            $h = @(Get-ChildItem $destino -Recurse -File -Filter "*.$k")[0]
+            if (-not $h -or [Convert]::ToBase64String([IO.File]::ReadAllBytes($h.FullName)) -ne [Convert]::ToBase64String($reales[$k])) { Falla "Módulo a fondo: el .$k no salió idéntico." } else { Bien "módulo a fondo: $($h.Name) idéntico" }
+        }
+    }
+}
+catch { Falla "Módulo a fondo: $($_.Exception.Message) | $("$($_.ScriptStackTrace)" -replace "`r?`n", ' <- ')" }
+finally { Remove-DiscoPrueba -Ruta $vhd }
 
 Write-Host "Fallas: $script:fallas"
 exit $script:fallas

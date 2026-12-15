@@ -166,7 +166,7 @@ function Get-CarpetasUsuario {
 
 # Datos de la persona que usa la app, para pasarle a "Recuperar archivos" cuando corre con permisos
 function Get-ContextoRecuperar {
-    $l = @("ctx:sid:$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)", "ctx:temp:$env:TEMP", "ctx:appdata:$env:APPDATA", "ctx:local:$env:LOCALAPPDATA")
+    $l = @("ctx:sid:$([Security.Principal.WindowsIdentity]::GetCurrent().User.Value)", "ctx:usuario:$env:USERNAME", "ctx:temp:$env:TEMP", "ctx:appdata:$env:APPDATA", "ctx:local:$env:LOCALAPPDATA")
     $cu = Get-CarpetasUsuario
     foreach ($k in $cu.Keys) { foreach ($r in @($cu[$k][1])) { if ($r) { $l += "ctx:carpeta:$($k):$r" } } }
     $l

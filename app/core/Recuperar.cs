@@ -74,6 +74,12 @@ namespace McKay
 
         public RecLector(string unidad)
         {
+            if (Recupera.ImagenDisco != null)
+            {
+                fs = new FileStream(Recupera.ImagenDisco, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                Largo = fs.Length;
+                return;
+            }
             SafeFileHandle h = CreateFile(@"\\.\" + unidad + ":", 0x80000000, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (h.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
             fs = new FileStream(h, FileAccess.Read, 4096, false);
@@ -111,6 +117,8 @@ namespace McKay
     {
         public static volatile int Progreso;     // 0 a 100, para la barra
         public static volatile bool Cancelar;
+        // Solo para pruebas: leer una imagen de disco (archivo) en vez de una unidad. En la app siempre es null.
+        public static string ImagenDisco;
 
         static ushort U16(byte[] b, int p) { return BitConverter.ToUInt16(b, p); }
         static uint U32(byte[] b, int p) { return BitConverter.ToUInt32(b, p); }
@@ -182,6 +190,11 @@ namespace McKay
                 if (p[0] == "ntfs") a = new RecNtfs(L, boot, unidad).Uno(long.Parse(p[1]));
                 else if (p[0] == "fat") a = new RecFat(L, boot, unidad).Uno(uint.Parse(p[1]), long.Parse(p[2]));
                 else if (p[0] == "exfat") a = new RecExFat(L, boot, unidad).Uno(uint.Parse(p[1]), long.Parse(p[2]), p[3] == "1");
+                else if (p[0] == "tallado")
+                {
+                    a = new RecArchivo { Unidad = unidad, Tamano = long.Parse(p[2]), Recuperable = 100, Clave = clave };
+                    a.Tramos.Add(new RecTramo { Inicio = long.Parse(p[1]), Largo = a.Tamano });
+                }
                 else throw new ArgumentException("Clave desconocida: " + clave);
                 if (a == null) throw new InvalidOperationException("El archivo ya no figura en el disco (se volvió a usar ese lugar).");
                 return a;
@@ -341,6 +354,311 @@ namespace McKay
             return true;
         }
 
+        // ===================== Búsqueda a fondo (por contenido) =====================
+        // Recorre SOLO el espacio libre del disco buscando el comienzo de cada tipo de archivo, en el borde de
+        // cada cluster (los archivos siempre empiezan ahí), y mide dónde termina leyendo su estructura.
+        // Sirve aunque ya no quede el nombre, incluso en un disco formateado. Idea de Foremost (dominio
+        // público) y Scalpel; la forma de medir cada tipo es propia. 'excluir': comienzos ya encontrados con nombre.
+        public static List<RecArchivo> Tallar(string unidad, RecFiltro f, long[] excluir)
+        {
+            Progreso = 0; Cancelar = false;
+            if (f == null) f = new RecFiltro();
+            HashSet<long> ex = new HashSet<long>(excluir ?? new long[0]);
+            List<RecArchivo> res = new List<RecArchivo>();
+            using (RecLector L = new RecLector(unidad))
+            {
+                byte[] boot = L.Leer(0, 512);
+                string fs = SistemaDe(boot);
+                IRecMapa m;
+                if (fs == "NTFS") m = new RecNtfs(L, boot, unidad);
+                else if (fs == "FAT32") m = new RecFat(L, boot, unidad);
+                else if (fs == "exFAT") m = new RecExFat(L, boot, unidad);
+                else throw new NotSupportedException("Este disco usa un formato que no se puede revisar.");
+                long cl = m.TamCluster;
+                int porBloque = (int)Math.Max(1, (4L << 20) / cl);
+                byte[] buf = new byte[porBloque * cl];
+                long c = m.Primero, saltar = 0, total = Math.Max(1, m.Ultimo - m.Primero + 1);
+                while (c <= m.Ultimo && !Cancelar && res.Count < f.Maximo)
+                {
+                    if (!m.LibreC(c)) { c++; continue; }
+                    long e = c;
+                    while (e <= m.Ultimo && e - c < porBloque && m.LibreC(e)) e++;
+                    int cant = (int)(e - c);
+                    L.Leer(m.PosCluster(c), buf, 0, (int)(cant * cl));
+                    for (int k = 0; k < cant; k++)
+                    {
+                        if (c + k < saltar) continue;
+                        string tipo = Firma(buf, (int)(k * cl), (int)Math.Min(64, cl));
+                        if (tipo == null) continue;
+                        long inicio = m.PosCluster(c + k);
+                        if (ex.Contains(inicio)) continue;
+                        string ext; bool exacto;
+                        long largo = Medir(L, m, c + k, tipo, out ext, out exacto);
+                        if (largo <= 0) continue;
+                        saltar = c + k + (largo + cl - 1) / cl;
+                        RecArchivo a = new RecArchivo { Sistema = fs, Unidad = unidad, Nombre = "recuperado." + ext, Tamano = largo, Carpeta = "", Clave = "tallado:" + inicio + ":" + largo };
+                        a.Tramos.Add(new RecTramo { Inicio = inicio, Largo = largo });
+                        if (f.Extensiones != null && f.Extensiones.Length > 0 && Array.IndexOf(f.Extensiones, ext) < 0) continue;
+                        if (largo < Math.Max(1, f.TamanoMin)) continue;
+                        if (exacto) { a.Recuperable = 100; a.Estado = "sano"; }
+                        else { a.Recuperable = 50; a.Estado = "sano"; a.Motivo = "Se encontró el comienzo, pero el final no se puede saber con exactitud: puede traer datos de más al final. Si AutoCAD avisa algo, abrilo con el comando RECUPERAR (RECOVER)."; }
+                        if (ext == "jpg") a.Fecha = FechaExif(L, inicio, largo);
+                        res.Add(a);
+                        if (res.Count >= f.Maximo) break;
+                    }
+                    c = Math.Max(e, saltar);
+                    Progreso = (int)(99 * (c - m.Primero) / total);
+                }
+            }
+            Progreso = 100;
+            return res;
+        }
+
+        // ¿Con qué tipo de archivo empieza este cluster?
+        static string Firma(byte[] b, int o, int n)
+        {
+            if (n < 16) return null;
+            if (b[o] == 0xFF && b[o + 1] == 0xD8 && b[o + 2] == 0xFF) return "jpg";
+            if (b[o] == 0x89 && b[o + 1] == 0x50 && b[o + 2] == 0x4E && b[o + 3] == 0x47 && b[o + 4] == 0x0D && b[o + 5] == 0x0A) return "png";
+            if (b[o] == 'G' && b[o + 1] == 'I' && b[o + 2] == 'F' && b[o + 3] == '8' && (b[o + 4] == '7' || b[o + 4] == '9') && b[o + 5] == 'a') return "gif";
+            if (b[o] == 'B' && b[o + 1] == 'M' && b[o + 6] == 0 && b[o + 7] == 0 && b[o + 8] == 0 && b[o + 9] == 0 && (b[o + 14] == 40 || b[o + 14] == 108 || b[o + 14] == 124) && b[o + 15] == 0) return "bmp";
+            if (b[o] == 'R' && b[o + 1] == 'I' && b[o + 2] == 'F' && b[o + 3] == 'F') return "riff";
+            if (b[o] == '%' && b[o + 1] == 'P' && b[o + 2] == 'D' && b[o + 3] == 'F' && b[o + 4] == '-') return "pdf";
+            if (b[o] == 'P' && b[o + 1] == 'K' && b[o + 2] == 3 && b[o + 3] == 4) return "zip";
+            if (b[o + 4] == 'f' && b[o + 5] == 't' && b[o + 6] == 'y' && b[o + 7] == 'p') return "mp4";
+            if (b[o] == 'A' && b[o + 1] == 'C' && b[o + 2] == '1' && b[o + 3] >= '0' && b[o + 3] <= '9' && b[o + 4] >= '0' && b[o + 4] <= '9' && b[o + 5] >= '0' && b[o + 5] <= '9') return "dwg";
+            return null;
+        }
+
+        // Lectura en orden desde un punto del disco, con un límite
+        class Flujo
+        {
+            RecLector L; long ini; public long Max;
+            byte[] v = new byte[1 << 20]; long vIni = -1; int vLen;
+            public Flujo(RecLector l, long inicio, long max) { L = l; ini = inicio; Max = max; }
+            public int B(long i)
+            {
+                if (i < 0 || i >= Max) return -1;
+                if (vIni < 0 || i < vIni || i >= vIni + vLen)
+                {
+                    vIni = i & ~4095L;
+                    vLen = (int)Math.Min(v.Length, Max - vIni);
+                    try { L.Leer(ini + vIni, v, 0, vLen); } catch { return -1; }
+                }
+                return v[i - vIni];
+            }
+            public long Be32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if ((a | b | c | d) < 0) return -1; return ((long)a << 24) | ((long)b << 16) | ((long)c << 8) | (long)d; }
+            public long Le32(long i) { int a = B(i), b = B(i + 1), c = B(i + 2), d = B(i + 3); if ((a | b | c | d) < 0) return -1; return ((long)d << 24) | ((long)c << 16) | ((long)b << 8) | (long)a; }
+            public int Le16(long i) { int a = B(i), b = B(i + 1); if ((a | b) < 0) return -1; return a | (b << 8); }
+            public string Txt(long i, int n) { StringBuilder s = new StringBuilder(); for (int k = 0; k < n; k++) { int x = B(i + k); if (x < 0) return ""; s.Append((char)x); } return s.ToString(); }
+            public long Buscar(byte[] p, long desde, long hasta)
+            {
+                for (long i = desde; i + p.Length <= Math.Min(hasta, Max); i++)
+                {
+                    if (B(i) != p[0]) continue;
+                    bool ok = true;
+                    for (int k = 1; k < p.Length; k++) if (B(i + k) != p[k]) { ok = false; break; }
+                    if (ok) return i;
+                }
+                return -1;
+            }
+        }
+
+        // ¿Cuánto mide el archivo que empieza en el cluster c? (-1 si no es válido)
+        static long Medir(RecLector L, IRecMapa m, long c, string tipo, out string ext, out bool exacto)
+        {
+            ext = tipo; exacto = true;
+            long inicio = m.PosCluster(c);
+            long[] maximos = { 60L << 20, 4L << 30, 300L << 20 };
+            Flujo F = new Flujo(L, inicio, tipo == "mp4" || tipo == "riff" ? maximos[1] : tipo == "zip" ? (1L << 30) : tipo == "pdf" || tipo == "dwg" ? maximos[2] : maximos[0]);
+            try
+            {
+                switch (tipo)
+                {
+                    case "jpg": return MedirJpg(F);
+                    case "png":
+                    {
+                        long p = 8;
+                        while (true)
+                        {
+                            long len = F.Be32(p); if (len < 0 || len > F.Max) return -1;
+                            string t = F.Txt(p + 4, 4);
+                            foreach (char ch in t) if (!char.IsLetter(ch)) return -1;
+                            p += 12 + len;
+                            if (t == "IEND") return p;
+                            if (p > F.Max) return -1;
+                        }
+                    }
+                    case "gif": return MedirGif(F);
+                    case "bmp":
+                    {
+                        long t = F.Le32(2);
+                        return t >= 54 && t <= F.Max ? t : -1;
+                    }
+                    case "riff":
+                    {
+                        long t = F.Le32(4); string k = F.Txt(8, 4);
+                        if (k == "WAVE") ext = "wav"; else if (k == "AVI ") ext = "avi"; else if (k == "WEBP") ext = "webp"; else return -1;
+                        return t > 4 && t + 8 <= F.Max ? t + 8 : -1;
+                    }
+                    case "pdf":
+                    {
+                        byte[] fin = Encoding.ASCII.GetBytes("%%EOF"), otro = Encoding.ASCII.GetBytes("%PDF-");
+                        long q = F.Buscar(fin, 5, F.Max);
+                        if (q < 0) return -1;
+                        // Puede haber más de un %%EOF (PDF actualizados): se sigue mientras aparezcan cerca y sin otro PDF en el medio
+                        while (true)
+                        {
+                            long sig = F.Buscar(fin, q + 5, q + 5 + (256 << 10));
+                            if (sig < 0) break;
+                            long otroPdf = F.Buscar(otro, q + 5, sig);
+                            if (otroPdf >= 0) break;
+                            q = sig;
+                        }
+                        long e = q + 5;
+                        if (F.B(e) == '\r') e++;
+                        if (F.B(e) == '\n') e++;
+                        return e;
+                    }
+                    case "zip":
+                    {
+                        string cab = F.Txt(0, (int)Math.Min(65536, F.Max));
+                        if (cab.Contains("[Content_Types].xml")) ext = cab.Contains("word/") ? "docx" : cab.Contains("xl/") ? "xlsx" : cab.Contains("ppt/") ? "pptx" : "zip";
+                        else if (cab.Contains("mimetypeapplication/vnd.oasis.opendocument.text")) ext = "odt";
+                        else if (cab.Contains("mimetypeapplication/vnd.oasis.opendocument.spreadsheet")) ext = "ods";
+                        else ext = "zip";
+                        byte[] eocd = { 0x50, 0x4B, 0x05, 0x06 };
+                        long q = 4;
+                        while (true)
+                        {
+                            q = F.Buscar(eocd, q, F.Max);
+                            if (q < 0) return -1;
+                            long tam = F.Le32(q + 12), off = F.Le32(q + 16); int com = F.Le16(q + 20);
+                            if (tam >= 0 && off >= 0 && com >= 0 && off + tam == q) return q + 22 + com;
+                            q++;
+                        }
+                    }
+                    case "mp4":
+                    {
+                        string marca = F.Txt(8, 4);
+                        if (marca == "qt  ") ext = "mov"; else if (marca.StartsWith("3g")) ext = "3gp"; else if (marca == "M4A ") ext = "m4a";
+                        else if (marca == "heic" || marca == "heix" || marca == "mif1" || marca == "msf1") ext = "heic"; else ext = "mp4";
+                        string[] validas = { "ftyp", "moov", "mdat", "free", "skip", "wide", "uuid", "meta", "pdin", "moof", "mfra", "styp", "sidx", "iinf", "iloc", "pitm", "iprp", "idat", "iref" };
+                        long p = 0; bool moov = false, mdat = false, meta = false;
+                        while (p < F.Max)
+                        {
+                            long size = F.Be32(p); string t = F.Txt(p + 4, 4);
+                            if (size < 0 || Array.IndexOf(validas, t) < 0) break;
+                            if (size == 1) { long hi = F.Be32(p + 8), lo = F.Be32(p + 12); if (hi < 0 || lo < 0) break; size = (hi << 32) | lo; }
+                            if (size < 8) break;
+                            if (t == "moov") moov = true; if (t == "mdat") mdat = true; if (t == "meta") meta = true;
+                            p += size;
+                        }
+                        if (p > F.Max || p <= 0) return -1;
+                        return (moov && mdat) || (ext == "heic" && meta && mdat) ? p : -1;
+                    }
+                    case "dwg":
+                    {
+                        // Un plano no dice cuánto mide: se toma hasta donde termina el espacio libre o empieza otro archivo
+                        exacto = false;
+                        long cl = m.TamCluster, n = 1, tope = F.Max / cl;
+                        byte[] b = new byte[64];
+                        while (n < tope && m.LibreC(c + n))
+                        {
+                            L.Leer(m.PosCluster(c + n), b, 0, 64);
+                            if (Firma(b, 0, 64) != null) break;
+                            bool ceros = true; for (int i = 0; i < 64; i++) if (b[i] != 0) { ceros = false; break; }
+                            if (ceros) break;
+                            n++;
+                        }
+                        // Lo que sobra al final del último cluster suele ser ceros: se saca
+                        long fin = n * cl;
+                        byte[] ult = new byte[cl];
+                        L.Leer(m.PosCluster(c + n - 1), ult, 0, (int)cl);
+                        int z = (int)cl;
+                        while (z > 0 && ult[z - 1] == 0) z--;
+                        return fin - (cl - z);
+                    }
+                }
+            }
+            catch { return -1; }
+            return -1;
+        }
+
+        static long MedirJpg(Flujo F)
+        {
+            long p = 2;
+            while (p < F.Max)
+            {
+                if (F.B(p) != 0xFF) return -1;
+                int mk = F.B(p + 1);
+                while (mk == 0xFF) { p++; mk = F.B(p + 1); }
+                if (mk < 0) return -1;
+                if (mk == 0xD9) return p + 2;
+                if (mk == 0x01 || (mk >= 0xD0 && mk <= 0xD7)) { p += 2; continue; }
+                int a = F.B(p + 2), b = F.B(p + 3);
+                if (a < 0 || b < 0) return -1;
+                int len = (a << 8) | b;
+                if (len < 2) return -1;
+                p += 2 + len;
+                if (mk == 0xDA)
+                {
+                    // Datos de la imagen: se avanza hasta el próximo marcador de verdad
+                    while (true)
+                    {
+                        int x = F.B(p); if (x < 0) return -1;
+                        if (x == 0xFF)
+                        {
+                            int y = F.B(p + 1); if (y < 0) return -1;
+                            if (y == 0x00 || (y >= 0xD0 && y <= 0xD7)) { p += 2; continue; }
+                            if (y == 0xFF) { p++; continue; }
+                            break;
+                        }
+                        p++;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        static long MedirGif(Flujo F)
+        {
+            int pk = F.B(10); if (pk < 0) return -1;
+            long p = 13;
+            if ((pk & 0x80) != 0) p += 3L * (1 << ((pk & 7) + 1));
+            while (p < F.Max)
+            {
+                int b = F.B(p);
+                if (b == 0x3B) return p + 1;
+                if (b == 0x21) { p += 2; }
+                else if (b == 0x2C)
+                {
+                    int lp = F.B(p + 9); if (lp < 0) return -1;
+                    p += 10;
+                    if ((lp & 0x80) != 0) p += 3L * (1 << ((lp & 7) + 1));
+                    p += 1;   // tamaño mínimo del código LZW
+                }
+                else return -1;
+                while (true) { int s = F.B(p); if (s < 0) return -1; p += 1 + s; if (s == 0) break; }
+            }
+            return -1;
+        }
+
+        // Fecha en que se sacó la foto (EXIF), si la tiene: "aaaa:mm:dd hh:mm:ss"
+        static DateTime FechaExif(RecLector L, long inicio, long largo)
+        {
+            try
+            {
+                int n = (int)Math.Min(65536, largo);
+                byte[] b = L.Leer(inicio, n);
+                string s = Encoding.ASCII.GetString(b);
+                System.Text.RegularExpressions.Match mt = System.Text.RegularExpressions.Regex.Match(s, @"(19|20)\d\d:[01]\d:[0-3]\d [0-2]\d:[0-5]\d:[0-5]\d");
+                if (mt.Success) return DateTime.ParseExact(mt.Value, "yyyy:MM:dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+            }
+            catch { }
+            return DateTime.MinValue;
+        }
+
         // Datos de la papelera ($I...): ruta original, fecha de borrado y tamaño
         internal static bool LeerIndicePapelera(byte[] d, out string ruta, out DateTime fecha)
         {
@@ -385,7 +703,17 @@ namespace McKay
     }
 
     // ============================== NTFS ==============================
-    internal class RecNtfs
+    // Mapa de lugares (clusters) del disco: lo usa la búsqueda a fondo para recorrer solo el espacio libre
+    internal interface IRecMapa
+    {
+        long TamCluster { get; }
+        long Primero { get; }
+        long Ultimo { get; }
+        long PosCluster(long c);
+        bool LibreC(long c);
+    }
+
+    internal class RecNtfs : IRecMapa
     {
         RecLector L; string unidad;
         int bps; long cluster; int tamRec; long totalClusters;
@@ -566,6 +894,11 @@ namespace McKay
         }
 
         bool Ocupado(long c) { return bitmap == null || c >= (long)bitmap.Length * 8 || (bitmap[c >> 3] & (1 << (int)(c & 7))) != 0; }
+        public long TamCluster { get { return cluster; } }
+        public long Primero { get { return 0; } }
+        public long Ultimo { get { return totalClusters - 1; } }
+        public long PosCluster(long c) { return c * cluster; }
+        public bool LibreC(long c) { return !Ocupado(c); }
 
         // Arma el archivo borrado desde su registro (null si no es un archivo borrado utilizable)
         RecArchivo Armar(byte[] r, long n, out long padre, out ushort secPadre)
@@ -783,7 +1116,7 @@ namespace McKay
     }
 
     // ============================== FAT32 ==============================
-    internal class RecFat
+    internal class RecFat : IRecMapa
     {
         RecLector L; string unidad;
         long cluster, inicioDatos; uint raiz, maxCluster;
@@ -809,6 +1142,11 @@ namespace McKay
         long Pos(uint c) { return inicioDatos + (long)(c - 2) * cluster; }
         bool Libre(uint c) { return c < fat.Length && fat[c] == 0; }
         bool Valido(uint c) { return c >= 2 && c <= maxCluster; }
+        public long TamCluster { get { return cluster; } }
+        public long Primero { get { return 2; } }
+        public long Ultimo { get { return maxCluster; } }
+        public long PosCluster(long c) { return inicioDatos + (c - 2) * cluster; }
+        public bool LibreC(long c) { return c >= 2 && c <= maxCluster && Libre((uint)c); }
 
         public RecArchivo Uno(uint c, long tam)
         {
@@ -964,7 +1302,7 @@ namespace McKay
     }
 
     // ============================== exFAT ==============================
-    internal class RecExFat
+    internal class RecExFat : IRecMapa
     {
         RecLector L; string unidad;
         long cluster, inicioDatos; uint raiz, cantClusters;
@@ -1004,6 +1342,11 @@ namespace McKay
         long Pos(uint c) { return inicioDatos + (long)(c - 2) * cluster; }
         bool Valido(uint c) { return c >= 2 && c < cantClusters + 2; }
         bool Libre(uint c) { long i = c - 2; return bitmap != null && i >= 0 && (i >> 3) < bitmap.Length && (bitmap[i >> 3] & (1 << (int)(i & 7))) == 0; }
+        public long TamCluster { get { return cluster; } }
+        public long Primero { get { return 2; } }
+        public long Ultimo { get { return (long)cantClusters + 1; } }
+        public long PosCluster(long c) { return inicioDatos + (c - 2) * cluster; }
+        public bool LibreC(long c) { return c >= 2 && c <= (long)cantClusters + 1 && Libre((uint)c); }
 
         byte[] LeerCadena(uint c, long largo, bool contiguo)
         {

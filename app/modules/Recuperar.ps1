@@ -103,6 +103,7 @@ if ($Modo -eq 'Analizar' -and -not @($Ids).Count) {
         Add-Item -Id "disco:$($d.DeviceID.TrimEnd(':'))" -Grupo '¿En qué disco estaba?' -Titulo (Get-NombreDisco $d) -Detalle $libre -Marcado ($discos.Count -eq 1)
     }
     if ($discos.Count -gt 1) { Add-Item -Id 'disco:todos' -Grupo '¿En qué disco estaba?' -Titulo 'No sé: buscar en todos' -Detalle 'Revisa todos los discos, pendrives y tarjetas conectados.' -Marcado $true }
+    Add-Item -Id 'opc:profundo' -Grupo 'Opciones' -Titulo 'Búsqueda a fondo (más lenta)' -Detalle 'Además busca por el contenido en todo el espacio libre: encuentra fotos, PDF, documentos de Office, videos, audios y planos aunque ya no quede su nombre, incluso en un pendrive formateado. Los nombres originales no vuelven. Tarda según el espacio libre: un pendrive de 32 GB, unos 10 a 20 minutos.' -Marcado $false
     Add-Item -Id 'opc:sistema' -Grupo 'Opciones' -Titulo 'Incluir archivos de Windows y de programas' -Detalle 'Son muchísimos y casi nunca hacen falta. Dejalo sin marcar salvo que busques algo de esas carpetas.' -Marcado $false
     if ($Sync) { $Sync.Fase = 'Elegir' }
     Publish-Items
@@ -138,11 +139,13 @@ if ($Modo -eq 'Analizar') {
     $rutasDonde = @()
     if ($dondes.Count -and $dondes -notcontains 'nose') { foreach ($k in $dondes) { if ($cu.Contains($k)) { $rutasDonde += $cu[$k][1] } } }
     $sistema = $Ids -contains 'opc:sistema'
+    $profundo = $Ids -contains 'opc:profundo'
+    $usuario = if ($ctx.usuario) { $ctx.usuario } else { $env:USERNAME }
     $todos = Get-DiscosRecuperables
     $elegidos = @($Ids | Where-Object { $_ -like 'disco:*' } | ForEach-Object { $_.Substring(6) })
     $discos = if (-not $elegidos.Count -or $elegidos -contains 'todos') { $todos } else { @($todos | Where-Object { $elegidos -contains $_.DeviceID.TrimEnd(':') }) }
     if ($rutasDonde.Count) { $discos = @($discos | Where-Object { $d = $_.DeviceID; @($rutasDonde | Where-Object { $_ -like "$d\*" }).Count }) }
-    $total = 3 + $discos.Count
+    $total = 3 + $discos.Count * $(if ($Ids -contains 'opc:profundo') { 2 } else { 1 })
     Log ("   Tipos: {0} · Desde: {1} · Carpetas: {2} · Discos: {3}" -f $(if ($script:Ext) { $tiposElegidos -join ', ' } else { 'todos' }), $(if ($script:Desde -gt [datetime]::MinValue) { $script:Desde.ToString('dd/MM/yyyy') } else { 'sin fecha' }), $(if ($rutasDonde) { $rutasDonde -join '; ' } else { 'todas' }), (@($discos | ForEach-Object { $_.DeviceID }) -join ' '))
     $vistos = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 
@@ -244,6 +247,36 @@ if ($Modo -eq 'Analizar') {
     Close-Sombras
     Log "   En copias de Windows: $nVer ($($copiasWin.Count) copias revisadas)"
 
+    # --- 3b. Historial de archivos de Windows (copia de seguridad en un disco externo, si la persona la activó)
+    # Guarda "X:\FileHistory\usuario\PC\Data\C\Users\...\Nombre (2026_12_10 14_00_00 UTC).ext"
+    $nHis = 0; $porOriginal = @{}
+    foreach ($d in $todos) {
+        foreach ($data in @(Invoke-SinCorte { Get-ChildItem -LiteralPath "$($d.DeviceID)\FileHistory\$usuario" -Directory -ErrorAction Stop | ForEach-Object { Join-Path $_.FullName 'Data' } | Where-Object { Test-Path -LiteralPath $_ } })) {
+            $bases = if ($rutasDonde.Count) { $rutasDonde } else { @($cu.Values | ForEach-Object { $_[1] }) }
+            foreach ($b in ($bases | Where-Object { $_ -match '^[A-Za-z]:\\' } | Select-Object -Unique)) {
+                $enCopia = Join-Path $data ($b.Substring(0, 1) + $b.Substring(2))
+                if (-not (Test-Path -LiteralPath $enCopia)) { continue }
+                foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $enCopia -Recurse -Force -File -ErrorAction SilentlyContinue | Select-Object -First 30000 })) {
+                    if ($f.Name -notmatch '^(.*) \((\d{4})_(\d\d)_(\d\d) (\d\d)_(\d\d)_(\d\d) UTC\)(\.[^.]*)?$') { continue }
+                    $orig = $matches[1] + $matches[8]
+                    $fechaCopia = try { [datetime]::new([int]$matches[2], [int]$matches[3], [int]$matches[4], [int]$matches[5], [int]$matches[6], [int]$matches[7], [DateTimeKind]::Utc).ToLocalTime() } catch { $f.LastWriteTime }
+                    $rel = $f.DirectoryName.Substring($data.Length + 1)
+                    $original = $rel.Substring(0, 1) + ':' + $rel.Substring(1) + '\' + $orig
+                    if (Test-Path -LiteralPath $original) { continue }        # sigue estando
+                    if ($vistos.Contains($original)) { continue }
+                    if (-not (Test-FiltroArchivo $orig $fechaCopia $f.Length)) { continue }
+                    if ($porOriginal.ContainsKey($original) -and $porOriginal[$original].Cuando -ge $fechaCopia) { continue }
+                    $porOriginal[$original] = @{ Ruta = $f.FullName; Cuando = $fechaCopia; Nombre = $orig; Largo = $f.Length; Donde = Split-Path $original -Parent }
+                }
+            }
+        }
+    }
+    foreach ($k in $porOriginal.Keys) {
+        $h = $porOriginal[$k]; $nHis++; [void]$vistos.Add($k)
+        Add-Item -Id "historial|$($h.Ruta)|$($h.Nombre)" -Grupo 'En el Historial de archivos de Windows' -Titulo $h.Nombre -Detalle ("Estaba en {0}. Windows guardó una copia el {1}: se recupera como estaba ese día." -f $h.Donde, (Format-FechaRec $h.Cuando)) -Tamano (Format-Tamano $h.Largo) -Marcado $false -Fecha ([long]$h.Cuando.ToString('yyyyMMdd'))
+    }
+    Log "   En el Historial de archivos: $nHis"
+
     # --- 4. En el disco: archivos borrados que todavía figuran
     $nRec = 0; $nParte = 0; $nNo = 0
     $ssd = @{}
@@ -283,12 +316,38 @@ if ($Modo -eq 'Analizar') {
                 Add-Item -Id "info:no|$l|$($a.Clave)" -Grupo 'Borrados que ya no se pueden recuperar' -Titulo $a.Nombre -Detalle "Estaba en $donde. $fecha $($a.Motivo)".Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $orden -Oculto $true
             }
         }
+        # --- 5. Búsqueda a fondo: por el contenido, en el espacio libre (si la persona la eligió)
+        if ($profundo) {
+            Paso "Búsqueda a fondo en $(Get-NombreDisco $d) (puede tardar)" $total
+            $excluir = [long[]]@($res | Where-Object { $_.Recuperable -gt 0 -and $_.Tramos.Count } | ForEach-Object { $_.Tramos[0].Inicio })
+            $trabajo = [powershell]::Create()
+            [void]$trabajo.AddScript({ param($u, $fi, $ex) [McKay.Recupera]::Tallar($u, $fi, $ex) }).AddArgument($l).AddArgument($f).AddArgument($excluir)
+            $h = $trabajo.BeginInvoke()
+            while (-not $h.IsCompleted) {
+                Start-Sleep -Milliseconds 700
+                if ($Sync) { $Sync.Estado = "Búsqueda a fondo en $($d.DeviceID): $([McKay.Recupera]::Progreso) %"; if ($Sync.Cancelado) { [McKay.Recupera]::Cancelar = $true } }
+            }
+            $tall = @()
+            try { $tall = @($trabajo.EndInvoke($h)) } catch { Add-Aviso "La búsqueda a fondo en $($d.DeviceID) no pudo terminar: $($_.Exception.Message)" 'Buscar' }
+            $trabajo.Dispose()
+            $nombresTipo = @{ jpg = 'Foto'; heic = 'Foto'; png = 'Imagen'; gif = 'Imagen'; bmp = 'Imagen'; webp = 'Imagen'; pdf = 'PDF'; docx = 'Documento de Word'; xlsx = 'Planilla de Excel'; pptx = 'Presentación de PowerPoint'; odt = 'Documento'; ods = 'Planilla'; zip = 'Comprimido'; mp4 = 'Video'; mov = 'Video'; '3gp' = 'Video'; avi = 'Video'; m4a = 'Audio'; wav = 'Audio'; dwg = 'Plano de AutoCAD' }
+            $cuenta = @{}
+            foreach ($a in $tall) {
+                $extT = $a.Extension; $tn = if ($nombresTipo.ContainsKey($extT)) { $nombresTipo[$extT] } else { 'Archivo' }
+                $cuenta[$extT] = 1 + [int]$cuenta[$extT]
+                $nom = if ($a.Fecha -gt [datetime]'1990-01-01') { "$tn del $($a.Fecha.ToString('yyyy-MM-dd HH.mm')).$extT" } else { "$tn recuperado $($cuenta[$extT]).$extT" }
+                $txt = "Encontrado por su contenido en el espacio libre de $($d.DeviceID). El nombre original no se conserva." + $(if ($a.Fecha -gt [datetime]'1990-01-01') { " La foto es del $(Format-FechaRec $a.Fecha)." } else { '' }) + " $($a.Motivo)"
+                $nRec++
+                Add-Item -Id "rec|$l|$($a.Clave)|$nom|" -Grupo 'Encontrados por su contenido (sin el nombre original)' -Titulo $nom -Detalle $txt.Trim() -Tamano (Format-Tamano $a.Tamano) -Marcado $false -Fecha $(if ($a.Fecha -gt [datetime]'1990-01-01') { [long]$a.Fecha.ToString('yyyyMMdd') } else { 0 })
+            }
+            Log "   Búsqueda a fondo en $($d.DeviceID): $($tall.Count) encontrados por su contenido"
+        }
         if ($esSsd -and $res.Count -and -not @($res | Where-Object { $_.Recuperable -gt 0 }).Count) {
             Add-Item -Id "info:ssd$l" -Grupo 'Para tener en cuenta' -Titulo "El disco $($d.DeviceID) es SSD" -Detalle 'En los discos SSD, Windows le avisa al disco cuando borrás algo y el disco lo limpia enseguida. Por eso aparecen los nombres pero ya no el contenido. Lo que sí puede servir: la papelera, las copias automáticas y las copias de Windows de arriba, o una copia en OneDrive, Google Drive, un pendrive o el correo.' -Marcado $false
         }
     }
     if ($Items.Count -eq 0) {
-        Add-Item -Id 'info:nada' -Grupo 'Resultado' -Titulo 'No se encontró nada con lo que elegiste' -Detalle 'Probá con «No sé» en la fecha, la carpeta o el tipo, o buscá en otro disco. Si estaba en OneDrive, Google Drive o el correo, mirá también su papelera en la web.' -Marcado $false
+        Add-Item -Id 'info:nada' -Grupo 'Resultado' -Titulo 'No se encontró nada con lo que elegiste' -Detalle $(if ($profundo) { 'Probá con «No sé» en la fecha, la carpeta o el tipo, o buscá en otro disco.' } else { 'Probá la «Búsqueda a fondo» (en Opciones, tocando «Buscar otra cosa»): encuentra archivos aunque ya no quede su nombre. También podés probar con «No sé» en la fecha, la carpeta o el tipo.' }) + ' Si estaba en OneDrive, Google Drive o el correo, mirá también su papelera en la web.' -Marcado $false
     }
     Add-Item -Id 'info:como' -Grupo 'Cómo seguir' -Titulo 'Marcá lo que querés y tocá «Recuperar»' -Detalle 'Te va a pedir una carpeta para guardarlo. Lo que se rescata del disco se guarda en OTRO disco o en un pendrive: si se guarda en el mismo, puede pisar justo lo que querés recuperar. Mientras tanto, conviene no instalar ni descargar nada en ese disco.' -Marcado $false
     if ($Sync) { $Sync.Fase = 'Resultados' }
@@ -330,6 +389,12 @@ foreach ($id in $lista) {
                 $nombre = if ($info) { $info.Nombre } else { Split-Path $ruta -Leaf }
                 Paso "Copiando $nombre de la papelera" $lista.Count
                 Copy-Item -LiteralPath $ruta -Destination (Get-DestinoLibre $dest $nombre) -Recurse -Force -ErrorAction Stop
+                Log "   OK $nombre"; $ok++
+            }
+            'historial' {
+                $nombre = $p[2]
+                Paso "Copiando $nombre del Historial de archivos" $lista.Count
+                Copy-Item -LiteralPath $p[1] -Destination (Get-DestinoLibre $dest $nombre) -Force -ErrorAction Stop
                 Log "   OK $nombre"; $ok++
             }
             'copia' {
