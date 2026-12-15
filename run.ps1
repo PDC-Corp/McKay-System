@@ -2,7 +2,7 @@
     MCKAY SYSTEM - instalador y lanzador de una linea
     ----------------------------------------------
     Pega esto en PowerShell o en la Terminal:
-        irm https://raw.githubusercontent.com/juancelularmotog-hash/McKay-System/main/run.ps1 | iex
+        irm https://raw.githubusercontent.com/PDC-Corp/McKay-System/main/run.ps1 | iex
 
     Que hace:
       1. Descarga la ultima version de McKay System desde GitHub.
@@ -16,7 +16,7 @@
     $ProgressPreference    = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-    $repo    = 'juancelularmotog-hash/McKay-System'
+    $repo    = 'PDC-Corp/McKay-System'
     $base    = Join-Path $env:LOCALAPPDATA 'McKaySystem'
     # Hasta la 3.0 la carpeta se llamaba TallerPC: se renombra (con tus informes e historial)
     $viejo   = Join-Path $env:LOCALAPPDATA 'TallerPC'
@@ -172,7 +172,7 @@ namespace McKayInstalador {
             DisplayIcon     = (Join-Path $destino 'McKaySystem.ico')
             InstallLocation = $base
             UninstallString = $(if ($hayExe) { "`"$exe`" --ps `"$des`"" } else { "`"$ps`" -NoProfile -ExecutionPolicy Bypass -Sta -WindowStyle Hidden -File `"$des`"" })
-            URLInfoAbout    = 'https://juancelularmotog-hash.github.io/McKay-System/'
+            URLInfoAbout    = 'https://pdc-corp.github.io/McKay-System/'
             HelpLink        = "https://github.com/$repo"
             Comments        = 'Diagnostico y mantenimiento de Windows'
             InstallDate     = (Get-Date -Format 'yyyyMMdd')

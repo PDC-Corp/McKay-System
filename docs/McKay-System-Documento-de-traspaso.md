@@ -23,12 +23,12 @@ El nombre viene del científico Rodney McKay, de la serie *Stargate Atlantis*. A
 
 | Qué | Dato |
 |---|---|
-| Repositorio (público) | https://github.com/juancelularmotog-hash/McKay-System (antes se llamaba `taller-pc`) |
-| Página web | https://juancelularmotog-hash.github.io/McKay-System/ |
-| Política de privacidad | https://juancelularmotog-hash.github.io/McKay-System/privacidad.html |
-| Descarga directa | https://github.com/juancelularmotog-hash/McKay-System/releases/latest/download/McKay-System.exe |
+| Repositorio (público) | https://github.com/PDC-Corp/McKay-System (antes se llamaba `taller-pc`) |
+| Página web | https://pdc-corp.github.io/McKay-System/ |
+| Política de privacidad | https://pdc-corp.github.io/McKay-System/privacidad.html |
+| Descarga directa | https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.exe |
 | Instalar por comando | Ver abajo |
-| Cuenta de GitHub | `juancelularmotog-hash` |
+| Cuenta de GitHub | `PDC-Corp` (antes `juancelularmotog-hash`) |
 | Microsoft Partner Center | Cuenta de desarrollador individual, nombre de editor **juangates** |
 | Identidad del paquete (Store) | Name `juangates.McKaySystem` · Publisher `CN=E1E7BD21-F030-4586-9138-F2354220F6D4` · PublisherDisplayName `juangates` |
 | Copyright | © 2026 Juan (solo "Juan", sin apellido, por decisión propia) |
@@ -37,7 +37,7 @@ El nombre viene del científico Rodney McKay, de la serie *Stargate Atlantis*. A
 Comando para instalar desde PowerShell:
 
 ```
-irm https://raw.githubusercontent.com/juancelularmotog-hash/McKay-System/main/run.ps1 | iex
+irm https://raw.githubusercontent.com/PDC-Corp/McKay-System/main/run.ps1 | iex
 ```
 
 ## 3. Reglas y decisiones del proyecto
@@ -234,8 +234,8 @@ Está pensada para convencer, siguiendo cómo venden su producto otras empresas.
 
 Pegá este mensaje al empezar, junto con este documento:
 
-> Hola. Te paso el documento de traspaso de mi proyecto McKay System, una app de mantenimiento para Windows hecha en PowerShell 5.1 + WPF. El repositorio público es github.com/juancelularmotog-hash/McKay-System. Leé todo el documento, sobre todo la sección 3 (reglas que no se negocian) y la 12 (pendientes). Escribime en español rioplatense (con "vos"). Antes de cambiar código, revisá los archivos reales del repositorio. Para publicar una versión se cambia app/version.txt en main y GitHub Actions hace el resto. No uses material de Stargate en el arte, el copyright es "© 2026 Juan" y la licencia es la Licencia Orión 1.0. Lo que quiero hacer ahora es: [escribí acá lo que necesitás].
+> Hola. Te paso el documento de traspaso de mi proyecto McKay System, una app de mantenimiento para Windows hecha en PowerShell 5.1 + WPF. El repositorio público es github.com/PDC-Corp/McKay-System. Leé todo el documento, sobre todo la sección 3 (reglas que no se negocian) y la 12 (pendientes). Escribime en español rioplatense (con "vos"). Antes de cambiar código, revisá los archivos reales del repositorio. Para publicar una versión se cambia app/version.txt en main y GitHub Actions hace el resto. No uses material de Stargate en el arte, el copyright es "© 2026 Juan" y la licencia es la Licencia Orión 1.0. Lo que quiero hacer ahora es: [escribí acá lo que necesitás].
 
-**Para trabajar con el código:** cloná el repositorio (`git clone https://github.com/juancelularmotog-hash/McKay-System`). Los archivos `.ps1` se guardan en UTF-8 con BOM y saltos de línea CRLF. `run.ps1` tiene que quedar solo en ASCII.
+**Para trabajar con el código:** cloná el repositorio (`git clone https://github.com/PDC-Corp/McKay-System`). Los archivos `.ps1` se guardan en UTF-8 con BOM y saltos de línea CRLF. `run.ps1` tiene que quedar solo en ASCII.
 
 **Guardá este documento fuera de tu cuenta de Claude:** en el repositorio (`docs/`), en tu PC y en tu correo o en la nube.

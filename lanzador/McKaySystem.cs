@@ -39,7 +39,7 @@ namespace McKay
 {
     static class Programa
     {
-        const string Repo = "juancelularmotog-hash/McKay-System";
+        const string Repo = "PDC-Corp/McKay-System";
         const string NombreExe = "McKay System.exe";
 
         static string PowerShell
@@ -285,7 +285,7 @@ namespace McKay
                         k.SetValue("DisplayIcon", ico);
                         k.SetValue("InstallLocation", baseDir);
                         k.SetValue("UninstallString", "\"" + exe + "\" --ps \"" + Path.Combine(destino, @"core\Desinstalar.ps1") + "\"");
-                        k.SetValue("URLInfoAbout", "https://juancelularmotog-hash.github.io/McKay-System/");
+                        k.SetValue("URLInfoAbout", "https://pdc-corp.github.io/McKay-System/");
                         k.SetValue("HelpLink", "https://github.com/" + Repo);
                         k.SetValue("Comments", "Diagnóstico y mantenimiento de Windows");
                         k.SetValue("InstallDate", DateTime.Now.ToString("yyyyMMdd"));

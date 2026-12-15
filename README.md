@@ -5,7 +5,7 @@
 Kit de diagnóstico y mantenimiento para Windows 10 y 11, con ventana estilo Windows 11.
 Analiza la PC, le pone un **puntaje de salud de 0 a 100** y te dice qué hacer primero, sin necesidad de subir nada a una IA.
 
-**Página:** https://juancelularmotog-hash.github.io/McKay-System/
+**Página:** https://pdc-corp.github.io/McKay-System/
 
 ![Inicio de McKay System con el color Dédalo](capturas/colores-dedalo.webp)
 
@@ -14,18 +14,18 @@ Analiza la PC, le pone un **puntaje de salud de 0 a 100** y te dice qué hacer p
 Pegá esto en PowerShell (clic derecho en Inicio > Terminal):
 
 ```powershell
-irm https://raw.githubusercontent.com/juancelularmotog-hash/McKay-System/main/run.ps1 | iex
+irm https://raw.githubusercontent.com/PDC-Corp/McKay-System/main/run.ps1 | iex
 ```
 
 No hace falta abrirlo como administrador: la app pide permisos recién cuando aplicás algo que los necesita.
 
 Descarga la última versión publicada (verificada con su huella SHA256) en `%LOCALAPPDATA%\McKaySystem\app`, crea el acceso "McKay System" (con su ícono) en el menú Inicio y en el Escritorio, la registra en Configuración > Aplicaciones (desde ahí se desinstala) y abre la app.
 
-Sin comando: descargá [McKay-System.exe](https://github.com/juancelularmotog-hash/McKay-System/releases/latest/download/McKay-System.exe) y abrilo: se instala solo. Para usarla portátil, el [ZIP](https://github.com/juancelularmotog-hash/McKay-System/releases/latest/download/McKay-System.zip) trae `app\McKay System.exe`.
+Sin comando: descargá [McKay-System.exe](https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.exe) y abrilo: se instala solo. Para usarla portátil, el [ZIP](https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.zip) trae `app\McKay System.exe`.
 
 ## Qué hace
 
-Colores: **Dédalo** (el de fábrica, gris acero de nave con luces de consola azules), **Oscuro** y **Claro**, en Acerca de › Ajustes. Las novedades de cada versión están en [`app/novedades.json`](app/novedades.json) y en [Releases](https://github.com/juancelularmotog-hash/McKay-System/releases).
+Colores: **Dédalo** (el de fábrica, gris acero de nave con luces de consola azules), **Oscuro** y **Claro**, en Acerca de › Ajustes. Las novedades de cada versión están en [`app/novedades.json`](app/novedades.json) y en [Releases](https://github.com/PDC-Corp/McKay-System/releases).
 
 | Sección | Estado | Qué hace |
 |---|---|---|

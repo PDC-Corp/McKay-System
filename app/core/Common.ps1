@@ -6,8 +6,8 @@
 
 $McKayVersion = '3.6.4'
 $McKayCopyright = '© 2026 Juan · Licencia Orión 1.0'
-$McKayRepo    = 'juancelularmotog-hash/McKay-System'
-$McKayWeb     = 'https://juancelularmotog-hash.github.io/McKay-System/'
+$McKayRepo    = 'PDC-Corp/McKay-System'
+$McKayWeb     = 'https://pdc-corp.github.io/McKay-System/'
 # Correo al que llegan los reportes de problemas (los manda la persona desde su correo)
 $McKaySoporte = 'mckaysystem.soporte@gmail.com'
 # Números como se escriben acá: 1.234 y 370,1 (para mostrar; para guardar datos se usa la invariante)

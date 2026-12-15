@@ -8,7 +8,7 @@
 
     Ventana clara con estilo Windows 11 que reúne todos los módulos.
     Se abre desde el menú Inicio o con el comando de instalación:
-        irm https://raw.githubusercontent.com/juancelularmotog-hash/McKay-System/main/run.ps1 | iex
+        irm https://raw.githubusercontent.com/PDC-Corp/McKay-System/main/run.ps1 | iex
 #>
 param([switch]$SinElevar, [switch]$Lanzado, [switch]$Prueba, [switch]$PedirPermisos)   # -Prueba: arma la ventana, prueba las pantallas sin mostrarlas y sale (lo usan las pruebas automáticas)
 

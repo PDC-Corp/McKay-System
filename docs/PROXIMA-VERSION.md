@@ -1,6 +1,6 @@
 # Próxima versión (3.6.0): preparada y sin publicar
 
-**Para la IA que lea esto:** todo el código de la 3.6.0 ya está escrito y probado en la rama `proxima-version` del repositorio `juancelularmotog-hash/McKay-System`. **No hay que programar nada nuevo para publicarla.** Leé también `docs/McKay-System-Documento-de-traspaso.md` (sobre todo las secciones 3 y 13) antes de tocar algo.
+**Para la IA que lea esto:** todo el código de la 3.6.0 ya está escrito y probado en la rama `proxima-version` del repositorio `PDC-Corp/McKay-System`. **No hay que programar nada nuevo para publicarla.** Leé también `docs/McKay-System-Documento-de-traspaso.md` (sobre todo las secciones 3 y 13) antes de tocar algo.
 
 Juan escribe en español rioplatense (con "vos") y desde el celular. Respondele corto y claro.
 
@@ -40,7 +40,7 @@ Recién cuando **Microsoft Store haya aprobado la 3.5.1**: no hay que mandar un 
 Con acceso al repositorio (por ejemplo, Claude Code):
 
 ```bash
-git clone https://github.com/juancelularmotog-hash/McKay-System
+git clone https://github.com/PDC-Corp/McKay-System
 cd McKay-System
 git fetch origin proxima-version
 git checkout main
@@ -60,7 +60,7 @@ Revisá que el flujo "Publicar" termine en verde en la pestaña Actions.
 
 **Sin acceso al repositorio** (por ejemplo, desde un chat común), Juan lo puede hacer desde el navegador:
 
-1. Entrar a https://github.com/juancelularmotog-hash/McKay-System/compare/main...proxima-version
+1. Entrar a https://github.com/PDC-Corp/McKay-System/compare/main...proxima-version
 2. Tocar **Create pull request** y después **Create pull request** de nuevo.
 3. Tocar **Merge pull request** y después **Confirm merge**.
 
@@ -68,7 +68,7 @@ Eso equivale al merge de arriba y dispara la publicación.
 
 ## Después de publicar: Microsoft Store
 
-1. En https://github.com/juancelularmotog-hash/McKay-System/releases/latest, bajar `McKay-System-para-Store.msix`.
+1. En https://github.com/PDC-Corp/McKay-System/releases/latest, bajar `McKay-System-para-Store.msix`.
 2. En Partner Center, abrir la app McKay System y tocar **Actualizar** (o crear un envío nuevo). En **Paquetes**, quitar el `.msix` viejo y subir el nuevo.
 3. En **Descripción de la Store** → **Novedades de esta versión**, pegar los cambios de la 3.6.0 que están en `app/novedades.json`, resumidos.
 4. En **Propiedades** → **Información de contacto de soporte**, poner `mckaysystem.soporte@gmail.com`.
