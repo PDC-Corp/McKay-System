@@ -1,5 +1,14 @@
 ﻿[
   {
+    "Version": "3.8.2",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Recuperar archivos encuentra mucho mejor lo borrado en pendrives y tarjetas grandes.",
+      "Cuando un archivo figura como pisado pero su comienzo sigue ahí, ahora te deja intentar recuperarlo.",
+      "Los archivos que estaban sueltos en el pendrive muestran bien dónde estaban."
+    ]
+  },
+  {
     "Version": "3.8.1",
     "Fecha": "2026-12-15",
     "Cambios": [

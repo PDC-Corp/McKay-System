@@ -2,7 +2,7 @@
 
 - **Autor y dueño del proyecto:** Juan (Buenos Aires, Argentina)
 - **Fecha de este documento:** 15 de diciembre de 2026
-- **Versión actual de la app:** 3.8.1 (publicada en GitHub el 15/12/2026). En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
+- **Versión actual de la app:** 3.8.1 (publicada en GitHub el 15/12/2026). La 3.8.2 está en la rama `rescate-fat32`. En Microsoft Store está publicada la 3.5.1; las 3.6.x se van subiendo como envíos nuevos.
 
 **Para qué sirve este documento:** guardar en un solo lugar qué es McKay System, cómo está hecho, qué decisiones se tomaron, cómo trabajamos con Claude y en qué estado quedó. Sirve para retomar el proyecto en una conversación nueva, con otra cuenta o con otra IA. La sección 13 trae un mensaje listo para pegar.
 
@@ -204,6 +204,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 | 3.6.6 | Actualizar desde la app sin que quede a medias (cambio de carpetas en un paso, se vuelve a abrir sola); último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
+| 3.8.2 | Recuperar archivos: pendrives FAT32 grandes, "se puede intentar" cuando el comienzo sigue ahí, carpeta raíz bien mostrada |
 | 3.8.1 | Recuperar archivos presenta su motor: Aurora (créditos y nota de la sección) |
 | 3.8.0 | Recuperar archivos: papelera (también vaciada), copias automáticas de AutoCAD y Office, copias de Windows y archivos borrados en NTFS, FAT32 y exFAT |
 | 3.7.0 | Menú en grupos (Revisar, Mantener, Reparar, Herramientas), Ajustes fijo abajo, guía de bienvenida, marca PDC, Ajustes y acerca de reordenado, textos nuevos para la Store y la web |
@@ -225,6 +226,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - **Listas que saltaban de golpe con la rueda:** el `ListBox` agrupado se desplazaba de a filas enteras. Se pasó a píxeles y con movimiento suave.
 - **Buzón: "No cuentas con el permiso para llamar a MailApp.sendEmail":** el permiso de Google quedó a medias (varias cuentas abiertas en Chrome mezclan la autorización). Se arregla borrando el acceso en myaccount.google.com/connections y ejecutando `probarCorreo` en una ventana de incógnito, marcando todas las casillas. Después de cambiar el código hay que publicar una **nueva versión** de la implementación. El buzón manda siempre a `DESTINO` (fijo) y devuelve el `detalle` del error.
 - **Variables de PowerShell que se pisan:** PowerShell no distingue mayúsculas de minúsculas en los nombres de variables: `$tipos` y `$Tipos`, o `$sombras` y `$script:Sombras`, son la misma. Pasó dos veces en Recuperar archivos. Usar nombres distintos de verdad. También: `@(@('a','b'))` se aplana; para una lista de una lista va `@(, @('a','b'))`.
+- **FAT32 en pendrives grandes: todo salía "ya no se puede recuperar" (3.8.0 y 3.8.1):** al borrar en FAT32, Windows pone en cero la parte alta del número del primer lugar del archivo. En discos chicos no se nota, pero en un pendrive de varios GB el archivo queda en un lugar mayor a 65.535 y el número apuntaba a otro lado (ocupado). Lo encontró Juan probando con su pendrive. Desde la 3.8.2 se prueban todas las posibilidades y se elige la que está libre y empieza como ese tipo de archivo. La prueba con discos virtuales ahora pone archivos más allá del lugar 65.536 (la versión anterior daba 0 %, la nueva los recupera idénticos).
 - **NTFS reusa enseguida el lugar en la tabla de lo recién borrado:** si después de borrar se crea otro archivo (por ejemplo, al mandar algo a la papelera), puede quedarse con el registro del borrado y se pierde su nombre. Es así en Windows; las pruebas borran primero lo de la papelera.
 - **"Optimizar no pide permisos" en algunas PCs:** Windows configurado para rechazar el pedido (o el control de cuentas apagado). Ahora se detecta y se explica cómo abrir la app como administrador.
 
