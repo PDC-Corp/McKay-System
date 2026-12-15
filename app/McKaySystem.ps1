@@ -3205,7 +3205,7 @@ $btnRepAdjuntar.Add_Click({
     $avisos = New-Object System.Collections.Generic.List[string]
     foreach ($f in $dlg.FileNames) {
         if ($script:RepAdj -contains $f) { continue }
-        if ($script:RepAdj.Count -ge $RepAdjMax) { $avisos.Add("Se sumaron los primeros $RepAdjMax: es el máximo."); break }
+        if ($script:RepAdj.Count -ge $RepAdjMax) { $avisos.Add("Se sumaron los primeros ${RepAdjMax}: es el máximo."); break }
         $r = Test-AdjuntoReporte $f
         if (-not $r.Ok) { $avisos.Add("«$($r.Nombre)»: $($r.Motivo)"); continue }
         $total = $r.Bytes; foreach ($x in $script:RepAdj) { try { $total += (Get-Item -LiteralPath $x).Length } catch {} }
