@@ -64,7 +64,12 @@ $Secciones = [ordered]@{}
 $SeccionActual = 'Equipo'
 function Seccion { param($T) $script:SeccionActual = $T; if (-not $Secciones.Contains($T)) { $Secciones[$T] = New-Object System.Collections.Generic.List[string] } }
 function Fila { param($Clave, $Valor) if ("$Valor".Trim()) { Seccion $script:SeccionActual; $Secciones[$script:SeccionActual].Add("<tr><th>$(HE $Clave)</th><td>$(HE $Valor)</td></tr>") } }
-function Limpio { param($T) ("$T" -replace '\s+', ' ').Trim() }
+function Limpio { param($T)
+    $v = ("$T" -replace '\s+', ' ').Trim()
+    # Valores de relleno que dejan algunos fabricantes: mejor no mostrar nada
+    if ($v -match '^(?i)(none|unknown|not specified|not available|n/?a|to be filled by o\.?e\.?m\.?|default string|system product name|0+)$') { return '' }
+    $v
+}
 $tablasExtra = New-Object System.Text.StringBuilder
 
 # Resumen de arriba: lo que hace falta saber para cambiar o sumar partes
@@ -251,7 +256,7 @@ foreach ($vol in @(Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.
 }
 $fisicosR = @(Get-PhysicalDisk -ErrorAction SilentlyContinue | Where-Object { "$($_.BusType)" -ne 'USB' } | Sort-Object DeviceId)
 $discosRes = @(foreach ($d in $fisicosR) {
-    $tipoR = if ("$($d.BusType)" -eq 'NVMe') { 'SSD NVMe (M.2)' } elseif ("$($d.MediaType)" -eq 'SSD') { 'SSD SATA' } elseif ("$($d.MediaType)" -eq 'HDD') { 'Disco rígido SATA' } else { "$($d.MediaType) $($d.BusType)".Trim() }
+    $tipoR = if ("$($d.BusType)" -eq 'NVMe') { 'SSD NVMe (M.2)' } elseif ("$($d.MediaType)" -eq 'SSD') { 'SSD SATA' } elseif ("$($d.MediaType)" -eq 'HDD') { 'Disco rígido SATA' } else { "Disco $($d.BusType)".Trim() }
     "{0} de {1} GB" -f $tipoR, (& $gb $d.Size)
 })
 $hayNvme = [bool](@($fisicosR | Where-Object { "$($_.BusType)" -eq 'NVMe' }).Count) -or [bool](@($ctl | Where-Object { $_ -match '(?i)nvm' }).Count)
@@ -335,14 +340,18 @@ if ('puntaje' -in $Ids) {
 
 # --- Resumen para cambiar o sumar partes ---
 Res 'Tipo de equipo' $(if ($portatil) { 'Notebook' } else { 'PC de escritorio' }) $(if ($portatil) { 'En una notebook normalmente se pueden cambiar la memoria RAM (si no está soldada), el disco, la batería y la placa Wi-Fi. El procesador y la placa de video vienen soldados.' } else { 'En una PC de escritorio se puede cambiar casi todo; lo importante es que cada parte nueva sea compatible con la placa madre.' })
-Res 'Procesador' ((@((Limpio $cpu.Name), $(if ("$($cpu.SocketDesignation)".Trim() -and -not $portatil) { "zócalo $(Limpio $cpu.SocketDesignation)" })) | Where-Object { $_ }) -join ' · ') $(if ($portatil) { '' } else { 'Para cambiarlo, el nuevo tiene que ser del mismo zócalo y estar en la lista de procesadores compatibles de tu placa (está en la página del fabricante de la placa).' })
+Res 'Procesador' ((@((Limpio $cpu.Name), $(if ((Limpio $cpu.SocketDesignation) -and -not $portatil) { "zócalo $(Limpio $cpu.SocketDesignation)" })) | Where-Object { $_ }) -join ' · ') $(if ($portatil) { '' } else { 'Para cambiarlo, el nuevo tiene que ser del mismo zócalo y estar en la lista de procesadores compatibles de tu placa (está en la página del fabricante de la placa).' })
 if (-not $portatil) { Res 'Placa madre' ((@((Limpio $bb.Manufacturer), (Limpio $bb.Product), $(if ($chipset) { "chipset $chipset" })) | Where-Object { $_ -and $_ -notmatch '(?i)^(to be filled|default string)' }) -join ' · ') 'Con este modelo buscás en la web del fabricante qué procesadores, memorias y discos acepta.' }
 if ($mods.Count) {
     $ramTxt = (@("$totalRam GB $tipoRam", $formatoRam, $(if ($velRam) { "$velRam MHz" }), "$($mods.Count) de $ranuras ranuras ocupadas", $(if ($maxGB) { "hasta $maxGB GB en total" })) | Where-Object { $_ }) -join ' · '
     $porRanura = if ($maxGB -and $ranuras) { [math]::Floor($maxGB / $ranuras) } else { 0 }
+    $queRam = ((@($tipoRam, $formatoRam) | Where-Object { $_ }) -join ' ')
     $ramNota = if ($soldada) { 'La memoria viene soldada a la placa: no se puede ampliar.' }
-        elseif ($ranuras -gt $mods.Count) { "Para sumar memoria: un módulo $tipoRam $formatoRam$(if ($porRanura) { " de hasta $porRanura GB" })$(if ($velRam) { ", idealmente de $velRam MHz como el que ya tenés" }). Si ponés uno igual al actual, anda más rápido (doble canal)." }
-        else { "No quedan ranuras libres: para tener más, hay que cambiar módulos por otros más grandes ($tipoRam $formatoRam$(if ($porRanura) { ", hasta $porRanura GB cada uno" }))." }
+        elseif ($ranuras -gt $mods.Count) { "Para sumar memoria: un módulo $(if ($queRam) { "$queRam " })$(if ($porRanura) { "de hasta $porRanura GB" })$(if ($velRam) { ", idealmente de $velRam MHz como el que ya tenés" }). Si ponés uno igual al actual, anda más rápido (doble canal)." -replace '\s+,', ',' -replace '\s{2,}', ' ' }
+        else {
+            $det = (@($queRam, $(if ($porRanura) { "hasta $porRanura GB cada uno" })) | Where-Object { $_ }) -join ', '
+            "No quedan ranuras libres: para tener más, hay que cambiar módulos por otros más grandes$(if ($det) { " ($det)" })."
+        }
     Res 'Memoria RAM' $ramTxt $ramNota
 }
 if ($discosRes.Count) {
@@ -400,7 +409,7 @@ button{font:600 14px "Segoe UI",sans-serif;background:#005fb8;color:#fff;border:
 '@
 $html = "<!DOCTYPE html><html lang=`"es`"><head><meta charset=`"utf-8`"><meta name=`"viewport`" content=`"width=device-width, initial-scale=1`"><title>Ficha técnica - $(HE $modelo)</title><style>$css</style></head><body><div class=`"w`">" +
     "<div class=`"marca`">$McKayLogoSvg McKay System</div><h1>Ficha técnica</h1><p class=`"sub`">$(HE $modelo) · generada el $(Get-Date -Format 'dd/MM/yyyy') con McKay System <button onclick=`"window.print()`">Imprimir o guardar como PDF</button></p>$resumenHtml" +
-    (($Secciones.Keys | ForEach-Object { "<h2>$(HE $_)</h2><table class=`"f`">$($Secciones[$_].ToArray() -join '')</table>" + $(if ($_ -eq 'Memoria RAM') { $ramHtml } else { '' }) }) -join '') + "$discosHtml$bateriaHtml$puntajeHtml" +
+    (($Secciones.Keys | Where-Object { $Secciones[$_].Count -or $_ -eq 'Memoria RAM' } | ForEach-Object { "<h2>$(HE $_)</h2><table class=`"f`">$($Secciones[$_].ToArray() -join '')</table>" + $(if ($_ -eq 'Memoria RAM') { $ramHtml } else { '' }) }) -join '') + "$discosHtml$bateriaHtml$puntajeHtml" +
     "<p class=`"pie`">Datos leídos directamente del equipo. La salud de discos y batería es la que informan sus propios chips.</p></div></body></html>"
 
 $dest = Join-Path $McKayDatos ('informes\Ficha_tecnica_{0:yyyy-MM-dd_HHmm}.html' -f (Get-Date))

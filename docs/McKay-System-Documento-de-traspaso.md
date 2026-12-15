@@ -63,6 +63,10 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - La app abre **sin** permisos de administrador. No se fuerza abrirla como administrador; Windows pide permiso cuando una tarea lo necesita, **una sola vez por sesión**. Si Windows no deja pedirlo (configuración de la PC), la app explica cómo abrirla con clic derecho → «Ejecutar como administrador».
 - **Reportar un problema** va directo a soporte por el buzón: el correo de la persona es opcional y solo se aceptan adjuntos PNG, JPG, .txt y .log (hasta 3, 4 MB cada uno, se revisa el contenido real). Si el buzón no responde, se abre el correo de la persona como antes.
 - La rueda del mouse mueve las listas de a unos 40 píxeles y con suavidad (nada de saltar de a filas enteras).
+- **Último análisis por sección:** si la persona se va a otra sección y vuelve, ve el último análisis con lo que había marcado. Si pasó más de 30 minutos o la PC se suspendió, no se muestra y, antes de aplicar, se pide analizar de nuevo. Nunca se aplica nada en base a un análisis viejo.
+- **Permisos en la versión de la Store:** no se usan trucos para pedir permisos (se descartó lanzar PowerShell aparte y la capacidad `allowElevation`, que la Store casi nunca aprueba). Si Windows no deja pedirlos, la app muestra una guía con dibujos para abrirla como administrador y, desde ahí, las secciones que lo necesitan muestran un aviso chico con "Ver cómo". No aparece cada vez que se abre la app.
+- **Ícono en el escritorio (Store):** se ofrece una sola vez, la primera vez que se abre; nunca se crea sin preguntar. También está en Acerca de › Ajustes. La versión de la página ya lo crea al instalar.
+- **Novedades (`app/novedades.json`):** se escriben para el usuario. Se cuenta lo que gana ("Optimizar funciona mejor en..."), no el error que había ("ya no se corta", "salían en negro"). Nada interno: GitHub, repositorio, licencias técnicas, ayudantes, registros, pruebas. Los arreglos chicos van juntos como "mejoras". Frases cortas y sin tecnicismos.
 
 **Funciones que se descartaron a propósito:** instalar apps en lote, respaldo, llevar en pendrive, antivirus de terceros, copia de programas entre PCs, más cachés estilo BleachBit, temperaturas con LibreHardwareMonitor, y "programas que no abrís hace meses".
 
@@ -107,7 +111,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 | Desinstalar a fondo | Programas, apps de la Store, juegos de Steam, componentes ocultos. Busca restos con un puntaje de confianza adaptado de Bulk Crap Uninstaller (Apache 2.0) |
 | Mantenimiento completo | Analiza seis módulos juntos y aplica solo lo recomendado |
 | Historial de cambios | Todo lo que cambió la app, con vuelta atrás (incluye volver a la versión anterior de lo actualizado) |
-| Ficha técnica | Página imprimible con el hardware, los discos y la licencia de Windows |
+| Ficha técnica | Página imprimible: arriba un resumen para cambiar o sumar partes (qué RAM comprar y cuánta entra, discos y conexiones M.2/SATA, zócalo, placa, ranuras, Wi-Fi, USB, requisitos de Windows 11) y después el detalle de cada componente. La batería solo aparece en notebooks |
 | Acerca de | Versión, ajustes (tema y nombre del saludo), Página, Privacidad, Ver licencias, "¿Algo no anduvo bien?" (reportar un problema directo a soporte, con correo opcional y capturas) |
 
 **Puntaje:** cada hallazgo resta (FALLA 30, REVISAR 12, MEJORA 4). Por categoría: `100 · e^(-penalización/70)`. Total: Hardware 30 %, Windows 25 %, Seguridad 25 %, Rendimiento 20 %. Con alguna FALLA, el total no pasa de 69.
@@ -190,6 +194,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.6.2 | Volver atrás solo desde el Historial (sacado de Optimizar y Actualizar); botón de la Store en la página |
 | 3.6.3 | Licencias dentro de la app; se eliminó `AVISOS-DE-TERCEROS.md` |
 | 3.6.4 | Licencia corta y prolija; nueva cuenta de GitHub `PDC-Corp` y página en `pdc-corp.github.io` |
+| 3.6.6 | Último análisis guardado por sección (con vencimiento); ficha técnica completa con resumen para cambiar partes; guía con dibujos para abrir como administrador; ícono en el escritorio en la versión de la Store (preguntando); novedades reescritas para el usuario |
 | 3.6.5 | Reportar directo a soporte (buzón, correo opcional, capturas); aviso para abrir como administrador cuando Windows no deja pedir permisos; arreglo de Optimizar ("Cannot bind argument to parameter 'Path'"); rueda del mouse suave; Dédalo pasa a llamarse Daedalus; página de soporte |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
