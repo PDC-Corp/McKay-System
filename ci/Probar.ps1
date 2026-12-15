@@ -121,6 +121,9 @@ try {
 catch { Write-Host "::error::Sin permisos: $($_.Exception.Message)"; $fallas++ }
 
 Write-Host "::notice::Módulos sin errores: $($okMods -join ' · ')"
+# La ficha técnica de prueba queda en el registro (en base64) para poder revisar cómo se ve
+$fichaP = if ($env:MCKAY_SIN_ABRIR_DIR) { Join-Path $env:MCKAY_SIN_ABRIR_DIR 'ficha.html' } else { '' }
+if ($fichaP -and (Test-Path -LiteralPath $fichaP)) { Write-Host ('FICHA64:' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($fichaP))) }
 Write-Host ''
 Write-Host "Total: $fallas $(if ($fallas -eq 1) { 'falla' } else { 'fallas' })"
 exit $(if ($fallas) { 1 } else { 0 })
