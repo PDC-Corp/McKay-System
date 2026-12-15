@@ -272,7 +272,7 @@ $ModNota = @{
     Reparar = 'Antes de reparar se crea un punto de restauración.'
     Drivers = 'Antes de instalar se respaldan todos tus drivers.'
     Historial = 'Todo viene desmarcado: se deshace solo lo que elijas.'
-    Recuperar = 'Solo lee el disco: lo recuperado se guarda en otro disco o en un pendrive.'
+    Recuperar = 'Motor Aurora: solo lee el disco, y lo recuperado se guarda en otro disco o en un pendrive.'
     Mantenimiento = 'Se aplica en el orden del menú, con un punto de restauración antes de empezar.'
     Espacio = 'Lo que borrás desde acá va a la papelera: si te arrepentís, lo recuperás.'
 }
@@ -1807,7 +1807,7 @@ $Xaml = @'
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,0" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,2,0,12" TextWrapping="Wrap" Text="Recuperar archivos © thewhiteninja (ntfstool), MIT · Firmas de archivos de Foremost, dominio público"/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,2,0,12" TextWrapping="Wrap" Text="Recuperar archivos funciona con el motor Aurora, basado en ntfstool © thewhiteninja (MIT) y en las firmas de archivos de Foremost (dominio público)"/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
                     <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>
