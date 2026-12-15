@@ -212,7 +212,7 @@ $ModInfo = @{
     Desinstalar = @{ T = 'Desinstalar a fondo'; S = 'Desinstalar.ps1'; D = 'Elegís programas, revisás qué se va a quitar y recién ahí se aplica: primero su propio desinstalador y después los restos que deja (carpetas y configuración). Nada se borra directo: los restos van a una carpeta de respaldo por si algo hacía falta. Incluye apps de la Microsoft Store, juegos de Steam y programas sin desinstalador. Los drivers y componentes que usan Windows u otros programas quedan ocultos (se pueden mostrar con un botón).' }
     Limpiar    = @{ T = 'Limpiar'; S = 'Limpiar.ps1'; D = 'Solo cosas de Windows, de drivers y de programas: temporales, registros viejos, volcados de errores, drivers viejos que ya no se usan, restos de instaladores de NVIDIA y AMD, caché de navegadores y de apps instaladas (Discord, Teams, Steam, Battle.net, EA, Ubisoft, Riot, Xbox, Adobe...), espacio de puntos de restauración y restos de programas desinstalados (incluidos accesos directos rotos del menú Inicio). Tus archivos (Escritorio, Documentos, Descargas, Imágenes, Videos, Música y OneDrive) tienen un candado: nunca se tocan.' }
     Reparar    = @{ T = 'Reparar Windows'; S = 'Reparar.ps1'; D = 'Herramientas oficiales de Windows en orden: punto de restauración, DISM, SFC, revisión de disco, Windows Update, red y Tienda. El análisis marca solo lo que hace falta.' }
-    Mantenimiento = @{ T = 'Mantenimiento completo'; S = 'Mantenimiento.ps1'; D = 'Analiza Seguridad, Limpiar, Actualizar, Drivers, Reparar Windows y Optimizar juntos (3 a 5 minutos) y te deja marcado solo lo recomendado. Revisás la lista, tocás Aplicar y se hace todo en orden, con punto de restauración antes de actualizar.' }
+    Mantenimiento = @{ T = 'Mantenimiento completo'; S = 'Mantenimiento.ps1'; D = 'Analiza juntos Seguridad, Actualizar, Limpiar, Optimizar (publicidad y privacidad de Windows), Reparar Windows y Drivers, en el orden del menú (3 a 5 minutos), y te deja marcado solo lo recomendado. Revisás la lista, tocás Aplicar y se hace todo en ese orden, con un punto de restauración antes de empezar.' }
     Asistente  = @{ T = '¿Qué le pasa a mi PC?'; S = 'Asistente.ps1'; D = 'Marcá lo que le pasa a la PC. El asistente hace solo los chequeos de ese problema, te explica lo que encontró y te propone arreglos, de lo más simple a lo más profundo.' }
     Red        = @{ T = 'Internet y red'; S = 'Red.ps1'; D = 'Mide la velocidad, la estabilidad y la señal del Wi-Fi, compara servidores DNS y revisa si tu canal está saturado. Tarda 1 a 2 minutos; no uses internet mientras mide. Guarda cada medición para comparar.' }
     Ficha      = @{ T = 'Ficha técnica'; S = 'Ficha.ps1'; D = 'Una página para imprimir o mandar con todo el equipo: procesador, placa madre, cada memoria RAM (marca, modelo y ranura), placa de video, pantalla, red, discos (marca, modelo, salud, desgaste y horas de uso), batería con su historial, licencia de Windows y el último puntaje. Ideal para vender o comprar una PC usada.' }
@@ -266,7 +266,7 @@ $ModNota = @{
     Reparar = 'Antes de reparar se crea un punto de restauración.'
     Drivers = 'Antes de instalar se respaldan todos tus drivers.'
     Historial = 'Todo viene desmarcado: se deshace solo lo que elijas.'
-    Mantenimiento = 'Se aplica en orden y con punto de restauración.'
+    Mantenimiento = 'Se aplica en el orden del menú, con un punto de restauración antes de empezar.'
     Espacio = 'Lo que borrás desde acá va a la papelera: si te arrepentís, lo recuperás.'
 }
 # Palabras para el buscador de arriba
@@ -2172,7 +2172,7 @@ function Get-TituloPuntaje { param([int]$v)
 
 # Qué revisa cada módulo (chips de la pantalla de inicio del módulo) y cuánto tarda
 $ModRevisa = @{
-    Mantenimiento = @(@('EA18', 'Seguridad'), @('E74D', 'Limpieza'), @('E895', 'Actualizaciones'), @('EC7A', 'Drivers'), @('E90F', 'Reparar Windows'), @('E713', 'Ajustes de Optimizar'))
+    Mantenimiento = @(@('EA18', 'Seguridad'), @('E895', 'Actualizaciones'), @('E74D', 'Limpieza'), @('E713', 'Publicidad y privacidad de Windows'), @('E90F', 'Reparar Windows'), @('EC7A', 'Drivers'))
     Rendimiento   = @(@('E770', 'Procesador'), @('E770', 'Memoria RAM'), @('EDA2', 'Disco'), @('E7F4', 'Placa de video'), @('E7E8', 'Plan de energía'), @('E946', 'Qué conviene mejorar'))
     Seguridad     = @(@('E7BA', 'Rastros de virus'), @('E77B', 'Acceso remoto y cuentas'), @('E701', 'Red y carpetas compartidas'), @('E72E', 'Escondites de virus'), @('E774', 'Navegador y Office'), @('EA18', 'Protecciones de Windows'))
     Red           = @(@('EC4A', 'Velocidad'), @('E701', 'Estabilidad (ping)'), @('E701', 'Señal y canal del Wi-Fi'), @('E774', 'DNS más rápido'))

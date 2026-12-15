@@ -2,10 +2,14 @@
 <#
     MCKAY SYSTEM - Mantenimiento completo (en un clic)
     -----------------------------------------------
-    Junta el análisis de Seguridad, Limpiar, Actualizar, Drivers, Reparar y
-    Optimizar en una sola lista, con lo recomendado ya marcado, y lo aplica en
-    el orden correcto. Reutiliza los módulos tal cual: no hace nada que cada
-    módulo no haga por su cuenta.
+    Junta el análisis de Seguridad, Actualizar, Limpiar, Optimizar, Reparar
+    Windows y Drivers (el mismo orden del menú) en una sola lista, con lo
+    recomendado ya marcado, y lo aplica en ese orden, con un punto de
+    restauración antes de empezar. Reutiliza los módulos tal cual: no hace nada
+    que cada módulo no haga por su cuenta.
+    De Optimizar solo deja marcado lo de publicidad, sugerencias y privacidad de
+    Windows; programas de inicio, apps de fondo, apps que vienen con Windows, IA,
+    Edge y efectos aparecen sin marcar (eso lo decidís vos).
     Los Ids de la lista tienen la forma "Modulo|id-del-módulo".
 #>
 [CmdletBinding()]
@@ -21,8 +25,10 @@ $AppDir = Split-Path -Parent $PSScriptRoot
 . (Join-Path $AppDir 'core\Common.ps1')
 . (Join-Path $AppDir 'core\Tareas.ps1')
 
-# Orden de ejecución: primero lo que protege, al final lo que pide reiniciar
-$Orden = @('Seguridad', 'Limpiar', 'Actualizar', 'Drivers', 'Reparar', 'Optimizar')
+# Orden (el mismo del menú): primero lo que protege; Actualizar antes de Limpiar, así se limpian
+# también los restos de las actualizaciones; Reparar antes de Drivers, porque los drivers nuevos
+# vienen de Windows Update y Reparar puede dejarlo andando
+$Orden = @('Seguridad', 'Actualizar', 'Limpiar', 'Optimizar', 'Reparar', 'Drivers')
 $Nombres = @{ Seguridad = 'Seguridad'; Limpiar = 'Limpiar'; Actualizar = 'Actualizar'; Drivers = 'Drivers'; Reparar = 'Reparar Windows'; Optimizar = 'Optimizar' }
 
 # Llama a un módulo compartiendo el log de la app; devuelve lo que el módulo dejó en $Sync
@@ -39,7 +45,7 @@ function Test-Recomendado { param([string]$Modulo, $Item, $Hermanos)
     $id = "$($Item.Id)"
     switch ($Modulo) {
         'Reparar' {
-            if ($id -eq 'restauracion') { return $false }   # Actualizar ya crea uno
+            if ($id -eq 'restauracion') { return $false }   # el mantenimiento crea uno antes de empezar
             if ($id -eq 'sfc') { return [bool](@($Hermanos | Where-Object { $_.Id -eq 'dism' -and $_.Marcado }).Count) }
             return $id -in 'dism', 'chkdsk', 'wu_reset'
         }
@@ -53,6 +59,8 @@ function Test-Recomendado { param([string]$Modulo, $Item, $Hermanos)
 
 if ($Modo -eq 'Analizar') {
     $todos = New-Object System.Collections.Generic.List[object]
+    # Antes de tocar nada: un punto de restauración para todo el mantenimiento
+    $todos.Add([pscustomobject]@{ Id = 'Mantenimiento|restauracion'; Grupo = 'Antes de empezar'; Titulo = 'Crear un punto de restauración'; Detalle = 'Si después algo no te gusta, Windows puede volver la PC a como estaba antes del mantenimiento.'; Tamano = ''; Marcado = $true; Url = '' })
     $i = 0
     foreach ($m in $Orden) {
         $i++
@@ -62,6 +70,7 @@ if ($Modo -eq 'Analizar') {
         $lista = @($r.Items)
         foreach ($it in $lista) {
             if ($it.Url -or "$($it.Id)" -like 'info:*') { continue }   # links e información quedan en cada módulo
+            if ($m -eq 'Reparar' -and "$($it.Id)" -eq 'restauracion') { continue }   # ya está arriba, para todo el mantenimiento
             $todos.Add([pscustomobject]@{
                 Id = "$m|$($it.Id)"; Grupo = "$($Nombres[$m]) · $($it.Grupo)"; Titulo = $it.Titulo; Detalle = $it.Detalle
                 Tamano = $it.Tamano; Marcado = (Test-Recomendado $m $it $lista); Url = ''
@@ -76,6 +85,11 @@ if ($Modo -eq 'Analizar') {
 # ===================== EJECUTAR =====================
 $resumenes = New-Object System.Collections.Generic.List[string]
 $reinicio = $false
+if ('Mantenimiento|restauracion' -in $Ids) {
+    Log ''
+    Log '==== Punto de restauración ====' 'Cyan'
+    if (New-PuntoRestauracion 'McKay System - antes del mantenimiento') { $resumenes.Add('Punto de restauración: listo.') } else { $resumenes.Add('Punto de restauración: no se pudo crear.') }
+}
 foreach ($m in $Orden) {
     $mios = @($Ids | Where-Object { $_ -like "$m|*" } | ForEach-Object { $_.Substring($m.Length + 1) })
     if (-not $mios.Count) { continue }

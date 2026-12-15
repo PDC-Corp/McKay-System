@@ -109,7 +109,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 | Qué ocupa el disco | Resumen en palabras simples; lo que se borra desde ahí va a la papelera |
 | Optimizar | Arranque, inicio, tareas, actualizadores de fondo, apps preinstaladas, IA de Windows, publicidad, privacidad, efectos. Se deshace desde el Historial |
 | Desinstalar a fondo | Programas, apps de la Store, juegos de Steam, componentes ocultos. Busca restos con un puntaje de confianza adaptado de Bulk Crap Uninstaller (Apache 2.0) |
-| Mantenimiento completo | Analiza seis módulos juntos y aplica solo lo recomendado |
+| Mantenimiento completo | Punto de restauración y después Seguridad, Actualizar, Limpiar, Optimizar, Reparar Windows y Drivers, en el orden del menú. Deja marcado solo lo recomendado: de Optimizar, solo publicidad, sugerencias y privacidad de Windows (inicio, apps de fondo, apps de Windows, IA, Edge y efectos van sin marcar); de Limpiar, todo menos restos de programas; de Actualizar, todo menos quitar o volver atrás; de Reparar, DISM, SFC, chkdsk y Windows Update |
 | Historial de cambios | Todo lo que cambió la app, con vuelta atrás (incluye volver a la versión anterior de lo actualizado) |
 | Ficha técnica | Página imprimible: arriba un resumen para cambiar o sumar partes (qué RAM comprar y cuánta entra, discos y conexiones M.2/SATA, zócalo, placa, ranuras, Wi-Fi, USB, requisitos de Windows 11) y después el detalle de cada componente. La batería solo aparece en notebooks |
 | Acerca de | Versión, ajustes (tema y nombre del saludo), Página, Privacidad, Ver licencias, "¿Algo no anduvo bien?" (reportar un problema directo a soporte, con correo opcional y capturas) |

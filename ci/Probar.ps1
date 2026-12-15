@@ -65,7 +65,8 @@ $casos = @(
     @('Desinstalar', '', 300),
     @('Ficha', '', 120),
     @('Ficha', 'equipo,discos,licencia,puntaje', 180, 'Ejecutar'),
-    @('Historial', '', 120)
+    @('Historial', '', 120),
+    @('Mantenimiento', '', 600)
 )
 foreach ($c in $casos) {
     $nombre = "$($c[0])$(if ($c.Count -gt 3) { " ($($c[3]))" } elseif ($c[1]) { ' (con elección)' })"
