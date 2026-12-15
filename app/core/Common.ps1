@@ -4,7 +4,7 @@
     Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
 #>
 
-$McKayVersion = '3.7.0'
+$McKayVersion = '3.8.0'
 $McKayCopyright = '© 2026 PDC · Licencia Orión 1.0'
 $McKayRepo    = 'PDC-Corp/McKay-System'
 $McKayWeb     = 'https://pdc-corp.github.io/McKay-System/'

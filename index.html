@@ -392,12 +392,12 @@ document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",
 }));
 ["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico"].forEach(p=>{const i=new Image();i.src=`capturas/colores-${t}${p}.webp`}));
 
-// Las 16 secciones, como en el menú de la app
+// Las secciones, como en el menú de la app
 const grps=[
  ["Empezar",[["home","Inicio","Puntaje, qué hacer primero y cómo anda la PC ahora mismo."],["bolt","Mantenimiento completo","Revisa todo junto y aplica lo recomendado en orden."],["help","¿Qué le pasa a mi PC?","Marcás el síntoma y revisa solo eso."]]],
  ["Revisar",[["pulse","Diagnóstico","Hardware, discos, drivers, Windows y seguridad, con informe."],["disk","Qué ocupa el disco","Lo que se puede borrar, lo tuyo, los juegos y Windows."],["gauge","Rendimiento","Velocidad del procesador, la memoria y el disco."],["shield","Seguridad","Lo que el antivirus no te muestra."],["wifi","Internet y red","Velocidad, Wi-Fi, estabilidad y DNS más rápido."]]],
  ["Mantener",[["sync","Actualizar","Lo urgente primero: programas con fallas de seguridad."],["broom","Limpiar","Temporales, cachés y restos, con tus archivos bajo candado."],["sliders","Optimizar","Lo que arranca solo, publicidad y apps que sobran."],["box","Desinstalar a fondo","El programa y todos sus restos, con respaldo."]]],
- ["Reparar",[["wrench","Reparar Windows","DISM, SFC y más, solo lo que hace falta."],["chip","Drivers","Dispositivos con problemas y drivers oficiales."],["undo","Historial de cambios","Todo lo que cambió, con su botón para volver atrás."],["doc","Ficha técnica","Todo el equipo en una página, ideal para vender o comprar."]]]
+ ["Reparar",[["wrench","Reparar Windows","DISM, SFC y más, solo lo que hace falta."],["chip","Drivers","Dispositivos con problemas y drivers oficiales."],["undo","Historial de cambios","Todo lo que cambió, con su botón para volver atrás."],["copy","Recuperar archivos","Fotos, planos, documentos y videos borrados, incluso de la papelera vaciada."],["doc","Ficha técnica","Todo el equipo en una página, ideal para vender o comprar."]]]
 ];
 document.getElementById("grps").innerHTML=grps.map(g=>`<div class="grp rv"><h3>${g[0]}</h3><div class="mods">${g[1].map(m=>`<article class="mod"><span class="ic">${ic(m[0])}</span><div><h4>${m[1]}</h4><p>${m[2]}</p></div></article>`).join("")}</div></div>`).join("");
 

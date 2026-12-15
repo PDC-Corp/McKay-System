@@ -1,5 +1,15 @@
 ﻿[
   {
+    "Version": "3.8.0",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Nueva sección: Recuperar archivos. Encontrá fotos, planos de AutoCAD, documentos, videos y más que borraste, incluso de la papelera ya vaciada, en la PC, pendrives y tarjetas.",
+      "Contestás qué buscás, cuándo lo borraste y dónde estaba (siempre con la opción «No sé»), y te dice de cada archivo si se puede recuperar entero, en parte o ya no.",
+      "También encuentra lo que todavía está en la papelera, las copias automáticas de AutoCAD y Office y las copias que guarda Windows de tus carpetas.",
+      "Lo recuperado se guarda en otro disco o en un pendrive, para no pisar lo que querés rescatar."
+    ]
+  },
+  {
     "Version": "3.7.0",
     "Fecha": "2026-12-15",
     "Cambios": [

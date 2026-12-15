@@ -1806,7 +1806,8 @@ $Xaml = @'
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
                   <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,0" Text="Desinstalar a fondo © Marcin Szeniak, Apache 2.0"/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,2,0,12" TextWrapping="Wrap" Text="Recuperar archivos © thewhiteninja (ntfstool), MIT · Firmas de archivos de Foremost, dominio público"/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
                     <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>

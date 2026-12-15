@@ -40,6 +40,7 @@ Colores: **Daedalus** (el de fábrica, gris acero de nave con luces de consola a
 | Seguridad | Disponible | No hace análisis de virus (eso es Windows Defender): revisa lo que Defender no muestra. Amenazas que encontró y sus rastros; programas de acceso remoto (AnyDesk, TeamViewer...), Asistencia y escritorio remoto, cuentas de administrador extra; carpetas compartidas, SMBv1, Wi-Fi privado, DNS cambiado, reglas de firewall raras; tareas, servicios e inicio sospechosos, cambios de registro típicos de virus; navegador secuestrado, macros de Office, proxy, hosts, exclusiones y extensiones; protecciones de Windows (programas no deseados, ransomware, LSA, integridad de memoria, parches). Guarda copia antes de cambiar. |
 | Qué ocupa el disco | Disponible | Elegís discos y te dice qué hacer con lo que pesa, en palabras simples: arriba un resumen ("podés liberar X sin perder nada"), después "Sobra" (restos de programas que ya no tenés, temporales, instaladores que quedaron), "Revisalo vos" (videos, descargas, grabaciones, copias), "Juegos" y "No tocar" (Windows lo necesita). Al final, el detalle técnico. Lo seguro se puede borrar desde ahí mismo y va a la papelera. |
 | Optimizar | Disponible | Lo que demora el arranque según Windows, programas de inicio, tareas programadas que arrancan solas (y las de datos de uso de Windows), actualizadores de fondo a manual, apps que siguen activas cerradas, apps preinstaladas, funciones de IA (Copilot, Recall, Paint, Bloc de notas), Edge de fondo, publicidad, privacidad básica y efectos visuales. Todo se puede deshacer; después de reiniciar muestra el antes y después. |
+| Recuperar archivos | Disponible | Encuentra lo que borraste: primero lo que sigue en la papelera, las copias automáticas de AutoCAD (.bak, .sv$) y Office y las copias de Windows de tus carpetas; después lee el disco (NTFS, FAT32 y exFAT) y encuentra los archivos borrados que todavía figuran, incluso de la papelera vaciada, con su nombre original. Filtros por tipo, fecha, carpeta y disco, siempre con "No sé". Dice de cada uno si se recupera entero, en parte o ya no, y lo guarda en otro disco. Solo lee: nunca escribe en el disco revisado. |
 | Desinstalar a fondo | Disponible | Programas, apps de la Microsoft Store, juegos de Steam y programas sin desinstalador (portables o instalaciones perdidas); con un botón aparte, también los componentes ocultos. Cierra el programa si está abierto, usa su desinstalador (en silencio cuando se puede) y después busca sus restos con el puntaje de confianza de [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller): carpetas, registro, arranque, tareas, servicios y accesos directos. Todo va a una carpeta de respaldo, no se borra directo. |
 
 **Ayuda**
@@ -90,6 +91,7 @@ app/
   core/Tareas.ps1           motor común de los módulos (analizar / aplicar)
   core/Escaner.cs           recorre el disco rápido para Qué ocupa el disco
   core/BuscaRestos.cs       busca restos de un programa con puntaje de confianza (adaptado de Bulk Crap Uninstaller, Apache 2.0)
+  core/Recuperar.cs         encuentra archivos borrados en NTFS, FAT32 y exFAT (la parte de NTFS, basada en ntfstool, MIT)
   core/Desinstalar.ps1      desinstalador (Configuración > Aplicaciones > McKay System)
   core/Restos.ps1           detecta carpetas de programas que ya desinstalaste (Limpiar y Qué ocupa el disco)
 ```
@@ -108,9 +110,12 @@ Datos (solo en tu PC): `%LOCALAPPDATA%\McKaySystem\` → `informes`, `historial`
 
 Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
 
-Se distribuye con la **Licencia Orión 1.0** (ver `LICENSE`): se puede usar gratis y leer el código, pero no se puede modificar, reutilizar ni redistribuir modificado sin autorización escrita de Juan. Las versiones hasta la 3.0.0 salieron con licencia MIT.
+Se distribuye con la **Licencia Orión 1.0** (ver `LICENSE`): se puede usar gratis y leer el código, pero no se puede modificar, reutilizar ni redistribuir modificado sin autorización escrita de PDC. Las versiones hasta la 3.0.0 salieron con licencia MIT.
 La búsqueda de restos de **Desinstalar a fondo** (`app/core/BuscaRestos.cs`) está adaptada de
 [Bulk Crap Uninstaller](https://github.com/Klocman/Bulk-Crap-Uninstaller), de Marcin Szeniak, con licencia Apache 2.0.
+La búsqueda de archivos borrados en discos NTFS de **Recuperar archivos** (`app/core/Recuperar.cs`) está basada en
+[ntfstool](https://github.com/thewhiteninja/ntfstool), de thewhiteninja, con licencia MIT (texto en `app/licencias/MIT-ntfstool.txt`).
+Las firmas para reconocer cada tipo de archivo siguen la idea de [Foremost](https://foremost.sourceforge.net/) (dominio público).
 El crédito está en Acerca de y el texto de Apache 2.0 en `app/licencias/`.
 
 ## Cómo se publica una versión
