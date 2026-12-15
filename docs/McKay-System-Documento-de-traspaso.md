@@ -207,7 +207,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 ## 12. Pendientes
 
-- **3.6.5:** activar el buzón (`buzon/COMO-ACTIVARLO.md`), poner su URL en `$McKayBuzon` y en `soporte.html`, y en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
+- **3.6.5:** el buzón ya está activado (15/12/2026, URL puesta en `$McKayBuzon` y en `soporte.html`). Falta: en Partner Center cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`. Después: publicar, probar y subir el `.msix`.
 - **Partner Center:** cambiar el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.6.4 y enviar.
 - **Nombre viejo de GitHub:** crear una cuenta nueva llamada `juancelularmotog-hash` (con otro correo), **sin** un repositorio llamado McKay-System, para que nadie tome el nombre y GitHub siga redirigiendo a las copias viejas. Opcional.
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.

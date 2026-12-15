@@ -12,7 +12,7 @@ $McKayWeb     = 'https://pdc-corp.github.io/McKay-System/'
 $McKaySoporte = 'mckaysystem.soporte@gmail.com'
 # Buzón de reportes: el script de Google de la cuenta de soporte (ver buzon\COMO-ACTIVARLO.md).
 # Vacío = todavía no está activado, y el reporte se manda desde el correo de la persona como antes.
-$McKayBuzon = ''
+$McKayBuzon = 'https://script.google.com/macros/s/AKfycby6oHfjsIAxebBtuvMxvPlgCHw0KLwJ55vP7W_1LCFhm3cSTgKgXNtIHK_gb4OxtTsG/exec'
 # Números como se escriben acá: 1.234 y 370,1 (para mostrar; para guardar datos se usa la invariante)
 $McKayEs = [Globalization.CultureInfo]::InvariantCulture
 try { $McKayEs = [Globalization.CultureInfo]::GetCultureInfo('es-AR') } catch {}
