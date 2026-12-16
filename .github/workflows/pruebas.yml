@@ -18,6 +18,18 @@ jobs:
           MCKAY_SIN_ABRIR_DIR: ${{ github.workspace }}\dist-prueba
           MCKAY_CAPTURA: ${{ github.workspace }}\dist-capturas
         run: .\ci\Probar.ps1
+      # Revisión automática del código (PSScriptAnalyzer, de Microsoft). Solo avisa: no hace fallar las pruebas.
+      - name: Revisar el código
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        run: |
+          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -SkipPublisherCheck
+          $omitir = 'PSAvoidUsingWriteHost', 'PSUseShouldProcessForStateChangingFunctions', 'PSUseApprovedVerbs', 'PSUseSingularNouns', 'PSAvoidGlobalVars', 'PSAvoidUsingPositionalParameters', 'PSUseBOMForUnicodeEncodedFile', 'PSAvoidUsingEmptyCatchBlock', 'PSUseDeclaredVarsMoreThanAssignments', 'PSAvoidUsingInvokeExpression', 'PSReviewUnusedParameter', 'PSAvoidUsingPlainTextForPassword', 'PSUseOutputTypeCorrectly', 'PSAvoidTrailingWhitespace'
+          $r = @(foreach ($p in "app", "ci") { Invoke-ScriptAnalyzer -Path $p -Recurse -Severity Error, Warning -ExcludeRule $omitir })
+          foreach ($x in $r) { Write-Host "::warning file=$($x.ScriptPath -replace [regex]::Escape("$PWD\"), ''),line=$($x.Line)::$($x.RuleName): $($x.Message)" }
+          Write-Host "::notice::Revisión del código: $($r.Count) avisos"
       - name: Guardar la ficha técnica de prueba
         if: always()
         uses: actions/upload-artifact@v4

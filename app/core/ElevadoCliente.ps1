@@ -17,11 +17,17 @@ function Test-AyudanteVivo { param([string]$Dir)
     try { return (((Get-Date) - (Get-Item -LiteralPath $l -Force).LastWriteTime).TotalSeconds -lt 6) } catch { return $false }
 }
 
+# Clave al azar para firmar los pedidos de esta sesión (el ayudante rechaza los que no la traen)
+function New-ClaveAyudante { $b = New-Object byte[] 32; $r = New-Object System.Security.Cryptography.RNGCryptoServiceProvider; try { $r.GetBytes($b) } finally { $r.Dispose() }; [Convert]::ToBase64String($b) }
+function Get-FirmaPedido { param([byte[]]$Datos, [string]$Clave)
+    $h = New-Object System.Security.Cryptography.HMACSHA256 (,[Convert]::FromBase64String($Clave))
+    try { [Convert]::ToBase64String($h.ComputeHash($Datos)) } finally { $h.Dispose() }
+}
 # Lanza el ayudante con permisos. Devuelve el proceso.
-function Start-AyudanteConPermisos { param([string]$Ayudante, [string]$Dir, [int]$Padre)
+function Start-AyudanteConPermisos { param([string]$Ayudante, [string]$Dir, [int]$Padre, [string]$Clave)
     $exeApp = Join-Path (Split-Path -Parent (Split-Path -Parent $Ayudante)) 'McKay System.exe'
-    if (Test-Path -LiteralPath $exeApp) { Start-Process -FilePath $exeApp -Verb RunAs -PassThru -ErrorAction Stop -ArgumentList "--ps `"$Ayudante`" --esperar -Dir `"$Dir`" -Padre $Padre" }
-    else { Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -PassThru -ErrorAction Stop -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -WindowStyle Hidden -File `"$Ayudante`" -Dir `"$Dir`" -Padre $Padre" }
+    if (Test-Path -LiteralPath $exeApp) { Start-Process -FilePath $exeApp -Verb RunAs -PassThru -ErrorAction Stop -ArgumentList "--ps `"$Ayudante`" --esperar -Dir `"$Dir`" -Padre $Padre -Clave $Clave" }
+    else { Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -PassThru -ErrorAction Stop -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -WindowStyle Hidden -File `"$Ayudante`" -Dir `"$Dir`" -Padre $Padre -Clave $Clave" }
 }
 
 # Pide un trabajo al ayudante y va pasando su progreso a $Sync. $Lanzar reemplaza el lanzamiento (las pruebas).
@@ -32,8 +38,9 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
         $dir = Join-Path $env:TEMP ('mckay_' + [guid]::NewGuid().ToString('N').Substring(0, 12))
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
         $lanzo = Get-Date
+        $clave = New-ClaveAyudante
         try {
-            if ($Lanzar) { [void](& $Lanzar $Ayudante $dir $PID) } else { [void](Start-AyudanteConPermisos $Ayudante $dir $PID) }
+            if ($Lanzar) { [void](& $Lanzar $Ayudante $dir $PID $clave) } else { [void](Start-AyudanteConPermisos $Ayudante $dir $PID $clave) }
         }
         catch {
             Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
@@ -46,7 +53,7 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
             else { $Sync.Error = 'SIN_ELEVACION|' + "$($ex.Message)" }
             return
         }
-        $Ses.Dir = $dir; $Ses.N = 0
+        $Ses.Dir = $dir; $Ses.N = 0; $Ses.Clave = $clave
         $Sync.Log.Enqueue('   Trabajando con permisos de administrador.')
         $inicio = Get-Date
     }
@@ -54,7 +61,9 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
     $Ses.N = [int]$Ses.N + 1; $n = [int]$Ses.N
     $Sync.DirElevado = $dir
     $tmp = Join-Path $dir "pedido.$n.tmp"
-    [IO.File]::WriteAllText($tmp, (ConvertTo-Json @{ Ruta = $Ruta; Modo = $Modo; Ids = @($Ids); Desmarcados = @($Desm) } -Depth 3), $utf8)
+    $datos = $utf8.GetBytes((ConvertTo-Json @{ Ruta = $Ruta; Modo = $Modo; Ids = @($Ids); Desmarcados = @($Desm) } -Depth 3))
+    [IO.File]::WriteAllText((Join-Path $dir "pedido.$n.firma"), (Get-FirmaPedido $datos "$($Ses.Clave)"))
+    [IO.File]::WriteAllBytes($tmp, $datos)
     Move-Item -LiteralPath $tmp -Destination (Join-Path $dir "pedido.$n.json") -Force
     $fin = Join-Path $dir "fin.$n"; $log = Join-Path $dir "log.$n.txt"; $pos = 0L; $resto = ''
     $leer = {

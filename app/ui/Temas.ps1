@@ -7,7 +7,7 @@
 
 $McKayTemas = [ordered]@{
     Claro = @{
-        BG = '#EDF0F4'; SUR = '#F7F8FA'; SRF = '#FFFFFF'; INK = '#13161B'; INK2 = '#2C323B'; MUTE = '#5B6370'; SOFT = '#8B93A0'
+        BG = '#EDF0F4'; SUR = '#F7F8FA'; SRF = '#FFFFFF'; INK = '#13161B'; INK2 = '#2C323B'; MUTE = '#5B6370'; SOFT = '#6B7380'
         LINE = '#E2E6EC'; LINE2 = '#EDF0F4'; HOV = '#E6E9EE'; BORD = '#D6DBE2'; BTNH = '#F3F5F8'; NAVH = '#E1E5EB'; NAVP = '#D5DAE1'
         ACC = '#1D5BD6'; ACCH = '#1A50BD'; ACCP = '#17459F'; ACCT = '#EBF2FE'; ACCB = '#C7D8F8'
         OK = '#0B7A55'; OKT = '#E3F4EC'; WARN = '#9A5700'; WARNT = '#FDF0DC'; BAD = '#B4291F'; BADT = '#FCE8E6'; GRAYT = '#EEF0F3'
@@ -19,7 +19,7 @@ $McKayTemas = [ordered]@{
         BARRA = 'Transparent'
     }
     Oscuro = @{
-        BG = '#121519'; SUR = '#181C22'; SRF = '#1F242C'; INK = '#E7EAEF'; INK2 = '#D2D7DF'; MUTE = '#A1AAB8'; SOFT = '#78818F'
+        BG = '#121519'; SUR = '#181C22'; SRF = '#1F242C'; INK = '#E7EAEF'; INK2 = '#D2D7DF'; MUTE = '#A1AAB8'; SOFT = '#8F98A6'
         LINE = '#2F3540'; LINE2 = '#262B33'; HOV = '#2A303A'; BORD = '#3A414D'; BTNH = '#2A303A'; NAVH = '#2A303A'; NAVP = '#333A46'
         ACC = '#3B82F6'; ACCH = '#5A95F7'; ACCP = '#2D6BD8'; ACCT = '#1B2A44'; ACCB = '#2C4778'
         OK = '#3CC48E'; OKT = '#163129'; WARN = '#E5A84A'; WARNT = '#382C18'; BAD = '#F2756A'; BADT = '#3B2020'; GRAYT = '#29303A'
@@ -30,7 +30,7 @@ $McKayTemas = [ordered]@{
         ES1 = '#3CC48E'; ES2 = '#E5A84A'; ES3 = '#8E9AB2'; ES4 = '#6D7C96'; ES5 = '#4C5563'
     }
     Daedalus = @{   # gris acero de nave, con luces de consola azules
-        BG = '#1B2026'; SUR = '#14181C'; SRF = '#252C33'; INK = '#E6EAEE'; INK2 = '#CED4DB'; MUTE = '#9CA6B0'; SOFT = '#707A85'
+        BG = '#1B2026'; SUR = '#14181C'; SRF = '#252C33'; INK = '#E6EAEE'; INK2 = '#CED4DB'; MUTE = '#9CA6B0'; SOFT = '#8F99A4'
         LINE = '#38424C'; LINE2 = '#2A3139'; HOV = '#2E363E'; BORD = '#46505B'; BTNH = '#2E363E'; NAVH = '#262D35'; NAVP = '#303942'
         ACC = '#4A9BE8'; ACCH = '#66ADF0'; ACCP = '#3A82CC'; ACCT = '#1C3044'; ACCB = '#2E5274'
         OK = '#3CC48E'; OKT = '#17322B'; WARN = '#E5A84A'; WARNT = '#3A2F1E'; BAD = '#F2756A'; BADT = '#3C2326'; GRAYT = '#2C343C'

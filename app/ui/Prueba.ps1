@@ -234,6 +234,8 @@ if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Daedalus') {
 }
 # Captura de Inicio con los colores del tema (la usan las versiones publicadas como vista previa)
 if ($env:MCKAY_CAPTURA) {
+    # En las capturas, la tarjeta del equipo muestra una PC común (no la máquina virtual de las pruebas)
+    $txtPcNombre.Text = 'Notebook Lenovo IdeaPad'; $txtPcModelo.Text = 'Windows 11 Home'
     # Deja correr la interfaz (temporizadores, módulos en segundo plano) sin mostrar la ventana
     function Wait-Ui { param([int]$Ms)
         $frame = New-Object System.Windows.Threading.DispatcherFrame
@@ -289,6 +291,8 @@ if ($env:MCKAY_CAPTURA) {
     }
     }
 }
+# Grupos que quedaron con el ícono genérico (puede ser que se haya cambiado su nombre: ver $ReglasGrupo en ui\Secciones.ps1)
+foreach ($g in $script:GruposGenericos) { $avisos.Add("Grupo con ícono genérico: $g") }
 foreach ($a in $avisos) { Write-Host "::warning::$a" }
 foreach ($f in $fallas) { Write-Host "::error::$f" }
 Write-Host ("::notice::Interfaz probada ({0}): {1} fallas, {2} avisos" -f $TemaActual, $fallas.Count, $avisos.Count)

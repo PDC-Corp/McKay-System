@@ -154,6 +154,9 @@ $("f").onsubmit = async e => {
   const desc = $("desc").value.trim(), correo = $("correo").value.trim();
   if (!desc) { estado("Contá en una línea qué pasó, así entendemos el problema.", "warn"); $("desc").focus(); return; }
   if (correo && !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(correo)) { estado("Ese correo no parece estar bien escrito. Corregilo o dejalo vacío.", "warn"); $("correo").focus(); return; }
+  // Límite desde este navegador: 3 mensajes por hora (el buzón además tiene su propio límite)
+  let envios = []; try { envios = JSON.parse(localStorage.getItem("mckay_envios") || "[]").filter(t => Date.now() - t < 3600000); } catch (x) {}
+  if (envios.length >= 3) { estado(`Ya mandaste varios mensajes en la última hora. Probá más tarde o escribinos a ${CORREO}.`, "warn"); return; }
   $("enviar").disabled = true; estado("Enviando...", "");
   try {
     const datos = {
@@ -164,6 +167,7 @@ $("f").onsubmit = async e => {
     const r = await fetch(BUZON, { method: "POST", body: JSON.stringify(datos) });
     const j = await r.json();
     if (j.ok) {
+      try { envios.push(Date.now()); localStorage.setItem("mckay_envios", JSON.stringify(envios)); } catch (x) {}
       $("f").reset(); adjuntos = []; dibujar();
       estado(correo ? "¡Listo, gracias! Te respondemos a tu correo." : "¡Listo, gracias! Llegó tu mensaje.", "ok");
     } else if (j.error === "muchos") {

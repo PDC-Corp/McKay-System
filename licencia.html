@@ -29,27 +29,36 @@ th{color:var(--mute);font-weight:600}
 <h1>Licencia Orión 2.0</h1>
 <p class="meta">Licencia de uso de McKay System · © 2026 PDC. Todos los derechos reservados.</p>
 
-<div class="box">McKay System es gratuito y está hecho para ayudar: para que cualquier persona pueda entender, cuidar y arreglar su PC sin saber de computadoras. Esta licencia te da permiso para usarlo; el programa sigue siendo de PDC.</div>
-
-<h2>1. Qué podés hacer</h2>
-<ul><li>Instalar y usar McKay System sin costo, en tus equipos y en los de otras personas para ayudarlas.</li><li>Recomendarlo y compartir sus enlaces oficiales: la página de McKay System y su ficha en Microsoft Store.</li></ul>
-<h2>2. Qué no podés hacer</h2>
-<p>Sin autorización escrita de PDC no podés:</p>
-<ul><li>Copiar, publicar o distribuir el programa o sus partes por fuera de los enlaces oficiales.</li><li>Modificarlo, desarmarlo o analizar su código para obtener cómo está hecho, salvo en lo que la ley lo permita expresamente.</li><li>Usar su código, textos, diseño, nombre, logo o los nombres de sus componentes (como el motor Aurora) en otros programas o proyectos.</li><li>Venderlo, cobrar por él o incluirlo en un producto o servicio pago.</li><li>Quitar o cambiar este aviso ni los avisos de terceros.</li></ul>
-<h2>3. Propiedad</h2>
-<p>McKay System, su código, diseño, textos, nombre, logo y el motor Aurora son de PDC. Esta licencia no te transfiere ningún derecho sobre ellos: solo el permiso de uso que describe.</p>
-<h2>4. Componentes de terceros</h2>
-<p>Algunas partes se basan en trabajos de terceros que tienen sus propias licencias (Apache 2.0 y MIT). Esas licencias se respetan, siguen valiendo para esas partes y se detallan en «Ver licencias», dentro de la app.</p>
-<h2>5. Sin garantía</h2>
-<p>McKay System se entrega &quot;tal como está&quot;, sin garantías. PDC no se hace responsable por daños o pérdidas derivados de su uso. Antes de aplicar cambios importantes, hacé una copia de tus archivos.</p>
-<h2>6. Microsoft Store</h2>
-<p>La copia instalada desde Microsoft Store se rige también por las condiciones de la Store. Si alguna da más derechos al usuario, prevalece para esa copia.</p>
-<h2>7. Privacidad</h2>
-<p>McKay System no recopila datos personales. Solo se envía lo que vos elijas mandar desde «Reportar un problema».</p>
-<h2>8. Cambios</h2>
-<p>PDC puede actualizar esta licencia en versiones nuevas del programa. Cada versión se rige por la licencia que trae.</p>
+<div id="lic"><p>Cargando la licencia… Si no aparece, podés leerla en <a href="app/licencias/Licencia-Orion.txt">este archivo de texto</a>.</p></div>
 
 <p class="meta" style="margin-top:40px">Contacto y autorizaciones: <a href="mailto:mckaysystem.soporte@gmail.com">mckaysystem.soporte@gmail.com</a> · <a href="privacidad.html">Privacidad</a> · <a href="soporte.html">Soporte</a><br>Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.</p>
 </main>
+<script>
+// El texto sale del mismo archivo que trae la app (app/licencias/Licencia-Orion.txt): así nunca quedan distintos.
+fetch("app/licencias/Licencia-Orion.txt",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(txt=>{
+  const lin=txt.replace(/^\uFEFF/,"").replace(/\r/g,"").split("\n");
+  const caja=document.getElementById("lic"); caja.textContent="";
+  let i=0; while(i<lin.length && !/^\s*$/.test(lin[i]))i++;            // título y versión (ya están arriba)
+  const bloques=[]; let cur=[];
+  for(;i<lin.length;i++){ if(/^\s*$/.test(lin[i])){ if(cur.length){bloques.push(cur);cur=[];} } else cur.push(lin[i]); }
+  if(cur.length)bloques.push(cur);
+  const ul=()=>{const u=document.createElement("ul");return u;};
+  let primero=true;
+  for(const b of bloques){
+    const uno=b.map(s=>s.trim()).join(" ");
+    const m=uno.match(/^(\d+)\.\s+(.+)$/);
+    if(m && b.length===1){ const h=document.createElement("h2"); const s=m[2].toLowerCase(); h.textContent=(m[1]+". "+s.charAt(0).toUpperCase()+s.slice(1)).replace(/microsoft store/i,"Microsoft Store"); caja.appendChild(h); continue; }
+    if(/^[a-z]\.\s/.test(b[0].trim())){
+      const u=ul(); let item="";
+      for(const s of b){ if(/^[a-z]\.\s/.test(s.trim())){ if(item){const li=document.createElement("li");li.textContent=item;u.appendChild(li);} item=s.trim().replace(/^[a-z]\.\s+/,""); } else item+=" "+s.trim(); }
+      if(item){const li=document.createElement("li");li.textContent=item;u.appendChild(li);}
+      caja.appendChild(u); continue;
+    }
+    if(/^contacto/i.test(uno)) continue;
+    const p=document.createElement(primero?"div":"p"); if(primero)p.className="box"; p.textContent=uno; caja.appendChild(p); primero=false;
+  }
+}).catch(()=>{});
+</script>
+
 </body>
 </html>
