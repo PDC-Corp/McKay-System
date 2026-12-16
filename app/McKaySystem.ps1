@@ -409,8 +409,9 @@ function Update-FiltroOrden {
     foreach ($b in $btnTipoTodos, $btnTipoProg, $btnTipoStore) { $b.FontWeight = if ("$($b.Tag)" -eq $script:Tipo) { [System.Windows.FontWeights]::Bold } else { [System.Windows.FontWeights]::Normal } }
     $nOc = @($script:ModItems | Where-Object { $_.Oculto }).Count
     $btnVerOcultos.Visibility = if ($nOc) { 'Visible' } else { 'Collapsed' }
-    $btnVerOcultos.Content = Tr $(if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } })
+    $btnVerOcultos.Content = if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } }
         elseif ($script:VerOcultos) { "Esconder los ocultos ($nOc)" } else { "Mostrar también los ocultos ($nOc)" }
+    $btnVerOcultos.Content = Tr ([string]$btnVerOcultos.Content)
 }
 
 # Barra de progreso hecha con dos columnas proporcionales (lleno / vacío)
@@ -587,8 +588,9 @@ function Go-To { param([string]$Clave)
 
 function Update-Manual {
     $m = Get-PruebasManuales
-    $txtManual.Text = Tr $(if ($m) { "Hechas $(Format-Fecha "$($m.Fecha)"): el próximo diagnóstico las incluye." })
+    $txtManual.Text = if ($m) { "Hechas $(Format-Fecha "$($m.Fecha)"): el próximo diagnóstico las incluye." }
                       else { 'Parlantes, micrófono, cámara, pantalla, teclado, touchpad, cargador y USB. Se abren en una ventana aparte.' }
+    $txtManual.Text = Tr ([string]$txtManual.Text)
 }
 
 function Update-Disco {

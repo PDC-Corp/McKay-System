@@ -217,9 +217,10 @@ function Update-Vivo {
             $ccVivoBat.Visibility = 'Visible'
             $pct = [int][math]::Round($pw.BatteryLifePercent * 100)
             $txtVivoBat.Text = Tr ("$pct %")
-            $txtVivoBatSub.Text = Tr $(if ("$($pw.PowerLineStatus)" -eq 'Online') { if ($pct -ge 99) { 'enchufada, completa' } else { 'cargando' } })
+            $txtVivoBatSub.Text = if ("$($pw.PowerLineStatus)" -eq 'Online') { if ($pct -ge 99) { 'enchufada, completa' } else { 'cargando' } }
                 elseif ($pw.BatteryLifeRemaining -gt 0) { $m = [int]($pw.BatteryLifeRemaining / 60); "quedan ~$(if ($m -ge 60) { "$([math]::Floor($m / 60)) h $($m % 60) min" } else { "$m min" })" }
                 else { 'a batería' }
+            $txtVivoBatSub.Text = Tr ([string]$txtVivoBatSub.Text)
         }
     } catch { $ccVivoBat.Visibility = 'Collapsed' }
     Update-TopProc
