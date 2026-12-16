@@ -9,6 +9,10 @@ on:
         description: 'Sacar también las capturas para la página (con un diagnóstico real)'
         type: boolean
         default: false
+      capturas_tienda:
+        description: 'Sacar las capturas para Microsoft Store (1920x1080, Daedalus)'
+        type: boolean
+        default: false
 jobs:
   windows:
     name: Windows (PowerShell 5.1)
@@ -45,7 +49,7 @@ jobs:
   # Capturas para la página: un diagnóstico real de la PC de pruebas y la app con cada color.
   # Se piden a mano (Run workflow, marcando "capturas_web"). Salen en el registro como líneas CAPTURA64.
   capturas-web:
-    if: github.event_name == 'workflow_dispatch' && inputs.capturas_web
+    if: github.event_name == 'workflow_dispatch' && (inputs.capturas_web || inputs.capturas_tienda)
     name: Capturas para la página
     runs-on: windows-latest
     timeout-minutes: 40
@@ -60,7 +64,8 @@ jobs:
           New-Item -ItemType Directory $datos -Force | Out-Null
           [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99","GuiaVista":true,"IconoPreguntado":true}')
           $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
-          foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
+          $temas = if ('${{ inputs.capturas_tienda }}' -eq 'true') { $env:MCKAY_CAPTURA_TAM = '1920x1080'; @('Daedalus') } else { @('Daedalus', 'Oscuro', 'Claro') }
+          foreach ($tema in $temas) {
             $env:MCKAY_TEMA = $tema
             $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
             $null = $p.Handle

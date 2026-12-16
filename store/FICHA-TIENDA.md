@@ -100,7 +100,9 @@ Gratis, sin publicidad, sin cuentas y sin versión paga. No recopila datos perso
 
 ### Novedades de esta versión
 
-Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un párrafo.
+Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un párrafo. Para la 3.8.6 (la primera en la Store desde la 3.5.x, junta todo lo nuevo):
+
+Nueva sección Recuperar archivos, con el motor Aurora: fotos, planos, documentos y videos borrados, incluso de la papelera vaciada o de un pendrive formateado. Inicio muestra en vivo el procesador, la memoria y el disco, con una tabla de lo que más consume. Optimizar suma más ajustes de privacidad y rendimiento. Menú ordenado en grupos, guía de bienvenida, textos más claros y más legibles.
 
 ### Características (una por línea, hasta 20)
 
@@ -118,9 +120,14 @@ Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un
 - Revisión de drivers y de seguridad
 - Prueba de velocidad de internet y comparación de DNS
 - Ficha técnica para cambiar partes o vender la PC
+- Uso de la PC en vivo: procesador, memoria, disco y lo que más consume
 - Guía de bienvenida y explicaciones claras en cada paso
 - Tres estilos visuales: Daedalus, Oscuro y Claro
 - Gratis, sin publicidad y sin cuentas
+
+### Términos de licencia (Partner Center → Propiedades / Términos de licencia adicionales)
+
+Pegar el texto completo de `app/licencias/Licencia-Orion.txt` (Licencia Orión 2.0). La app además pide aceptarla una vez al abrirse («Antes de empezar»).
 
 ### Palabras clave (hasta 7)
 
@@ -128,14 +135,15 @@ mantenimiento PC, limpiar PC, optimizar Windows, diagnóstico, reparar Windows, 
 
 ### Capturas de pantalla
 
-Usar las imágenes `tienda-daedalus*.png` de la vista previa de GitHub. Son de 1920×1080; la Store pide 1366×768 o más. Orden sugerido:
+Sacarlas con `gh workflow run pruebas.yml --ref main -f capturas_tienda=true` (salen como líneas `CAPTURA64` en el registro del trabajo «Capturas para la página»; la tarjeta del equipo dice «Notebook Lenovo IdeaPad»). Son de 1920×1080; la Store pide 1366×768 o más. Orden sugerido:
 
 1. `tienda-daedalus.png`: Inicio
 2. `tienda-daedalus-diagnostico.png`: Diagnóstico
 3. `tienda-daedalus-asistente.png`: ¿Qué le pasa a mi PC?
 4. `tienda-daedalus-limpiar.png`: Limpiar
+5. `tienda-daedalus-recuperar-resultados.png`: Recuperar archivos
 
-Texto de cada captura: "El estado de tu PC, de un vistazo", "Un puntaje de salud y qué hacer primero", "Soluciones según lo que le pasa", "Cada cambio, revisado antes de aplicarlo".
+Texto de cada captura: "El estado de tu PC, de un vistazo", "Un puntaje de salud y qué hacer primero", "Soluciones según lo que le pasa", "Cada cambio, revisado antes de aplicarlo", "Recuperá lo que borraste sin querer".
 
 ### Logos de la ficha
 

@@ -259,7 +259,7 @@ function New-InformeHtml { param($R, [string]$Txt, $Historial, [scriptblock]$O)
     & $A '<section class="card"><h2>Límites de este informe</h2><ul class="lim">'
     foreach ($l in (Get-Limitaciones)) { & $A ('<li>{0}</li>' -f (HE $l)) }
     & $A '</ul></section>'
-    & $A ('<footer>McKay System {0} · {2} · github.com/{1}</footer></main><script>' -f $R.Version, $McKayRepo, $McKayCopyright)
+    & $A ('<footer>McKay System {0} · {1} · {2}</footer></main><script>' -f $R.Version, $McKayCopyright, ($McKayWeb -replace '^https?://', '').TrimEnd('/'))
     & $A $JsInforme
     & $A '</script></body></html>'
     return $sb.ToString()
