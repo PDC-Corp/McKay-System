@@ -71,5 +71,5 @@ jobs:
           git add descargas/McKay-System.exe
           if ! git diff --cached --quiet; then
             git commit -q -m "Instalador de la página: McKay System ${{ steps.ver.outputs.tag }}"
-            git pull -q --rebase origin main && git push -q origin HEAD:main
+            git pull -q --rebase --autostash origin main && git push -q origin HEAD:main
           fi
