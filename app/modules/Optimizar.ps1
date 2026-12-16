@@ -117,7 +117,7 @@ function Get-CuandoTarea { param($Tarea)
         }
         if ($cada) { $partes.Add($cada) }
     }
-    (@($partes | Select-Object -Unique)) -join ', '
+    (@($partes | Select-Object -Unique | ForEach-Object { Tr $_ })) -join ', '   # cada parte en el idioma elegido
 }
 
 # Apps de la Store que pueden seguir activas con la app cerrada

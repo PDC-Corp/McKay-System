@@ -100,7 +100,11 @@ Gratis, sin publicidad, sin cuentas y sin versión paga. No recopila datos perso
 
 ### Novedades de esta versión
 
-Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un párrafo. Para la 3.8.6 (la primera en la Store desde la 3.5.x, junta todo lo nuevo):
+Usar el texto de `app/novedades.json` de la versión que se sube, resumido en un párrafo. Para la 3.9.0:
+
+Ahora en inglés y portugués: la app usa el idioma de tu Windows, y lo podés cambiar en Ajustes › Idioma. El informe del diagnóstico y la ficha técnica también salen en el idioma elegido. Nueva sección Recuperar archivos, con el motor Aurora, e Inicio con el uso de la PC en vivo.
+
+Texto anterior (3.8.6): Para la 3.8.6 (la primera en la Store desde la 3.5.x, junta todo lo nuevo):
 
 Nueva sección Recuperar archivos, con el motor Aurora: fotos, planos, documentos y videos borrados, incluso de la papelera vaciada o de un pendrive formateado. Inicio muestra en vivo el procesador, la memoria y el disco, con una tabla de lo que más consume. Optimizar suma más ajustes de privacidad y rendimiento. Menú ordenado en grupos, guía de bienvenida, textos más claros y más legibles.
 

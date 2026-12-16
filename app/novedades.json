@@ -1,5 +1,14 @@
 ﻿[
   {
+    "Version": "3.9.0",
+    "Fecha": "2026-12-16",
+    "Cambios": [
+      "Ahora en inglés y portugués: la app usa el idioma de tu Windows, y lo podés cambiar en Ajustes › Idioma. El castellano queda igual.",
+      "El informe del diagnóstico, la ficha técnica y las pruebas manuales también salen en el idioma elegido.",
+      "La licencia trae una traducción de cortesía en inglés y portugués; el texto oficial sigue siendo el castellano."
+    ]
+  },
+  {
     "Version": "3.8.6",
     "Fecha": "2026-12-16",
     "Cambios": [
