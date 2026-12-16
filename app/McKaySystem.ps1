@@ -1270,6 +1270,7 @@ function Show-ResultadoAnalisis { param($s)
     $ordenados = New-Object System.Collections.Generic.List[object]
     foreach ($og in $ordenGrupos) { foreach ($i in $todosItems) { if ("$($i.Grupo)" -eq $og) { $ordenados.Add($i) } } }
     $lista = New-Object System.Collections.Generic.List[object]
+    $cacheEst = @{}
     foreach ($i in $ordenados) {
         $it = New-Object McKay.Item
         $it.Id = "$($i.Id)"; $it.Grupo = "$($i.Grupo)"; $it.Titulo = "$($i.Titulo)"; $it.Detalle = "$($i.Detalle)"; $it.Tamano = "$($i.Tamano)"; $it.Url = "$($i.Url)"
@@ -1280,7 +1281,10 @@ function Show-ResultadoAnalisis { param($s)
         $esBorrable = $it.Id -like 'del:*'       # Qué ocupa el disco: tiene casilla y también botón Abrir
         $it.VerCheck = if ($esInfo -or ($esLink -and -not $esBorrable)) { 'Hidden' } else { 'Visible' }
         $it.Marcado = [bool]$i.Marcado -and -not $esInfo -and ($esBorrable -or -not $esLink)
-        $est = Get-EstiloGrupo $it.Grupo $script:ModActual
+        # El estilo depende solo del grupo: se calcula una vez por grupo, no por cada elemento
+        $kEst = "$($script:ModActual)|$($it.Grupo)"
+        if ($cacheEst.ContainsKey($kEst)) { $est = $cacheEst[$kEst][0]; $script:EstiloGenerico = $cacheEst[$kEst][1] }
+        else { $est = Get-EstiloGrupo $it.Grupo $script:ModActual; $cacheEst[$kEst] = @($est, $script:EstiloGenerico) }
         if ($script:EstiloGenerico -and $Prueba) { [void]$script:GruposGenericos.Add("$($script:ModActual): $($it.Grupo)") }
         $it.Icono = $est[0]; $it.Tinta = $est[1][0]; $it.Fondo = $est[1][1]
         # Cada síntoma de "¿Qué le pasa a mi PC?" con su propio ícono
@@ -1613,8 +1617,8 @@ $lstTiles.AddHandler([System.Windows.Controls.Primitives.ToggleButton]::Unchecke
 
 # --- Buscador de la barra de arriba ---------------------------------------------
 function Get-SinAcentos { param([string]$T)
-    $n = $T.ToLower().Normalize([Text.NormalizationForm]::FormD)
-    -join ($n.ToCharArray() | Where-Object { [Globalization.CharUnicodeInfo]::GetUnicodeCategory($_) -ne [Globalization.UnicodeCategory]::NonSpacingMark })
+    # Saca los acentos de una sola vez (letra por letra era lento con miles de archivos)
+    [regex]::Replace($T.ToLower().Normalize([Text.NormalizationForm]::FormD), '\p{Mn}', '')
 }
 $Busqueda = New-Object System.Collections.Generic.List[object]
 foreach ($m in $Menu) {
