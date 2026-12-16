@@ -189,6 +189,13 @@ foreach ($k in $Secciones.Keys) {
 # generales (*). El patrón se compara con el nombre del grupo en minúsculas. Si cambiás el nombre de un grupo en un
 # módulo, la prueba de interfaz avisa qué grupos quedaron con el ícono genérico.
 $ReglasGrupo = @(   # la coma de adelante evita que PowerShell junte todas las reglas en una sola lista
+    # Grupos que usan el mismo ícono que su sección (así la prueba no los marca como genéricos)
+    ,@('Limpiar', '^archivos temporales$', 'E74D', 'Azul')
+    ,@('Actualizar', '^versiones nuevas$', 'E895', 'Azul')
+    ,@('Red', '^velocidad$|^dns$', 'E701', 'Azul')
+    ,@('Rendimiento', '^velocidad$|^energía$', 'EC4A', 'Azul')
+    ,@('Asistente', '^síntomas$|^¿qué le pasa a tu pc\?', 'E897', 'Azul')
+    ,@('Mantenimiento', '^limpiar$', 'E945', 'Azul')
     ,@('Historial', '^optimizar', 'E9E9', 'Azul')
     ,@('Historial', '^actualizar', 'E895', 'Azul')
     ,@('Historial', '^desinstalar', 'E7B8', 'Azul')
