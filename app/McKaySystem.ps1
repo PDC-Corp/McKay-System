@@ -1003,36 +1003,57 @@ $Xaml = @'
                     <UniformGrid Rows="1" Margin="0,8,-10,0">
                       <ContentControl x:Name="ccVivoCpu" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
                         <StackPanel>
-                          <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,6,0"/>
-                            <TextBlock Text="Procesador" FontSize="12" Foreground="{{MUTE}}"/>
-                          </StackPanel>
+                          <Grid>
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Style="{StaticResource Ico}" Text="&#xE9D9;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,6,0"/>
+                              <TextBlock Text="Procesador" FontSize="12" Foreground="{{MUTE}}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="txtVivoCpuSub" FontSize="11.5" Foreground="{{SOFT}}" HorizontalAlignment="Right"/>
+                          </Grid>
                           <TextBlock x:Name="txtVivoCpu" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                            <Grid Height="5" Margin="0,7,0,0">
-                              <Border Background="{{TRACK}}" CornerRadius="2.5"/>
-                              <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition x:Name="cVivoCpuA" Width="0*"/><ColumnDefinition x:Name="cVivoCpuB" Width="100*"/></Grid.ColumnDefinitions>
-                                <Border x:Name="bdVivoCpu" Background="{{OK}}" CornerRadius="2.5"/>
-                              </Grid>
-                            </Grid>
+                          <Grid x:Name="grVivoCpu" Height="30" Margin="0,6,0,0" ClipToBounds="True">
+                            <Border Height="1" VerticalAlignment="Bottom" Background="{{TRACK}}"/>
+                            <Polygon x:Name="pgVivoCpu" Fill="{{OK}}" Opacity="0.16"/>
+                            <Polyline x:Name="plVivoCpu" Stroke="{{OK}}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                          </Grid>
                         </StackPanel>
                       </ContentControl>
                       <ContentControl x:Name="ccVivoRam" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
                         <StackPanel>
-                          <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Ico}" Text="&#xE964;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,6,0"/>
-                            <TextBlock Text="Memoria RAM" FontSize="12" Foreground="{{MUTE}}"/>
-                          </StackPanel>
+                          <Grid>
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Style="{StaticResource Ico}" Text="&#xE964;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,6,0"/>
+                              <TextBlock Text="Memoria RAM" FontSize="12" Foreground="{{MUTE}}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="txtVivoRamSub" FontSize="11.5" Foreground="{{SOFT}}" HorizontalAlignment="Right"/>
+                          </Grid>
                           <TextBlock x:Name="txtVivoRam" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                            <Grid Height="5" Margin="0,7,0,0">
-                              <Border Background="{{TRACK}}" CornerRadius="2.5"/>
-                              <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition x:Name="cVivoRamA" Width="0*"/><ColumnDefinition x:Name="cVivoRamB" Width="100*"/></Grid.ColumnDefinitions>
-                                <Border x:Name="bdVivoRam" Background="{{OK}}" CornerRadius="2.5"/>
-                              </Grid>
-                            </Grid>
+                          <Grid x:Name="grVivoRam" Height="30" Margin="0,6,0,0" ClipToBounds="True">
+                            <Border Height="1" VerticalAlignment="Bottom" Background="{{TRACK}}"/>
+                            <Polygon x:Name="pgVivoRam" Fill="{{OK}}" Opacity="0.16"/>
+                            <Polyline x:Name="plVivoRam" Stroke="{{OK}}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                          </Grid>
                         </StackPanel>
                       </ContentControl>
+                      <ContentControl x:Name="ccVivoDsk" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
+                        <StackPanel>
+                          <Grid>
+                            <StackPanel Orientation="Horizontal">
+                              <TextBlock Style="{StaticResource Ico}" Text="&#xEDA2;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,6,0"/>
+                              <TextBlock Text="Disco" FontSize="12" Foreground="{{MUTE}}"/>
+                            </StackPanel>
+                            <TextBlock x:Name="txtVivoDskSub" FontSize="11.5" Foreground="{{SOFT}}" HorizontalAlignment="Right"/>
+                          </Grid>
+                          <TextBlock x:Name="txtVivoDsk" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                          <Grid x:Name="grVivoDsk" Height="30" Margin="0,6,0,0" ClipToBounds="True">
+                            <Border Height="1" VerticalAlignment="Bottom" Background="{{TRACK}}"/>
+                            <Polygon x:Name="pgVivoDsk" Fill="{{OK}}" Opacity="0.16"/>
+                            <Polyline x:Name="plVivoDsk" Stroke="{{OK}}" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                          </Grid>
+                        </StackPanel>
+                      </ContentControl>
+                    </UniformGrid>
+                    <UniformGrid Rows="1" Margin="0,10,-10,0">
                       <ContentControl x:Name="ccVivoRed" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
                         <StackPanel>
                           <StackPanel Orientation="Horizontal">
@@ -1040,7 +1061,7 @@ $Xaml = @'
                             <TextBlock Text="Internet" FontSize="12" Foreground="{{MUTE}}"/>
                           </StackPanel>
                           <TextBlock x:Name="txtVivoRed" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="txtVivoRedSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock x:Name="txtVivoRedSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </ContentControl>
                       <ContentControl x:Name="ccVivoUp" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
@@ -1050,7 +1071,7 @@ $Xaml = @'
                             <TextBlock Text="Encendida hace" FontSize="12" Foreground="{{MUTE}}"/>
                           </StackPanel>
                           <TextBlock x:Name="txtVivoUp" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="txtVivoUpSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock x:Name="txtVivoUpSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </ContentControl>
                       <ContentControl x:Name="ccVivoBat" Style="{StaticResource Card}" Padding="14,10" Margin="0,0,10,0">
@@ -1060,17 +1081,45 @@ $Xaml = @'
                             <TextBlock Text="Batería" FontSize="12" Foreground="{{MUTE}}"/>
                           </StackPanel>
                           <TextBlock x:Name="txtVivoBat" Text="…" FontSize="19" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-                            <TextBlock x:Name="txtVivoBatSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock x:Name="txtVivoBatSub" FontSize="11.5" Foreground="{{MUTE}}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                       </ContentControl>
                     </UniformGrid>
-                    <Border Background="{{SUR}}" BorderBrush="{{LINE}}" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="0,8,0,0">
-                      <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <TextBlock Style="{StaticResource Ico}" Text="&#xE9D2;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,8,0"/>
-                        <TextBlock x:Name="txtTopProc" Grid.Column="1" FontSize="12.5" Foreground="{{MUTE}}" TextTrimming="CharacterEllipsis" Text="Viendo qué programas consumen más..."/>
-                      </Grid>
-                    </Border>
+                    <ContentControl Style="{StaticResource Card}" Padding="0,6,0,8" Margin="0,10,0,0">
+                      <StackPanel>
+                        <Grid Margin="16,4,14,4">
+                          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="104"/><ColumnDefinition Width="104"/><ColumnDefinition Width="104"/></Grid.ColumnDefinitions>
+                          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Ico}" Text="&#xE9D2;" FontSize="12" Foreground="{{MUTE}}" Margin="0,1,8,0"/>
+                            <TextBlock Text="Lo que más consume" FontSize="12.5" FontWeight="SemiBold"/>
+                          </StackPanel>
+                          <Button x:Name="btnVivoOrdCpu" Grid.Column="1" Style="{StaticResource BtnLink}" Tag="Cpu" FontSize="12" HorizontalAlignment="Right" Margin="0,0,8,0" Content="Procesador"/>
+                          <Button x:Name="btnVivoOrdRam" Grid.Column="2" Style="{StaticResource BtnLink}" Tag="Ram" FontSize="12" HorizontalAlignment="Right" Margin="0,0,8,0" Content="Memoria"/>
+                          <Button x:Name="btnVivoOrdDisco" Grid.Column="3" Style="{StaticResource BtnLink}" Tag="Disco" FontSize="12" HorizontalAlignment="Right" Margin="0,0,8,0" Content="Disco"/>
+                        </Grid>
+                        <TextBlock x:Name="txtTopProc" Margin="16,4,16,4" FontSize="12.5" Foreground="{{MUTE}}" Text="Viendo qué programas consumen más..."/>
+                        <ItemsControl x:Name="lstTopProc" Margin="10,0,12,0">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                              <Grid Margin="0,1">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="104"/><ColumnDefinition Width="104"/><ColumnDefinition Width="104"/></Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,8,0">
+                                  <TextBlock Text="{Binding Nombre}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
+                                  <TextBlock Text="{Binding Cant}" FontSize="12" Foreground="{{SOFT}}" Margin="6,0,0,0"/>
+                                </StackPanel>
+                                <Border Grid.Column="1" Background="{Binding FCpu}" CornerRadius="4" Padding="8,3" Margin="2,1"><TextBlock Text="{Binding TCpu}" HorizontalAlignment="Right" FontSize="12.5"/></Border>
+                                <Border Grid.Column="2" Background="{Binding FRam}" CornerRadius="4" Padding="8,3" Margin="2,1"><TextBlock Text="{Binding TRam}" HorizontalAlignment="Right" FontSize="12.5"/></Border>
+                                <Border Grid.Column="3" Background="{Binding FDisco}" CornerRadius="4" Padding="8,3" Margin="2,1"><TextBlock Text="{Binding TDisco}" HorizontalAlignment="Right" FontSize="12.5"/></Border>
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Grid Margin="16,6,16,0">
+                          <TextBlock Text="Cada programa suma todas sus partes. Tocá un título para ordenar." FontSize="11.5" Foreground="{{SOFT}}" VerticalAlignment="Center"/>
+                          <Button x:Name="btnVivoTaskmgr" Style="{StaticResource BtnLink}" Content="Abrir el Administrador de tareas" FontSize="12" HorizontalAlignment="Right"/>
+                        </Grid>
+                      </StackPanel>
+                    </ContentControl>
                   </StackPanel>
                   <ContentControl Style="{StaticResource Card}" Padding="0,0,0,4" Margin="0,14,0,0">
                     <StackPanel>
@@ -2338,6 +2387,7 @@ function Get-EstiloGrupo { param([string]$Grupo, [string]$Clave)
         if ($g -match 'exclusiones') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
         return @((Glifo 'EA18'), $Tonos.Verde)
     }
+    if ($g -eq 'juegos') { return @((Glifo 'E7FC'), $Tonos.Azul) }
     if ($g -match 'segur|falla|sin soporte|urgente|peligr') { return @((Glifo 'E7BA'), $Tonos.Rojo) }
     if ($g -match 'driver|placa|dispositivo|bios') { return @((Glifo 'EC7A'), $Tonos.Azul) }
     if ($g -match 'deshacer|anterior|volver|respaldo') { return @((Glifo 'E7A7'), $Tonos.Azul) }
@@ -3372,6 +3422,14 @@ $cambioCasilla = [System.Windows.RoutedEventHandler]{ param($s, $e)
 }
 # Recuperar archivos: cuánto puede tardar la búsqueda, según los discos elegidos y su espacio libre.
 # La búsqueda a fondo lee todo el espacio libre: pendrive ~30 MB/s, disco ~120 MB/s (se muestra un rango).
+# Minutos en palabras: "40 minutos", "1 hora", "1 hora y media", "3 horas" (redondea a la media hora)
+function Format-Duracion { param([double]$Min)
+    if ($Min -lt 60) { $m = if ($Min -gt 15) { [math]::Round($Min / 5) * 5 } else { [math]::Max(1, [math]::Round($Min)) }; return "$m minutos" }
+    $mh = [math]::Round($Min / 30)   # medias horas
+    $h = [math]::Floor($mh / 2); $media = ($mh % 2) -eq 1
+    $base = if ($h -eq 1) { '1 hora' } else { "$h horas" }
+    if ($media) { "$base y media" } else { $base }
+}
 function Get-EstimacionRecuperar { param([string[]]$Ids)
     if (-not ($Ids -contains 'opc:profundo')) { return 'Tarda de unos segundos a pocos minutos. Recuperar lo encontrado, en general, unos segundos.' }
     if (-not $script:RecDiscos) { $script:RecDiscos = @(Get-CimInstance Win32_LogicalDisk -ErrorAction SilentlyContinue | Where-Object { $_.DriveType -in 2, 3 }) }
@@ -3380,7 +3438,8 @@ function Get-EstimacionRecuperar { param([string[]]$Ids)
     $seg = 0.0
     foreach ($d in $ds) { $seg += [double]$d.FreeSpace / $(if ($d.DriveType -eq 2) { 30MB } else { 120MB }) }
     $min = [math]::Max(1, [math]::Round($seg * 0.6 / 60)); $max = [math]::Max(2, [math]::Round($seg * 1.6 / 60))
-    $txt = if ($max -lt 60) { "unos $min a $max minutos" } else { "entre $([math]::Max(1, [math]::Round($min / 60))) y $([math]::Round($max / 60)) horas" }
+    $a = Format-Duracion $min; $b = Format-Duracion $max
+    $txt = if ($max -lt 60) { "unos $min a $max minutos" } elseif ($a -eq $b) { "alrededor de $a" } else { "entre $a y $b" }
     "Con la búsqueda a fondo puede tardar $txt. Podés seguir usando la PC y cancelarla cuando quieras."
 }
 # Recuperar archivos: en cada pregunta, «No sé» y las opciones concretas no van juntas
