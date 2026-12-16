@@ -176,6 +176,7 @@ function Show-Error { param([string]$Texto)
 $Tonos = @{
     Azul  = @($Pal.INFO, $Pal.INFOT); Verde = @($Pal.VERDE, $Pal.VERDET); Violeta = @($Pal.INFO, $Pal.INFOT)
     Gris  = @($Pal.MUTE, $Pal.GRAYT); Rojo = @($Pal.BAD, $Pal.BADT); Ambar = @($Pal.WARN, $Pal.WARNT)
+    Aurora = @($Pal.AUR, $Pal.AURT)   # cobre del motor Aurora: solo en Recuperar archivos
 }
 # Puntaje: 70 o más bien (verde), 50 a 69 regular (ámbar), menos de 50 mal (rojo). Igual que el informe.
 function ColorValorApp { param([int]$v) if ($v -ge 70) { $Pal.OK } elseif ($v -ge 50) { $Pal.WARN } else { $Pal.BAD } }
@@ -336,7 +337,6 @@ $navAjustes = $tplNav.Replace('@K', 'Acerca').Replace('@I', 'E713').Replace('@T'
 $navXaml = foreach ($m in $Menu) {
     if ($m.G) { '<TextBlock Text="' + $m.G + '" Foreground="{{MUTE}}" FontSize="11.5" FontWeight="SemiBold" Margin="10,7,0,2"/>'; continue }
     $x = $tplNav.Replace('@K', $m.K).Replace('@I', $m.I).Replace('@T', $m.T)
-    if ($m.K -eq 'Recuperar') { $x = $x.Replace('FontSize="15" Foreground="{{MUTE}}"', 'FontSize="15" Foreground="{{AUR}}"') }   # detalle de color del motor Aurora
     $x
 }
 
@@ -377,6 +377,7 @@ $Xaml = @'
     </Style>
 
     <!-- Tarjeta blanca con sombra suave (la sombra va aparte para que el texto quede nítido) -->
+    <SolidColorBrush x:Key="ChkOn" Color="{{ACC}}"/>
     <Style x:Key="Card" TargetType="ContentControl">
       <Setter Property="Padding" Value="18"/>
       <Setter Property="Template">
@@ -600,8 +601,8 @@ $Xaml = @'
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="t_box" Property="BorderBrush" Value="{{ACC}}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="t_box" Property="Background" Value="{{ACC}}"/>
-                <Setter TargetName="t_box" Property="BorderBrush" Value="{{ACC}}"/>
+                <Setter TargetName="t_box" Property="Background" Value="{DynamicResource ChkOn}"/>
+                <Setter TargetName="t_box" Property="BorderBrush" Value="{DynamicResource ChkOn}"/>
                 <Setter TargetName="t_mark" Property="Visibility" Value="Visible"/>
               </Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
@@ -1447,6 +1448,7 @@ $Xaml = @'
 
                 <ContentControl x:Name="bxModResumen" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,13" Visibility="Collapsed">
                   <Grid>
+                    <Border x:Name="bdAurLinea" Height="3" VerticalAlignment="Top" Margin="-17,-12,-17,0" CornerRadius="11,11,0,0" Background="{{AUR}}" Visibility="Collapsed" IsHitTestVisible="False"/>
                     <StackPanel>
                       <TextBlock x:Name="txtModResLbl" Style="{StaticResource Mute}"/>
                       <TextBlock x:Name="txtModResNum" FontSize="28" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
@@ -2299,11 +2301,11 @@ function Get-EstiloGrupo { param([string]$Grupo, [string]$Clave)
         if ($g -match 'cuándo|cuando') { return @((Glifo 'E787'), $Tonos.Azul) }
         if ($g -match 'dónde|donde') { return @((Glifo 'E8B7'), $Tonos.Azul) }
         if ($g -match 'disco') { return @((Glifo 'EDA2'), $Tonos.Azul) }
-        if ($g -match 'papelera') { return @((Glifo 'E74D'), $Tonos.Verde) }
-        if ($g -match 'copias automáticas|copias automaticas') { return @((Glifo 'E8C8'), $Tonos.Verde) }
-        if ($g -match 'copias de windows|historial de archivos') { return @((Glifo 'E81C'), $Tonos.Verde) }
-        if ($g -match 'por su contenido') { return @((Glifo 'E721'), $Tonos.Verde) }
-        if ($g -match 'se pueden recuperar') { return @((Glifo 'E73E'), $Tonos.Verde) }
+        if ($g -match 'papelera') { return @((Glifo 'E74D'), $Tonos.Aurora) }
+        if ($g -match 'copias automáticas|copias automaticas') { return @((Glifo 'E8C8'), $Tonos.Aurora) }
+        if ($g -match 'copias de windows|historial de archivos') { return @((Glifo 'E81C'), $Tonos.Aurora) }
+        if ($g -match 'por su contenido') { return @((Glifo 'E721'), $Tonos.Aurora) }
+        if ($g -match 'se pueden recuperar') { return @((Glifo 'E73E'), $Tonos.Aurora) }
         if ($g -match 'en parte') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
         if ($g -match 'ya no') { return @((Glifo 'E711'), $Tonos.Gris) }
         if ($g -match 'tener en cuenta') { return @((Glifo 'E7BA'), $Tonos.Ambar) }
@@ -2379,7 +2381,7 @@ function Set-NavActivo { param([string]$Clave)
     foreach ($m in $Menu) {
         if (-not $m.K) { continue }
         $i = $Win.FindName("ico$($m.K)")
-        if ($i) { $i.Foreground = if ($m.K -eq 'Recuperar') { Pincel $Pal.AUR } elseif ($m.K -eq $Clave) { Pincel $Pal.ACC } else { Pincel $Pal.MUTE } }
+        if ($i) { $i.Foreground = if ($m.K -eq $Clave) { Pincel $Pal.ACC } else { Pincel $Pal.MUTE } }
     }
 }
 
@@ -2764,6 +2766,9 @@ function Show-Modulo { param([string]$Clave)
         $txtModDesc.Text = if ($ModCorto.ContainsKey($Clave)) { $ModCorto[$Clave] } else { $ModInfo[$Clave].D }
         $txtModIniIco.Text = if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' }
         $bxAurora.Visibility = if ($Clave -eq 'Recuperar') { 'Visible' } else { 'Collapsed' }
+        # Detalles cobre del motor Aurora (solo en Recuperar archivos): filo del resumen y casillas marcadas de la lista
+        $bdAurLinea.Visibility = $bxAurora.Visibility
+        $lstMod.Resources['ChkOn'] = Pincel $(if ($Clave -eq 'Recuperar') { $Pal.AUR } else { $Pal.ACC })
         $txtDetNota.Text = if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' }
         $txtModAnalizar.Text = 'Analizar'
         $lstModRevisa.ItemsSource = @(if ($ModRevisa.ContainsKey($Clave)) { foreach ($r in $ModRevisa[$Clave]) { [pscustomobject]@{ Ico = (Glifo $r[0]); T = $r[1] } } })

@@ -77,7 +77,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - Aspecto Windows 11 nativo, pero premium. Que no parezca "hecho por IA".
 - Colores con significado: verde = bien, ámbar = revisar, rojo = problema, gris = información, azul = botones.
 - Temas: **Daedalus** (de fábrica), **Oscuro** y **Claro**.
-- **Color Aurora (cobre):** detalle sutil solo de Recuperar archivos, inspirado en el casco cobrizo de la nave Aurora: ícono del menú, el aviso "Motor Aurora" bajo el título y la barra de progreso. Claves `AUR`, `AURT`, `AURB` en `ui/Temas.ps1`.
+- **Color Aurora (cobre):** detalle sutil solo de Recuperar archivos, inspirado en el casco cobrizo de la nave Aurora (elegido por Juan entre 4 ideas: "A + D"): el aviso "Motor Aurora" bajo el título, un filo cobre arriba de la tarjeta de resumen, la barra de progreso, los íconos de lo que se puede recuperar y las casillas marcadas de la lista (recurso `ChkOn` de `lstMod`). El ícono del menú NO va en cobre, y los botones siguen azules. Claves `AUR`, `AURT`, `AURB` en `ui/Temas.ps1`.
 
 **Acerca de y créditos (decidido por Juan)**
 
