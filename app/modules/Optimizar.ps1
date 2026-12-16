@@ -36,6 +36,11 @@ $Ajustes = [ordered]@{
     apps_silenciosas  = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Que Windows no instale apps solo'; D = 'Evita juegos y apps que aparecen instaladas sin pedirlas.'; K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; N = 'SilentInstalledAppsEnabled'; V = 0; M = $true }
     id_publicidad     = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Desactivar el identificador de publicidad'; D = 'Las apps dejan de usarlo para mostrarte anuncios personalizados.'; K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo'; N = 'Enabled'; V = 0; M = $true }
     experiencias      = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Sin "experiencias personalizadas"'; D = 'Microsoft deja de usar tus datos de diagnóstico para sugerencias y anuncios.'; K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Privacy'; N = 'TailoredExperiencesWithDiagnosticDataEnabled'; V = 0; M = $true }
+    bloqueo           = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Sin publicidad ni "datos curiosos" en la pantalla de bloqueo'; D = 'Windows deja de poner anuncios, consejos y textos encima de la imagen de la pantalla de bloqueo. La imagen sigue igual.'; K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; N = 'RotatingLockScreenOverlayEnabled'; V = 0; M = $true; Extra = @(@{ K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'; N = 'SubscribedContent-338387Enabled'; V = 0 }) }
+    terminar_config   = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Sin carteles de "Terminá de configurar tu dispositivo"'; D = 'Se termina la pantalla que aparece después de algunas actualizaciones para ofrecerte OneDrive, Microsoft 365 y otros servicios.'; K = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement'; N = 'ScoobeSystemSettingEnabled'; V = 0; M = $true }
+    widgets           = @{ G = 'Publicidad y sugerencias de Windows'; T = 'Sin widgets ni noticias en la barra de tareas'; D = 'El panel de noticias y clima de la barra de tareas queda abierto de fondo y gasta memoria e internet todo el tiempo. Si mirás el clima ahí, dejalo sin marcar.'; K = 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh'; N = 'AllowNewsAndInterests'; V = 0; M = $true; Extra = @(@{ K = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Feeds'; N = 'EnableFeeds'; V = 0 }) }
+    entrega_p2p       = @{ G = 'Privacidad básica'; T = 'Que Windows no use tu internet para mandar actualizaciones a otras PCs'; D = 'Windows comparte, por internet, pedazos de sus actualizaciones con computadoras de desconocidos, y eso gasta tu conexión. Tus actualizaciones se siguen bajando igual, directo de Microsoft.'; K = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization'; N = 'DODownloadMode'; V = 0; M = $true }
+    grabar_juegos     = @{ G = 'Juegos'; T = 'Sin grabación de juegos de fondo'; D = 'La Xbox Game Bar puede quedar grabando lo que pasa en los juegos por si querés guardar el momento, y eso les baja el rendimiento. Si grabás tus partidas con Windows + Alt + R, dejalo sin marcar.'; K = 'HKCU:\System\GameConfigStore'; N = 'GameDVR_Enabled'; V = 0; M = $true; Extra = @(@{ K = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR'; N = 'AllowGameDVR'; V = 0 }) }
     telemetria        = @{ G = 'Privacidad básica'; T = 'Datos de diagnóstico al mínimo'; D = 'Windows manda a Microsoft solo lo obligatorio, no el uso detallado de la PC.'; K = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection'; N = 'AllowTelemetry'; V = 1; M = $true }
     historial         = @{ G = 'Privacidad básica'; T = 'Sin historial de actividad'; D = 'Windows deja de guardar qué programas y archivos abrís para mostrarlos después.'; K = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; N = 'PublishUserActivities'; V = 0; M = $true; Extra = @(@{ K = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System'; N = 'UploadUserActivities'; V = 0 }) }
     opiniones         = @{ G = 'Privacidad básica'; T = 'Que Windows no te pida opiniones'; D = 'Se terminan los carteles de "¿Qué tan probable es que recomiendes Windows?".'; K = 'HKCU:\Software\Microsoft\Siuf\Rules'; N = 'NumberOfSIUFInPeriod'; V = 0; M = $true }
@@ -403,6 +408,11 @@ if ($Modo -eq 'Analizar') {
         }
         Add-Item -Id "reg:$k" -Grupo $a.G -Titulo $a.T -Detalle $a.D -Marcado $a.M
     }
+    # Servicio que junta y manda los datos de uso a Microsoft: se desactiva (no hace falta para nada de la PC)
+    $svcTel = Get-CimInstance Win32_Service -Filter "Name='DiagTrack'" -ErrorAction SilentlyContinue
+    if ($svcTel -and $svcTel.StartMode -ne 'Disabled') {
+        Add-Item -Id 'svcoff:DiagTrack' -Grupo 'Privacidad básica' -Titulo 'Apagar el servicio que manda tus datos de uso a Microsoft' -Detalle 'Se llama "Experiencias del usuario y telemetría asociadas". Queda corriendo todo el tiempo, usa el disco y el procesador de fondo, y no hace falta para nada de la PC ni de Windows Update.' -Marcado $true
+    }
     # Servicio de IA de Windows (Windows 11 24H2 en adelante): pasa a manual, igual que los actualizadores
     $svcIa = Get-CimInstance Win32_Service -Filter "Name='WSAIFabricSvc'" -ErrorAction SilentlyContinue
     if ($svcIa -and $svcIa.StartMode -eq 'Auto') {
@@ -487,6 +497,14 @@ foreach ($id in ($Ids | Where-Object { $_ -ne 'deshacer' })) {
             Set-ItemProperty -Path $k -Name Start -Value 3 -Type DWord -ErrorAction Stop
             $cambios.Add([pscustomobject]@{ Fecha = $ahora; Tipo = 'reg'; Clave = $k; Nombre = 'Start'; Antes = $antes })
             $res.Add("Ya no queda corriendo de fondo: $dato")
+        } elseif ($tipo -eq 'svcoff') {
+            Paso "Apagando el servicio $dato" $total
+            $k = "HKLM:\SYSTEM\CurrentControlSet\Services\$dato"
+            $antes = (Get-ItemProperty $k -Name Start -ErrorAction Stop).Start
+            Set-ItemProperty -Path $k -Name Start -Value 4 -Type DWord -ErrorAction Stop
+            $cambios.Add([pscustomobject]@{ Fecha = $ahora; Tipo = 'reg'; Clave = $k; Nombre = 'Start'; Antes = $antes })
+            try { Stop-Service -Name $dato -Force -ErrorAction Stop } catch { Log "   $dato se apaga del todo al reiniciar." 'Yellow' }
+            $res.Add("Servicio apagado: $dato")
         } elseif ($tipo -eq 'tarea' -or $tipo -eq 'wintareas' -or $tipo -eq 'wintareas_compat') {
             $lista = if ($tipo -eq 'wintareas') { @(Get-TareasActivas $TareasTelemetria) } elseif ($tipo -eq 'wintareas_compat') { @(Get-TareasActivas $TareasAppraiser) } else { @($dato) }
             $txtPaso = if ($tipo -eq 'tarea') { "Desactivando la tarea: $((($dato -split '\|', 2)[1]) -replace '\{[0-9A-Fa-f-]{36}\}', '')" } elseif ($tipo -eq 'wintareas') { 'Desactivando tareas de datos de uso de Windows' } else { 'Desactivando la revisión de compatibilidad' }

@@ -7,15 +7,45 @@
 #  más consume, protección y salud del disco. Lo mide un runspace aparte
 #  (para no trabar la ventana) y un temporizador de 2 s lo muestra.
 # =====================================================================
-$script:Vivo = [hashtable]::Synchronized(@{ Activo = $true; Fin = $false; Cpu = -1; RamUsada = 0.0; RamTotal = 0.0; Baja = -1.0; Sube = -1.0; Arranque = $null; Top = @(); Prot = $null; ProtVer = 0; Disco = $null })
+# Lectura y escritura de cada programa (para la columna Disco)
+try { Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace McKay {
+    public static class ProcIo {
+        [StructLayout(LayoutKind.Sequential)]
+        struct IO_COUNTERS { public ulong ReadOps; public ulong WriteOps; public ulong OtherOps; public ulong ReadBytes; public ulong WriteBytes; public ulong OtherBytes; }
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint acceso, bool heredar, int pid);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetProcessIoCounters(IntPtr h, out IO_COUNTERS c);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool CloseHandle(IntPtr h);
+        // Bytes leídos + escritos desde que arrancó el proceso (lo que el Administrador de tareas usa para "Disco"); -1 si no se puede leer
+        public static double Bytes(int pid) {
+            IntPtr h = OpenProcess(0x1000, false, pid);
+            if (h == IntPtr.Zero) return -1;
+            try { IO_COUNTERS c; if (!GetProcessIoCounters(h, out c)) return -1; return (double)c.ReadBytes + (double)c.WriteBytes; }
+            finally { CloseHandle(h); }
+        }
+    }
+}
+'@ } catch {}
+$script:Vivo = [hashtable]::Synchronized(@{ Activo = $true; Fin = $false; Cpu = -1; RamUsada = 0.0; RamTotal = 0.0; Dsk = -1; DskBytes = -1.0; Baja = -1.0; Sube = -1.0; Arranque = $null; Top = @(); Prot = $null; ProtVer = 0; Disco = $null })
+# Últimas 30 mediciones (1 minuto) para los gráficos chicos de Procesador, Memoria y Disco
+$script:VivoHist = @{ Cpu = New-Object System.Collections.Generic.List[double]; Ram = New-Object System.Collections.Generic.List[double]; Dsk = New-Object System.Collections.Generic.List[double] }
+$script:VivoOrden = 'Ram'
 $script:VivoScript = {
     param($V)
     $ErrorActionPreference = 'SilentlyContinue'
     $nucleos = [math]::Max(1, [Environment]::ProcessorCount)
-    $prevNet = $null; $prevT = $null; $prevCpu = @{}; $prevCpuT = $null; $vuelta = 0; $desc = @{}
+    $prevNet = $null; $prevT = $null; $prevCpu = @{}; $prevIo = @{}; $prevCpuT = $null; $vuelta = 0; $desc = @{}
+    $hayIo = [bool]('McKay.ProcIo' -as [type])
     while (-not $V.Fin) {
         if (-not $V.Activo) { Start-Sleep -Milliseconds 700; continue }
         try { $V.Cpu = [int](Get-CimInstance Win32_PerfFormattedData_PerfOS_Processor -Filter "Name='_Total'" -ErrorAction Stop).PercentProcessorTime } catch {}
+        # Disco: qué parte del tiempo está trabajando (lo mismo que muestra el Administrador de tareas) y cuánto mueve
+        try {
+            $pd = Get-CimInstance Win32_PerfFormattedData_PerfDisk_PhysicalDisk -Filter "Name='_Total'" -ErrorAction Stop
+            $V.Dsk = [int][math]::Max(0, [math]::Min(100, 100 - [double]$pd.PercentIdleTime)); $V.DskBytes = [double]$pd.DiskBytesPersec
+        } catch {}
         try {
             $os = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
             $V.RamTotal = [double]$os.TotalVisibleMemorySize * 1024; $V.RamUsada = $V.RamTotal - [double]$os.FreePhysicalMemory * 1024
@@ -39,26 +69,26 @@ $script:VivoScript = {
                 foreach ($pr in [System.Diagnostics.Process]::GetProcesses()) {
                     if ($pr.Id -eq $PID -or $pr.Id -le 4 -or $pr.ProcessName -in 'Idle', 'System', 'Registry', 'Memory Compression', 'svchost', 'csrss', 'dwm', 'lsass', 'services', 'wininit', 'smss', 'fontdrvhost') { continue }
                     $k = $pr.ProcessName
-                    if (-not $g.ContainsKey($k)) { $g[$k] = @{ Ram = 0.0; Cpu = 0.0; Ruta = '' } }
-                    $g[$k].Ram += [double]$pr.WorkingSet64
+                    if (-not $g.ContainsKey($k)) { $g[$k] = @{ Ram = 0.0; Cpu = 0.0; Io = 0.0; N = 0; Ruta = '' } }
+                    $g[$k].Ram += [double]$pr.WorkingSet64; $g[$k].N++
+                    if ($hayIo) { $io = [McKay.ProcIo]::Bytes($pr.Id); if ($io -ge 0) { $g[$k].Io += $io } }
                     try { $g[$k].Cpu += $pr.TotalProcessorTime.TotalSeconds } catch {}
                     if (-not $g[$k].Ruta -and -not $desc.ContainsKey($k)) { try { $g[$k].Ruta = $pr.MainModule.FileName } catch {} }
                 }
                 $dt = if ($prevCpuT) { ($ahora - $prevCpuT).TotalSeconds } else { 0 }
                 $lista = foreach ($k in $g.Keys) {
                     $pc = if ($dt -gt 0 -and $prevCpu.ContainsKey($k)) { [math]::Max([double]0, ($g[$k].Cpu - $prevCpu[$k]) / $dt / $nucleos * 100) } else { 0.0 }
+                    $ds = if ($dt -gt 0 -and $prevIo.ContainsKey($k)) { [math]::Max([double]0, ($g[$k].Io - $prevIo[$k]) / $dt) } else { 0.0 }
                     if (-not $desc.ContainsKey($k)) {
                         $d = ''
                         if ($g[$k].Ruta) { try { $d = "$([Diagnostics.FileVersionInfo]::GetVersionInfo($g[$k].Ruta).FileDescription)".Trim() } catch {} }
                         $desc[$k] = if ($d -and $d.Length -le 40) { $d } else { $k }
                     }
-                    [pscustomobject]@{ Nombre = $desc[$k]; Ram = $g[$k].Ram; Cpu = $pc }
+                    [pscustomobject]@{ Nombre = $desc[$k]; Ram = $g[$k].Ram; Cpu = $pc; Disco = $ds; N = $g[$k].N }
                 }
-                $prevCpu = @{}; foreach ($k in $g.Keys) { $prevCpu[$k] = $g[$k].Cpu }; $prevCpuT = $ahora
-                $top = @($lista | Sort-Object Ram -Descending | Select-Object -First 3)
-                $cpuMax = $lista | Sort-Object Cpu -Descending | Select-Object -First 1
-                if ($cpuMax -and $cpuMax.Cpu -ge 20 -and -not ($top | Where-Object { $_.Nombre -eq $cpuMax.Nombre })) { $top = @($cpuMax) + @($top | Select-Object -First 2) }
-                $V.Top = $top
+                $prevCpu = @{}; $prevIo = @{}; foreach ($k in $g.Keys) { $prevCpu[$k] = $g[$k].Cpu; $prevIo[$k] = $g[$k].Io }; $prevCpuT = $ahora
+                # Se guardan los que más gastan en cada cosa; la pantalla elige el orden
+                $V.Top = @(@($lista | Sort-Object Ram -Descending | Select-Object -First 8) + @($lista | Sort-Object Cpu -Descending | Select-Object -First 8) + @($lista | Sort-Object Disco -Descending | Select-Object -First 8) | Sort-Object Nombre -Unique)
             } catch {}
         }
         # Protección y salud del disco: al empezar y cada 5 minutos
@@ -99,20 +129,78 @@ function Format-Velocidad { param([double]$Bits)
     if ($Bits -lt 0) { return '…' }
     if ($Bits -ge 1e6) { [string]::Format($McKayEs, '{0:N1} Mb/s', $Bits / 1e6) } else { [string]::Format($McKayEs, '{0:N0} kb/s', $Bits / 1e3) }
 }
-function Set-BarraVivo { param($A, $B, $Borde, [double]$Pct)
-    $p = [math]::Max([double]0, [math]::Min([double]100, $Pct))
-    $A.Width = New-Object System.Windows.GridLength($p, [System.Windows.GridUnitType]::Star)
-    $B.Width = New-Object System.Windows.GridLength((100 - $p), [System.Windows.GridUnitType]::Star)
-    $Borde.Background = Pincel $(if ($p -ge 90) { $Pal.BAD } elseif ($p -ge 75) { $Pal.WARN } else { $Pal.OK })
+# Gráfico chico del último minuto: agrega la medición y redibuja la línea (verde, ámbar o rojo según el valor actual)
+function Set-GraficoVivo { param([string]$K, [double]$Pct)
+    $h = $script:VivoHist[$K]
+    $h.Add([math]::Max([double]0, [math]::Min([double]100, $Pct))); while ($h.Count -gt 30) { $h.RemoveAt(0) }
+    Show-GraficoVivo $K
 }
+function Show-GraficoVivo { param([string]$K)
+    $h = $script:VivoHist[$K]; if (-not $h.Count) { return }
+    $Pct = $h[$h.Count - 1]
+    $gr = Get-Variable -Name "grVivo$K" -ValueOnly; $pl = Get-Variable -Name "plVivo$K" -ValueOnly; $pg = Get-Variable -Name "pgVivo$K" -ValueOnly
+    $w = [double]$gr.ActualWidth; $alto = [double]$gr.ActualHeight
+    if ($w -le 0 -or $alto -le 0) { return }
+    $paso = $w / 29
+    $linea = New-Object System.Windows.Media.PointCollection
+    $area = New-Object System.Windows.Media.PointCollection
+    $x0 = $w - ($h.Count - 1) * $paso
+    $area.Add((New-Object System.Windows.Point($x0, $alto)))
+    for ($i = 0; $i -lt $h.Count; $i++) {
+        $pt = New-Object System.Windows.Point(($x0 + $i * $paso), (($alto - 2) - $h[$i] / 100 * ($alto - 4) + 1))
+        $linea.Add($pt); $area.Add($pt)
+    }
+    $area.Add((New-Object System.Windows.Point($w, $alto)))
+    $pl.Points = $linea; $pg.Points = $area
+    $col = Pincel $(if ($Pct -ge 90) { $Pal.BAD } elseif ($Pct -ge 75) { $Pal.WARN } else { $Pal.OK })
+    $pl.Stroke = $col; $pg.Fill = $col
+}
+# Fondo de una celda de la tabla: más amarillo cuanto más gasta (como el Administrador de tareas)
+function Get-CalorVivo { param([double]$Nivel)
+    $n = [math]::Max([double]0, [math]::Min([double]1, $Nivel))
+    if ($n -lt 0.05) { return [System.Windows.Media.Brushes]::Transparent }
+    $c = Pincel $Pal.WARN; $c = $c.Clone(); $c.Opacity = 0.07 + 0.23 * $n; $c.Freeze(); $c
+}
+function Update-TopProc {
+    $V = $script:Vivo; $todos = @($V.Top)
+    if (-not $todos.Count) { return }
+    $orden = $script:VivoOrden
+    $top = @($todos | Sort-Object $orden -Descending | Select-Object -First 5)
+    $ramT = if ($V.RamTotal -gt 0) { $V.RamTotal } else { 8GB }
+    $lstTopProc.ItemsSource = @($top | ForEach-Object {
+        [pscustomobject]@{
+            Nombre = "$($_.Nombre)"; Cant = $(if ($_.N -gt 1) { "($($_.N))" } else { '' })
+            TCpu = [string]::Format($McKayEs, '{0:N0} %', $_.Cpu); FCpu = Get-CalorVivo ($_.Cpu / 40)
+            TRam = Format-Bytes $_.Ram; FRam = Get-CalorVivo ($_.Ram / ($ramT * 0.2))
+            TDisco = $(if ($_.Disco -ge 1MB) { [string]::Format($McKayEs, '{0:N1} MB/s', $_.Disco / 1MB) } elseif ($_.Disco -ge 1KB) { [string]::Format($McKayEs, '{0:N0} KB/s', $_.Disco / 1KB) } else { '0 MB/s' }); FDisco = Get-CalorVivo ($_.Disco / 20MB)
+        }
+    })
+    $txtTopProc.Visibility = 'Collapsed'
+    foreach ($k in 'Cpu', 'Ram', 'Disco') {
+        $btn = Get-Variable -Name "btnVivoOrd$k" -ValueOnly
+        $nom = @{ Cpu = 'Procesador'; Ram = 'Memoria'; Disco = 'Disco' }[$k]
+        $btn.Content = if ($k -eq $orden) { "$nom ▾" } else { $nom }
+        $btn.FontWeight = if ($k -eq $orden) { 'SemiBold' } else { 'Normal' }
+    }
+}
+foreach ($k in 'Cpu', 'Ram', 'Dsk') { (Get-Variable -Name "grVivo$k" -ValueOnly).Tag = $k; (Get-Variable -Name "grVivo$k" -ValueOnly).Add_SizeChanged({ param($s, $e) Show-GraficoVivo "$($s.Tag)" }) }
+foreach ($k in 'Cpu', 'Ram', 'Disco') { (Get-Variable -Name "btnVivoOrd$k" -ValueOnly).Add_Click({ param($s, $e) $script:VivoOrden = "$($s.Tag)"; Update-TopProc }) }
+$btnVivoTaskmgr.Add_Click({ try { Start-Process taskmgr.exe } catch {} })
 function Update-Vivo {
     $V = $script:Vivo
     $V.Activo = ($pgInicio.Visibility -eq 'Visible' -and $Win.WindowState -ne 'Minimized')
     if (-not $V.Activo) { return }
-    if ($V.Cpu -ge 0) { $txtVivoCpu.Text = "$($V.Cpu) %"; Set-BarraVivo $cVivoCpuA $cVivoCpuB $bdVivoCpu $V.Cpu }
+    if ($V.Cpu -ge 0) { $txtVivoCpu.Text = "$($V.Cpu) %"; $txtVivoCpuSub.Text = 'último minuto'; Set-GraficoVivo 'Cpu' $V.Cpu }
     if ($V.RamTotal -gt 0) {
+        $pRam = 100 * $V.RamUsada / $V.RamTotal
         $txtVivoRam.Text = [string]::Format($McKayEs, '{0:N1} de {1:N0} GB', $V.RamUsada / 1GB, $V.RamTotal / 1GB)
-        Set-BarraVivo $cVivoRamA $cVivoRamB $bdVivoRam (100 * $V.RamUsada / $V.RamTotal)
+        $txtVivoRamSub.Text = [string]::Format($McKayEs, '{0:N0} % en uso', $pRam)
+        Set-GraficoVivo 'Ram' $pRam
+    }
+    if ($V.Dsk -ge 0) {
+        $txtVivoDsk.Text = "$($V.Dsk) %"
+        $txtVivoDskSub.Text = if ($V.DskBytes -ge 1MB) { [string]::Format($McKayEs, '{0:N1} MB/s', $V.DskBytes / 1MB) } else { 'tranquilo' }
+        Set-GraficoVivo 'Dsk' $V.Dsk
     }
     $txtVivoRed.Text = "↓ $(Format-Velocidad $V.Baja)"; $txtVivoRedSub.Text = "↑ $(Format-Velocidad $V.Sube)"
     if ($V.Arranque) {
@@ -134,10 +222,7 @@ function Update-Vivo {
                 else { 'a batería' }
         }
     } catch { $ccVivoBat.Visibility = 'Collapsed' }
-    $top = @($V.Top)
-    if ($top.Count) {
-        $txtTopProc.Text = 'Lo que más consume ahora: ' + (($top | ForEach-Object { "$($_.Nombre) $(Format-Bytes $_.Ram)$(if ($_.Cpu -ge 1) { ' · ' + [string]::Format($McKayEs, '{0:N0} %', $_.Cpu) })" }) -join '   ·   ')
-    }
+    Update-TopProc
     if ($V.ProtVer -ne $script:ProtVista) { $script:ProtVista = $V.ProtVer; Update-Proteccion; Update-DiscoSalud; Update-Sugerencia }
 }
 function Update-Proteccion {

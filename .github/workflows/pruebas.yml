@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      capturas_web:
+        description: 'Sacar también las capturas para la página (con un diagnóstico real)'
+        type: boolean
+        default: false
 jobs:
   windows:
     name: Windows (PowerShell 5.1)
@@ -18,6 +23,18 @@ jobs:
           MCKAY_SIN_ABRIR_DIR: ${{ github.workspace }}\dist-prueba
           MCKAY_CAPTURA: ${{ github.workspace }}\dist-capturas
         run: .\ci\Probar.ps1
+      # Revisión automática del código (PSScriptAnalyzer, de Microsoft). Solo avisa: no hace fallar las pruebas.
+      - name: Revisar el código
+        if: always()
+        continue-on-error: true
+        shell: powershell
+        run: |
+          Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force -Scope CurrentUser | Out-Null
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser -SkipPublisherCheck
+          $omitir = 'PSAvoidUsingWriteHost', 'PSUseShouldProcessForStateChangingFunctions', 'PSUseApprovedVerbs', 'PSUseSingularNouns', 'PSAvoidGlobalVars', 'PSAvoidUsingPositionalParameters', 'PSUseBOMForUnicodeEncodedFile', 'PSAvoidUsingEmptyCatchBlock', 'PSUseDeclaredVarsMoreThanAssignments', 'PSAvoidUsingInvokeExpression', 'PSReviewUnusedParameter', 'PSAvoidUsingPlainTextForPassword', 'PSUseOutputTypeCorrectly', 'PSAvoidTrailingWhitespace'
+          $r = @(foreach ($p in "app", "ci") { Invoke-ScriptAnalyzer -Path $p -Recurse -Severity Error, Warning -ExcludeRule $omitir })
+          foreach ($x in $r) { Write-Host "::warning file=$($x.ScriptPath -replace [regex]::Escape("$PWD\"), ''),line=$($x.Line)::$($x.RuleName): $($x.Message)" }
+          Write-Host "::notice::Revision del codigo (PSScriptAnalyzer): $($r.Count) avisos"
       - name: Guardar la ficha técnica de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -25,3 +42,28 @@ jobs:
           name: ficha-de-prueba
           path: dist-prueba/
           if-no-files-found: ignore
+  # Capturas para la página: un diagnóstico real de la PC de pruebas y la app con cada color.
+  # Se piden a mano (Run workflow, marcando "capturas_web"). Salen en el registro como líneas CAPTURA64.
+  capturas-web:
+    if: github.event_name == 'workflow_dispatch' && inputs.capturas_web
+    name: Capturas para la página
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capturas
+        shell: powershell
+        run: |
+          $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PWD\app\modules\Diagnostico.ps1`"" -NoNewWindow -PassThru
+          $null = $p.Handle; [void]$p.WaitForExit(600000)
+          $datos = Join-Path $env:LOCALAPPDATA 'McKaySystem'
+          New-Item -ItemType Directory $datos -Force | Out-Null
+          [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99","GuiaVista":true,"IconoPreguntado":true}')
+          $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
+          foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
+            $env:MCKAY_TEMA = $tema
+            $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {} }
+          }
+          foreach ($png in Get-ChildItem dist -Filter '*.png') { Write-Host ("CAPTURA64:$($png.BaseName):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))) }

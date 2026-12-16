@@ -24,9 +24,18 @@ $ejemploHist = @(
     [pscustomobject]@{ Fecha = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd HH:mm'); Total = 80; Estado = 'Bueno'; Html = ''; Categorias = @([pscustomobject]@{ Nombre = 'Hardware'; Valor = 71 }, [pscustomobject]@{ Nombre = 'Windows'; Valor = 60 }); Prioridades = @([pscustomobject]@{ Componente = 'Batería'; Nivel = 'FALLA'; Detalle = 'x'; Modulo = '' }) }
 )
 Probar 'Inicio' { Show-Pagina 'Inicio'; Update-Inicio; Update-Sugerencia; Show-Evolucion $ejemploHist; Update-Cambios $ejemploHist; $lstUltimos.ItemsSource = @(Get-UltimasAcciones) }
+Probar 'Tiempo estimado en palabras' {
+    foreach ($c in @(@(8, '8 minutos'), @(42, '40 minutos'), @(31, '30 minutos'), @(60, '1 hora'), @(84, '1 hora y media'), @(100, '1 hora y media'), @(130, '2 horas'), @(200, '3 horas y media'))) {
+        $r = Format-Duracion $c[0]; if ($r -ne $c[1]) { $fallas.Add("Format-Duracion $($c[0]): dio '$r' y se esperaba '$($c[1])'") }
+    }
+}
 Probar 'Ahora mismo' {
     $script:Vivo.Cpu = 37; $script:Vivo.RamTotal = 8GB; $script:Vivo.RamUsada = 5.1GB; $script:Vivo.Baja = 2400000.0; $script:Vivo.Sube = 300000.0; $script:Vivo.Arranque = (Get-Date).AddDays(-8)
-    $script:Vivo.Top = @([pscustomobject]@{ Nombre = 'Google Chrome'; Ram = 1.8GB; Cpu = 12.0 }, [pscustomobject]@{ Nombre = 'Explorador'; Ram = 250MB; Cpu = 0.0 })
+    $script:Vivo.Top = @([pscustomobject]@{ Nombre = 'Google Chrome'; Ram = 1.4GB; Cpu = 6.0; Disco = 120KB; N = 14 }, [pscustomobject]@{ Nombre = 'Claude'; Ram = 1.2GB; Cpu = 2.0; Disco = 0.0; N = 6 }, [pscustomobject]@{ Nombre = 'Microsoft Edge WebView2'; Ram = 410MB; Cpu = 1.0; Disco = 0.0; N = 5 }, [pscustomobject]@{ Nombre = 'Antimalware Service Executable'; Ram = 230MB; Cpu = 14.0; Disco = 6.2MB; N = 1 }, [pscustomobject]@{ Nombre = 'Explorador de Windows'; Ram = 120MB; Cpu = 0.0; Disco = 0.0; N = 1 })
+    $script:Vivo.Dsk = 9; $script:Vivo.DskBytes = 6.5MB
+    # Un minuto de mediciones para que los gráficos chicos tengan forma
+    $script:Vivo.Activo = $true; $pgInicio.Visibility = 'Visible'
+    foreach ($i in 0..28) { foreach ($par in @(@('Cpu', (25 + 15 * [math]::Sin($i / 3))), @('Ram', (62 + $i / 5)), @('Dsk', (4 + 8 * [math]::Abs([math]::Sin($i / 2)))))) { $script:VivoHist[$par[0]].Add([double]$par[1]) } }
     $script:Vivo.Prot = [pscustomobject]@{ Rt = $true; Edad = 5; OtroAV = ''; Firewall = $false; Reinicio = $true }
     $script:Vivo.Disco = [pscustomobject]@{ Salud = 'Healthy'; Tipo = 'SSD'; Bus = 'NVMe'; Desgaste = 3; Temp = 41 }
     $script:Vivo.ProtVer = 7
@@ -172,6 +181,19 @@ Probar 'Guía de bienvenida' {
     if ($txtBvPaso.Text -ne "$($Bienvenida.Count - 1) de $($Bienvenida.Count)") { & $err 'Atrás no vuelve un paso' }
     $ovBienvenida.Visibility = 'Collapsed'
 }
+Probar 'Aceptar la licencia' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $clic = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+    $antes = "$((Get-AjustesApp).TerminosAceptados)"
+    $a = Get-AjustesApp; $a | Add-Member -NotePropertyName TerminosAceptados -NotePropertyValue '' -Force; Save-AjustesApp $a
+    Show-AlAbrir
+    if ($ovTerminos.Visibility -ne 'Visible') { & $err 'No pide aceptar la licencia la primera vez' }
+    & $clic $btnTerAceptar
+    if ($ovTerminos.Visibility -ne 'Collapsed' -or -not (Test-TerminosAceptados)) { & $err 'Aceptar no guarda la licencia aceptada' }
+    if ("$((Get-AjustesApp).TerminosFecha)" -eq '') { & $err 'No guarda cuándo se aceptó' }
+    $ovBienvenida.Visibility = 'Collapsed'; $ovDlg.Visibility = 'Collapsed'
+    if ($antes -ne $McKayTerminos) { $a = Get-AjustesApp; $a | Add-Member -NotePropertyName TerminosAceptados -NotePropertyValue $antes -Force; Save-AjustesApp $a }
+}
 Probar 'Ajustes abajo del menú' {
     $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
     Show-Pagina 'Acerca'
@@ -225,6 +247,8 @@ if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Daedalus') {
 }
 # Captura de Inicio con los colores del tema (la usan las versiones publicadas como vista previa)
 if ($env:MCKAY_CAPTURA) {
+    # En las capturas, la tarjeta del equipo muestra una PC común (no la máquina virtual de las pruebas)
+    $txtPcNombre.Text = 'Notebook Lenovo IdeaPad'; $txtPcModelo.Text = 'Windows 11 Home'
     # Deja correr la interfaz (temporizadores, módulos en segundo plano) sin mostrar la ventana
     function Wait-Ui { param([int]$Ms)
         $frame = New-Object System.Windows.Threading.DispatcherFrame
@@ -235,7 +259,7 @@ if ($env:MCKAY_CAPTURA) {
     }
     function Wait-Modulo { for ($i = 0; $i -lt 240 -and $script:TrabajoMod; $i++) { Wait-Ui 500 }; Wait-Ui 800 }
     # [pantalla, sufijo, qué hacer antes]
-    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'), @('Inicio', '-bienvenida', 'guia'), @('Acerca', '-licencias', 'licencias'), @('Recuperar', '-recuperar', 'esperar'), @('Recuperar', '-recuperar-resultados', 'resultados'))) {
+    foreach ($pag in @(@('Inicio', '', ''), @('Diag', '-diagnostico', ''), @('Acerca', '-ajustes', ''), @('Asistente', '-asistente', 'esperar'), @('Limpiar', '-limpiar', 'analizar'), @('Optimizar', '-optimizar', 'analizar'), @('Inicio', '-bienvenida', 'guia'), @('Acerca', '-licencias', 'licencias'), @('Recuperar', '-recuperar', 'esperar'), @('Recuperar', '-recuperar-resultados', 'resultados'))) {
     $script:PagCaptura = $pag
     Probar "Captura $($pag[0])" {
         Wait-Modulo
@@ -280,6 +304,8 @@ if ($env:MCKAY_CAPTURA) {
     }
     }
 }
+# Grupos que quedaron con el ícono genérico (puede ser que se haya cambiado su nombre: ver $ReglasGrupo en ui\Secciones.ps1)
+foreach ($g in $script:GruposGenericos) { $avisos.Add("Grupo con ícono genérico: $g") }
 foreach ($a in $avisos) { Write-Host "::warning::$a" }
 foreach ($f in $fallas) { Write-Host "::error::$f" }
 Write-Host ("::notice::Interfaz probada ({0}): {1} fallas, {2} avisos" -f $TemaActual, $fallas.Count, $avisos.Count)

@@ -50,6 +50,12 @@ nav{display:flex;align-items:center;gap:8px 26px;padding:18px max(5vw,16px);max-
 nav a.l{color:#c9d6ea;text-decoration:none;font-weight:500}
 nav a.l:hover{color:#fff}
 nav .btn{min-height:40px;padding:0 16px;font-size:15px}
+.rec{display:flex;align-items:center;gap:12px;margin:18px auto 4px;text-align:left;padding:12px 16px;border:1px solid rgba(232,149,106,.45);border-radius:12px;background:rgba(232,149,106,.08);color:#f3d6c6;text-decoration:none;max-width:560px;font-size:15px;line-height:1.45}
+.rec .i{color:#e8956a;flex:none;width:22px;height:22px}.rec b{color:#fff}.rec .fl{margin-left:auto;color:#e8956a;font-size:18px}.rec:hover{background:rgba(232,149,106,.14)}
+.barra{position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(14,18,24,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);transform:translateY(-100%);transition:transform .25s}
+.barra.on{transform:none}.barra .bin{max-width:1280px;margin:0 auto;padding:8px max(5vw,16px);display:flex;align-items:center;gap:16px}
+.barra .bnom{font-weight:700;color:#fff}.barra .bdes{color:#9fb0c8;font-size:14px}.barra .btn{margin-left:auto;min-height:38px;padding:0 16px;font-size:15px}
+@media (max-width:640px){.barra .bdes{display:none}}
 .htxt{text-align:center;padding:clamp(40px,6vw,84px) max(5vw,16px) 0;max-width:960px;margin:0 auto}
 .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff26;background:#ffffff0d;border-radius:999px;padding:5px 14px 5px 8px;font-size:14px;color:#c9d6ea;text-decoration:none;margin-bottom:22px}
 .pill b{background:var(--acc);color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600}
@@ -190,6 +196,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
 </svg>
 
+<div class="barra" id="barra" aria-hidden="true">
+  <div class="bin"><span class="bnom">McKay System</span><span class="bdes">Tu PC sana y rápida, sin saber de computadoras</span><a class="btn pri" href="#descargar" tabindex="-1">Descargar gratis</a></div>
+</div>
 <header class="hero">
   <nav aria-label="Principal">
     <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#245BE8"/><stop offset="1" stop-color="#0B1F5C"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#mkg1)"/><path d="M17.3 46.7V19.8L32 37.1L46.7 19.8V46.7" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53.4" cy="10.6" r="3.5" fill="#4FE0FF"/></svg>McKay System</a>
@@ -204,6 +213,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <a class="pill" href="#recuperar"><b>Nuevo</b><span>Recuperar archivos, con el motor Aurora</span></a>
     <h1>Tu PC sana y rápida, <em>sin saber de computadoras</em></h1>
     <p>McKay System revisa tu Windows de punta a punta, te dice qué tiene en palabras simples y lo arregla solo cuando vos decís que sí. Todo se puede deshacer.</p>
+    <a class="rec" href="#recuperar"><svg class="i"><use href="#i-restore"/></svg><span><b>¿Borraste algo sin querer?</b> Recuperar archivos lo trae de vuelta, incluso si vaciaste la papelera.</span><span class="fl">→</span></a>
     <div class="acts">
       <a class="btn pri" href="#descargar"><svg class="i"><use href="#i-save"/></svg>Descargar gratis</a>
       <a class="btn" href="#como">Ver cómo funciona</a>
@@ -358,7 +368,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <div class="opts">
       <div class="opt tienda"><div class="tx"><h3>Descargar desde Microsoft Store</h3><p>Se instala desde la tienda de Windows y se actualiza sola. El botón te lleva siempre a la versión publicada en la Store.</p>
         <div class="hash">Microsoft revisa cada versión antes de publicarla, así que la Store puede tener la última con unos días de demora. Si querés la más nueva ya mismo, usá la descarga directa.</div></div>
-        <a class="btn pri" href="https://apps.microsoft.com/detail/9P3FZHGJWW7B" rel="noopener"><svg class="i"><use href="#i-save"/></svg>Abrir en Microsoft Store</a></div>
+        <ms-store-badge productid="9P3FZHGJWW7B" productname="McKay System" window-mode="direct" theme="light" size="large" language="es" animation="on">
+          <a class="btn pri" href="https://apps.microsoft.com/detail/9P3FZHGJWW7B" rel="noopener"><svg class="i"><use href="#i-save"/></svg>Abrir en Microsoft Store</a>
+        </ms-store-badge></div>
       <div class="opt" style="border-color:var(--acc)"><h3>Descargar McKay System</h3><p>Un solo archivo. Lo abrís y se instala solo, sin consolas ni pasos raros.</p>
         <ol><li>Descargá «McKay-System.exe».</li><li>Abrilo. Si Windows muestra «Windows protegió tu PC», tocá «Más información» y «Ejecutar de todas formas».</li><li>Se instala, crea el acceso en el menú Inicio y en el Escritorio, y se abre.</li></ol>
         <a class="btn pri" href="descargas/McKay-System.exe" download><svg class="i"><use href="#i-save"/></svg>Descargar McKay System <span class="vNum" style="font-weight:500;opacity:.85"></span></a>
@@ -449,6 +461,13 @@ fetch("app/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.12}):null;
 document.querySelectorAll(".rv").forEach(el=>io?io.observe(el):el.classList.add("on"));
 }
+</script>
+<script type="module" src="https://get.microsoft.com/badge/ms-store-badge.bundled.js"></script>
+<script>
+// Barra con «Descargar» que aparece al bajar, y se va cuando ya estás en la parte de descargas
+(()=>{const b=document.getElementById("barra"),d=document.getElementById("descargar");
+const ver=()=>{const r=d.getBoundingClientRect();const on=scrollY>700&&!(r.top<innerHeight&&r.bottom>0);b.classList.toggle("on",on);b.setAttribute("aria-hidden",on?"false":"true");b.querySelector("a").tabIndex=on?0:-1;};
+addEventListener("scroll",ver,{passive:true});ver();})();
 </script>
 </body>
 </html>
