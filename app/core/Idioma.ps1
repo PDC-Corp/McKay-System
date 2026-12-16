@@ -130,3 +130,30 @@ function Convert-ListaIdioma { param($Lista)
     }
     return ,$arr
 }
+
+# Traduce el texto visible de una página HTML (informe y ficha). Deja igual estilos y scripts.
+function Convert-HtmlIdioma { param([string]$Html)
+    if ($McKayIdioma -eq 'es' -or -not $Html) { return $Html }
+    $Html = $Html.Replace('<html lang="es"', '<html lang="' + $McKayIdioma + '"')
+    $ev = [System.Text.RegularExpressions.MatchEvaluator] {
+        param($m)
+        if ($m.Groups[1].Success) { return $m.Value }
+        $d = [System.Net.WebUtility]::HtmlDecode($m.Groups[3].Value)
+        $nucleo = $d.Trim()
+        if ($nucleo -notmatch '[A-Za-zÁÉÍÓÚáéíóúñÑ]{2}') { return $m.Value }
+        $t = Tr $nucleo
+        if ($t -eq $nucleo) { return $m.Value }
+        return '>' + [System.Net.WebUtility]::HtmlEncode($d.Replace($nucleo, $t)) + '<'
+    }
+    [regex]::Replace($Html, '(?s)(<(style|script|textarea)\b[^>]*>.*?</\2>)|>([^<]+)<', $ev)
+}
+
+# Traduce un texto de varias líneas respetando la sangría de cada una
+function Convert-TextoIdioma { param([string]$Texto)
+    if ($McKayIdioma -eq 'es' -or -not $Texto) { return $Texto }
+    $partes = $Texto -split "(`r?`n)"
+    ($partes | ForEach-Object {
+        if ($_ -match '^\r?\n$' -or -not $_.Trim()) { $_ }
+        else { $sang = $_.Substring(0, $_.Length - $_.TrimStart().Length); $sang + (Tr $_.Trim()) }
+    }) -join ''
+}

@@ -260,9 +260,9 @@ function New-InformeHtml { param($R, [string]$Txt, $Historial, [scriptblock]$O)
     foreach ($l in (Get-Limitaciones)) { & $A ('<li>{0}</li>' -f (HE $l)) }
     & $A '</ul></section>'
     & $A ('<footer>McKay System {0} · {1} · {2}</footer></main><script>' -f $R.Version, $McKayCopyright, ($McKayWeb -replace '^https?://', '').TrimEnd('/'))
-    & $A $JsInforme
+    & $A ($JsInforme.Replace("'Copiado'", "'" + (Tr 'Copiado') + "'").Replace("'Copiar para una IA'", "'" + (Tr 'Copiar para una IA') + "'").Replace("'Seleccioná y copiá'", "'" + (Tr 'Seleccioná y copiá') + "'"))
     & $A '</script></body></html>'
-    return $sb.ToString()
+    return (Convert-HtmlIdioma $sb.ToString())
 }
 
 # ---------------------------------------------------------------------
@@ -282,7 +282,7 @@ function Save-Diagnostico { param($Resultado, [string[]]$Sensibles, [string]$Sal
     $htmlPath = Join-Path $Salida "$base.html"
     $hist     = @(Get-Historial -Max 11)
 
-    $txt  = & $O (New-InformeTxt $Resultado)
+    $txt  = & $O (Convert-TextoIdioma (New-InformeTxt $Resultado))
     $html = New-InformeHtml -R $Resultado -Txt $txt -Historial $hist -O $O
     $utf8 = New-Object System.Text.UTF8Encoding($true)
     [IO.File]::WriteAllText($txtPath, $txt, $utf8)

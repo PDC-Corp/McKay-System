@@ -413,6 +413,7 @@ $html = "<!DOCTYPE html><html lang=`"es`"><head><meta charset=`"utf-8`"><meta na
     "<p class=`"pie`">Datos leídos directamente del equipo. La salud de discos y batería es la que informan sus propios chips.</p></div></body></html>"
 
 $dest = Join-Path $McKayDatos ('informes\Ficha_tecnica_{0:yyyy-MM-dd_HHmm}.html' -f (Get-Date))
+$html = Convert-HtmlIdioma $html
 [IO.File]::WriteAllText($dest, $html, (New-Object System.Text.UTF8Encoding($true)))
 if ($env:MCKAY_SIN_ABRIR -ne '1') { try { Start-Process $dest } catch {} }
 else { try { $copia = Join-Path $env:MCKAY_SIN_ABRIR_DIR 'ficha.html'; if ($env:MCKAY_SIN_ABRIR_DIR) { New-Item -ItemType Directory $env:MCKAY_SIN_ABRIR_DIR -Force | Out-Null; Copy-Item $dest $copia -Force } } catch {} }   # las pruebas automáticas no abren el navegador

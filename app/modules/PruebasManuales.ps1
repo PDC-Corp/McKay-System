@@ -12,18 +12,20 @@ try { $Host.UI.RawUI.WindowTitle = 'McKay System - Pruebas manuales' } catch {}
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'core\Common.ps1')
+try { $Host.UI.RawUI.WindowTitle = Tr 'McKay System - Pruebas manuales' } catch {}
 
 $Resultados = New-Object System.Collections.Generic.List[object]
 $Notas      = New-Object System.Collections.Generic.List[string]
 function Out-R { param([string]$Texto = '') $Notas.Add($Texto) }
 function Pregunta { param([string]$Texto)
-    do { $r = Read-Host "   $Texto (S/N)" } until ($r -match '^\s*[sSnN]')
-    return ($r -match '^\s*[sS]')
+    $sn = if ($McKayIdioma -eq 'en') { ' (Y/N)' } else { ' (S/N)' }
+    do { $r = Read-Host ('   ' + (Tr $Texto) + $sn) } until ($r -match '^\s*[sSyYnN]')
+    return ($r -match '^\s*[sSyY]')
 }
 function ResManual { param([string]$Comp, [string]$Nivel, [string]$Det, [string]$Accion = '')
     $Resultados.Add([pscustomobject]@{ Componente = $Comp; Nivel = $Nivel; Detalle = $Det; Accion = $Accion })
     $color = switch ($Nivel) { 'FALLA' { 'Red' } 'REVISAR' { 'Yellow' } 'OK' { 'Green' } default { 'Gray' } }
-    Write-Host ("   [{0}] {1}: {2}" -f $Nivel, $Comp, $Det) -ForegroundColor $color
+    Write-Host ("   [{0}] {1}: {2}" -f $Nivel, (Tr $Comp), (Tr $Det)) -ForegroundColor $color
 }
 function EstadoCargador {
     try { return [System.Windows.Forms.SystemInformation]::PowerStatus.PowerLineStatus.ToString() } catch { return 'Unknown' }
@@ -33,10 +35,10 @@ $bat = @(Get-CimInstance Win32_Battery)
 
 Clear-Host
 Write-Host '=================================================================' -ForegroundColor Cyan
-Write-Host '   MCKAY SYSTEM - Pruebas manuales' -ForegroundColor Cyan
+Write-Host (Convert-TextoIdioma '   MCKAY SYSTEM - Pruebas manuales') -ForegroundColor Cyan
 Write-Host '=================================================================' -ForegroundColor Cyan
-Write-Host ' Estas pruebas necesitan que mires o escuches.'
-Write-Host ' Al terminar, el resultado queda guardado para el próximo Diagnóstico.'
+Write-Host (Convert-TextoIdioma ' Estas pruebas necesitan que mires o escuches.')
+Write-Host (Convert-TextoIdioma ' Al terminar, el resultado queda guardado para el próximo Diagnóstico.')
 function Prueba-Pantalla {
     $colores = @('Black', 'White', 'Red', 'Lime', 'Blue', 'Gray')
     $f = New-Object System.Windows.Forms.Form
@@ -57,16 +59,16 @@ function Prueba-Pantalla {
 function Prueba-Teclado {
     $teclas = New-Object 'System.Collections.Generic.HashSet[string]'
     $f = New-Object System.Windows.Forms.Form
-    $f.Text = 'Prueba de teclado: presioná todas las teclas, una por una. Cerrá esta ventana (X) al terminar.'
+    $f.Text = Tr 'Prueba de teclado: presioná todas las teclas, una por una. Cerrá esta ventana (X) al terminar.'
     $f.Width = 1000; $f.Height = 520; $f.StartPosition = 'CenterScreen'; $f.KeyPreview = $true; $f.TopMost = $true
     $lbl = New-Object System.Windows.Forms.Label
     $lbl.Dock = 'Fill'; $lbl.Font = New-Object System.Drawing.Font('Consolas', 12)
-    $lbl.Text = 'Presioná las teclas...'
+    $lbl.Text = Tr 'Presioná las teclas...'
     $f.Controls.Add($lbl)
     $f.Add_KeyDown({
         $_.SuppressKeyPress = $true; $_.Handled = $true
         [void]$teclas.Add($_.KeyCode.ToString())
-        $lbl.Text = "Teclas distintas detectadas: $($teclas.Count)`r`nÚltima: $($_.KeyCode)`r`n`r`n" + ((@($teclas) | Sort-Object) -join '  ')
+        $lbl.Text = (Tr "Teclas distintas detectadas: $($teclas.Count)") + "`r`n" + (Tr "Última: $($_.KeyCode)") + "`r`n`r`n" + ((@($teclas) | Sort-Object) -join '  ')
     })
     [void]$f.ShowDialog()
     $f.Dispose()
@@ -75,11 +77,11 @@ function Prueba-Teclado {
 
 function CuentaUSB { @(Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like 'USB\VID_*' -or $_.InstanceId -like 'USBSTOR\*' }).Count }
 
-Write-Host '   Estas pruebas necesitan que mires o escuches.' -ForegroundColor White
+Write-Host (Convert-TextoIdioma '   Estas pruebas necesitan que mires o escuches.') -ForegroundColor White
 
 # 1. Parlantes
-Write-Host ''; Write-Host '   [1/8] PARLANTES' -ForegroundColor White
-Read-Host '   Desconectá auriculares, subí el volumen y presioná Enter para reproducir un sonido' | Out-Null
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [1/8] PARLANTES') -ForegroundColor White
+Read-Host (Convert-TextoIdioma '   Desconectá auriculares, subí el volumen y presioná Enter para reproducir un sonido') | Out-Null
 $wav = @('Windows Notify System Generic.wav', 'tada.wav', 'Alarm01.wav', 'Ring01.wav', 'Windows Ding.wav') |
     ForEach-Object { Join-Path "$env:windir\Media" $_ } | Where-Object { Test-Path $_ } | Select-Object -First 1
 try {
@@ -92,46 +94,46 @@ if (Pregunta '¿Se escuchó el sonido por los parlantes?') {
 } else { ResManual 'Parlantes (prueba manual)' 'FALLA' 'No se escuchó sonido por los parlantes.' 'Revisar el driver de audio y el volumen; si sigue, puede ser el parlante.' }
 
 # 2. Micrófono
-Write-Host ''; Write-Host '   [2/8] MICRÓFONO' -ForegroundColor White
-Write-Host '   Se abre Configuración de sonido. En "Entrada", tocá el micrófono y hablá:'
-Write-Host '   la barra de volumen tiene que moverse (en Windows 11 también podés usar "Iniciar prueba").'
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [2/8] MICRÓFONO') -ForegroundColor White
+Write-Host (Convert-TextoIdioma '   Se abre Configuración de sonido. En "Entrada", tocá el micrófono y hablá:')
+Write-Host (Convert-TextoIdioma '   la barra de volumen tiene que moverse (en Windows 11 también podés usar "Iniciar prueba").')
 try { Start-Process 'ms-settings:sound' } catch {}
 if (Pregunta '¿La barra del micrófono se movió al hablar?') { ResManual 'Micrófono (prueba manual)' 'OK' 'Capta sonido.' }
 else { ResManual 'Micrófono (prueba manual)' 'FALLA' 'El micrófono no capta sonido.' }
 
 # 3. Cámara
-Write-Host ''; Write-Host '   [3/8] CÁMARA' -ForegroundColor White
-try { Start-Process 'microsoft.windows.camera:' -ErrorAction Stop } catch { Write-Host '   No se pudo abrir la app Cámara: abrila a mano desde el menú Inicio.' -ForegroundColor Yellow }
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [3/8] CÁMARA') -ForegroundColor White
+try { Start-Process 'microsoft.windows.camera:' -ErrorAction Stop } catch { Write-Host (Convert-TextoIdioma '   No se pudo abrir la app Cámara: abrila a mano desde el menú Inicio.') -ForegroundColor Yellow }
 if (Pregunta '¿Se ve la imagen de la cámara correctamente?') { ResManual 'Cámara (prueba manual)' 'OK' 'Muestra imagen.' }
 else { ResManual 'Cámara (prueba manual)' 'FALLA' 'La cámara no muestra imagen o se ve mal.' }
-Write-Host '   Ya podés cerrar la app Cámara.'
+Write-Host (Convert-TextoIdioma '   Ya podés cerrar la app Cámara.')
 
 # 4. Pantalla
-Write-Host ''; Write-Host '   [4/8] PANTALLA' -ForegroundColor White
-Write-Host '   La pantalla se va a poner de un color entero. Hacé clic o tocá una tecla para pasar al siguiente.'
-Write-Host '   Buscá puntos fijos de otro color, manchas, líneas o zonas más oscuras.'
-Read-Host '   Presioná Enter para empezar' | Out-Null
-try { Prueba-Pantalla } catch { Write-Host '   No se pudo mostrar la prueba de colores.' -ForegroundColor Yellow }
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [4/8] PANTALLA') -ForegroundColor White
+Write-Host (Convert-TextoIdioma '   La pantalla se va a poner de un color entero. Hacé clic o tocá una tecla para pasar al siguiente.')
+Write-Host (Convert-TextoIdioma '   Buscá puntos fijos de otro color, manchas, líneas o zonas más oscuras.')
+Read-Host (Convert-TextoIdioma '   Presioná Enter para empezar') | Out-Null
+try { Prueba-Pantalla } catch { Write-Host (Convert-TextoIdioma '   No se pudo mostrar la prueba de colores.') -ForegroundColor Yellow }
 if (Pregunta '¿Viste puntos fijos, manchas, líneas o zonas más oscuras?') {
-    $det = Read-Host '   Contá brevemente qué viste (o Enter para omitir)'
+    $det = Read-Host (Convert-TextoIdioma '   Contá brevemente qué viste (o Enter para omitir)')
     ResManual 'Pantalla (prueba manual)' 'REVISAR' ("Defectos visibles en la pantalla. " + $det)
 } else { ResManual 'Pantalla (prueba manual)' 'OK' 'Sin píxeles muertos ni manchas visibles.' }
 
 # 5. Teclado
-Write-Host ''; Write-Host '   [5/8] TECLADO' -ForegroundColor White
-Write-Host '   Se abre una ventana: presioná TODAS las teclas una por una. Las que funcionan aparecen en la lista.'
-Write-Host '   (Las teclas Fn y algunas de brillo/volumen pueden no aparecer: es normal.)'
-Read-Host '   Presioná Enter para abrir la prueba' | Out-Null
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [5/8] TECLADO') -ForegroundColor White
+Write-Host (Convert-TextoIdioma '   Se abre una ventana: presioná TODAS las teclas una por una. Las que funcionan aparecen en la lista.')
+Write-Host (Convert-TextoIdioma '   (Las teclas Fn y algunas de brillo/volumen pueden no aparecer: es normal.)')
+Read-Host (Convert-TextoIdioma '   Presioná Enter para abrir la prueba') | Out-Null
 $nTeclas = 0
 try { $nTeclas = Prueba-Teclado } catch {}
 if (Pregunta "Se detectaron $nTeclas teclas distintas. ¿Respondieron todas las que probaste?") { ResManual 'Teclado (prueba manual)' 'OK' "Todas las teclas probadas responden ($nTeclas detectadas)." }
 else {
-    $det = Read-Host '   Escribí cuáles no funcionaron (o Enter para omitir)'
+    $det = Read-Host (Convert-TextoIdioma '   Escribí cuáles no funcionaron (o Enter para omitir)')
     ResManual 'Teclado (prueba manual)' 'FALLA' ("Hay teclas que no responden. " + $det) 'Limpiar el teclado; si sigue, reemplazarlo.'
 }
 
 # 6. Touchpad y pantalla táctil
-Write-Host ''; Write-Host '   [6/8] TOUCHPAD' -ForegroundColor White
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [6/8] TOUCHPAD') -ForegroundColor White
 if (Pregunta '¿El touchpad mueve bien el cursor y funcionan clic izquierdo, clic derecho y desplazamiento con dos dedos?') { ResManual 'Touchpad (prueba manual)' 'OK' 'Funciona bien.' }
 else { ResManual 'Touchpad (prueba manual)' 'FALLA' 'El touchpad no funciona bien.' }
 $hayTactil = @($pnp | Where-Object { $_.Class -eq 'HIDClass' -and $_.FriendlyName -match 'touch ?screen|pantalla t.ctil' }).Count -gt 0
@@ -141,11 +143,11 @@ if ($hayTactil) {
 }
 
 # 7. Cargador
-Write-Host ''; Write-Host '   [7/8] CARGADOR' -ForegroundColor White
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [7/8] CARGADOR') -ForegroundColor White
 if ($bat.Count) {
-    Read-Host '   Desenchufá el cargador y presioná Enter' | Out-Null
+    Read-Host (Convert-TextoIdioma '   Desenchufá el cargador y presioná Enter') | Out-Null
     Start-Sleep -Seconds 4; $a = EstadoCargador
-    Read-Host '   Volvé a enchufar el cargador y presioná Enter' | Out-Null
+    Read-Host (Convert-TextoIdioma '   Volvé a enchufar el cargador y presioná Enter') | Out-Null
     Start-Sleep -Seconds 6; $b = EstadoCargador
     $carga = ''
     try { $carga = [System.Windows.Forms.SystemInformation]::PowerStatus.BatteryChargeStatus.ToString() } catch {}
@@ -155,18 +157,18 @@ if ($bat.Count) {
 } else { Out-R 'Cargador: sin batería, prueba omitida.' }
 
 # 8. Puertos USB
-Write-Host ''; Write-Host '   [8/8] PUERTOS USB' -ForegroundColor White
+Write-Host ''; Write-Host (Convert-TextoIdioma '   [8/8] PUERTOS USB') -ForegroundColor White
 if (Pregunta '¿Tenés un pendrive o mouse USB a mano para probar los puertos?') {
     $n = 0; $malos = @()
     while ($n -lt 8) {
         $base = CuentaUSB
-        $r = Read-Host "   Conectá el dispositivo en el puerto USB #$($n + 1) y presioná Enter (o escribí F y Enter para terminar)"
+        $r = Read-Host (Convert-TextoIdioma "   Conectá el dispositivo en el puerto USB #$($n + 1) y presioná Enter (o escribí F y Enter para terminar)")
         if ($r -match '^\s*[fF]') { break }
         $n++
         Start-Sleep -Seconds 4
-        if ((CuentaUSB) -gt $base) { Write-Host '   -> Detectado' -ForegroundColor Green; Out-R "Puerto USB #$n : OK" }
-        else { Write-Host '   -> NO detectado' -ForegroundColor Red; Out-R "Puerto USB #$n : NO detectó el dispositivo"; $malos += $n }
-        Read-Host '   Desconectalo y presioná Enter' | Out-Null
+        if ((CuentaUSB) -gt $base) { Write-Host (Convert-TextoIdioma '   -> Detectado') -ForegroundColor Green; Out-R "Puerto USB #$n : OK" }
+        else { Write-Host (Convert-TextoIdioma '   -> NO detectado') -ForegroundColor Red; Out-R "Puerto USB #$n : NO detectó el dispositivo"; $malos += $n }
+        Read-Host (Convert-TextoIdioma '   Desconectalo y presioná Enter') | Out-Null
         Start-Sleep -Seconds 2
     }
     if ($n -eq 0) { Out-R 'Puertos USB: no se probó ninguno.' }
@@ -177,5 +179,5 @@ if (Pregunta '¿Tenés un pendrive o mouse USB a mano para probar los puertos?')
 Save-PruebasManuales -Resultados $Resultados -Notas $Notas
 Write-McKayLog 'Pruebas manuales' ("{0} pruebas registradas" -f $Resultados.Count)
 Write-Host ''
-Write-Host '   Listo. Volvé a McKay System y corré el Diagnóstico: va a incluir estas pruebas.' -ForegroundColor Green
-Read-Host '   Presioná Enter para cerrar' | Out-Null
+Write-Host (Convert-TextoIdioma '   Listo. Volvé a McKay System y corré el Diagnóstico: va a incluir estas pruebas.') -ForegroundColor Green
+Read-Host (Convert-TextoIdioma '   Presioná Enter para cerrar') | Out-Null
