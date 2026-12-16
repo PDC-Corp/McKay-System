@@ -1,0 +1,79 @@
+COURTESY TRANSLATION. This English version is provided only to help you
+understand the license. The official and binding text is the Spanish one
+("Licencia Orión 2.0"), which is shown right after this translation. If
+there is any difference between them, the Spanish text prevails.
+
+
+ORION LICENSE 2.0 (Licencia Orión 2.0)
+McKay System license of use
+© 2026 PDC. All rights reserved.
+
+McKay System is free and made to help: so that anyone can understand, take
+care of and fix their PC without knowing about computers. This license gives
+you permission to use it; the program still belongs to PDC.
+
+
+1. WHAT YOU CAN DO
+
+   a. Install and use McKay System at no cost, on your computers and on other
+      people's computers to help them.
+   b. Recommend it and share its official links: the McKay System page and
+      its Microsoft Store listing.
+
+
+2. WHAT YOU CAN'T DO
+
+   Without written permission from PDC you may not:
+
+   a. Copy, publish or distribute the program or its parts outside the
+      official links.
+   b. Modify it, take it apart or analyze its code to learn how it is made,
+      except where the law expressly allows it.
+   c. Use its code, texts, design, name, logo or the names of its components
+      (such as the Aurora engine) in other programs or projects.
+   d. Sell it, charge for it or include it in a paid product or service.
+   e. Remove or change this notice or the third-party notices.
+
+
+3. OWNERSHIP
+
+   McKay System, its code, design, texts, name, logo and the Aurora engine
+   belong to PDC. This license doesn't transfer any rights over them to you:
+   only the permission of use it describes.
+
+
+4. THIRD-PARTY COMPONENTS
+
+   Some parts are based on third-party works that have their own licenses
+   (Apache 2.0 and MIT). Those licenses are respected, still apply to those
+   parts and are detailed in "See licenses".
+
+
+5. NO WARRANTY
+
+   McKay System is provided as is, without warranties. Before applying
+   changes, review what you're going to do and back up your important files.
+   PDC is not responsible for data loss or for how the app is used,
+   including file recovery.
+
+
+6. MICROSOFT STORE
+
+   The copy installed from Microsoft Store is also governed by the Store's
+   terms. If any of them gives the user more rights, it prevails for that
+   copy.
+
+
+7. PRIVACY
+
+   McKay System doesn't collect personal data. Only what you choose to send
+   from "Report a problem" is sent.
+
+
+8. CHANGES
+
+   PDC may update this license in new versions of the program. Each version
+   is governed by the license it comes with.
+
+
+Contact and permissions: mckaysystem.soporte@gmail.com

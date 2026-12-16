@@ -347,6 +347,7 @@
  "Búsqueda de Bing": "Bing search",
  "Búsqueda de Windows": "Windows Search",
  "Búsqueda de la página de soporte de tu modelo.": "Search for your model's support page.",
+ "COMPONENTES DE TERCEROS": "THIRD-PARTY COMPONENTS",
  "CON PROBLEMAS: hay fallas que conviene resolver antes de confiar en el equipo.": "WITH PROBLEMS: there are faults worth fixing before trusting the computer.",
  "Cable de red": "Network cable",
  "Caché": "Cache",
@@ -1074,6 +1075,7 @@
  "Juegos instalados": "Installed games",
  "Junta en una lista todo lo que cambió McKay System y se puede deshacer. Elegís qué volver atrás y vuelve a como estaba.": "Gathers in one list everything McKay System changed that can be undone. You choose what to roll back and it goes back to how it was.",
  "Justo para video en HD; con varias personas a la vez se nota.": "Just enough for HD video; with several people at once you'll notice.",
+ "LICENCIA MIT DE NTFSTOOL": "NTFSTOOL MIT LICENSE",
  "La PC llega al router pero no a internet: reiniciá el módem/router (desenchufar 30 segundos) o llamá a tu proveedor.": "The PC reaches the router but not the internet: restart the modem/router (unplug for 30 seconds) or call your provider.",
  "La Xbox Game Bar puede quedar grabando lo que pasa en los juegos por si querés guardar el momento, y eso les baja el rendimiento. Si grabás tus partidas con Windows + Alt + R, dejalo sin marcar.": "The Xbox Game Bar may keep recording what happens in games in case you want to save the moment, and that lowers their performance. If you record your games with Windows + Alt + R, leave it unchecked.",
  "La app te avisa sola cuando hay una versión nueva. También podés buscarla ahora.": "The app tells you when there's a new version. You can also check now.",
@@ -1201,6 +1203,7 @@
  "Límites de este informe": "Limits of this report",
  "MCKAY SYSTEM - Pruebas manuales": "MCKAY SYSTEM - Manual tests",
  "MHz en uso": "MHz in use",
+ "MOTOR AURORA": "AURORA ENGINE",
  "MP3, WAV, audios de WhatsApp, FLAC...": "MP3, WAV, WhatsApp audio, FLAC...",
  "MP4, MOV, AVI, MKV...": "MP4, MOV, AVI, MKV...",
  "Macros de Office bloqueadas otra vez": "Office macros blocked again",
@@ -2067,6 +2070,7 @@
  "Sí": "Yes",
  "Sí (sirve para monitores, discos externos rápidos y bases de conexión)": "Yes (useful for monitors, fast external disks and docking stations)",
  "Síntomas": "Symptoms",
+ "TEXTO OFICIAL (EN CASTELLANO)": "OFFICIAL TEXT (IN SPANISH)",
  "TPM (chip de seguridad)": "TPM (security chip)",
  "TRIM (mantenimiento de SSD): {0}": "TRIM (SSD maintenance): {0}",
  "TRIM activado.": "TRIM turned on.",
@@ -2683,5 +2687,9 @@
  "Último inicio de sesión: {0}.": "Last sign-in: {0}.",
  "Último puntaje de salud de McKay System": "McKay System's latest health score",
  "Último uso: {0}.": "Last used: {0}.",
- "último minuto": "last minute"
+ "último minuto": "last minute",
+ "• Desinstalar a fondo: la búsqueda de restos de programas está adaptada de Bulk Crap Uninstaller, © Marcin Szeniak, con licencia Apache 2.0. El texto completo de esa licencia está en la carpeta \"licencias\" de la app (Apache-2.0.txt).": "• Deep uninstall: the search for program leftovers is adapted from Bulk Crap Uninstaller, © Marcin Szeniak, under the Apache 2.0 license. The full text of that license is in the app's \"licencias\" folder (Apache-2.0.txt).",
+ "• Motor Aurora: la búsqueda de archivos borrados en discos NTFS está basada en ntfstool, © 2022 thewhiteninja, con licencia MIT (texto completo más abajo).": "• Aurora engine: the search for deleted files on NTFS disks is based on ntfstool, © 2022 thewhiteninja, under the MIT license (full text below).",
+ "• Motor Aurora: la forma de reconocer cada tipo de archivo por cómo empieza sigue la idea de Foremost, creado por la Oficina de Investigaciones Especiales de la Fuerza Aérea de EE. UU. y liberado al dominio público.": "• Aurora engine: the way each file type is recognized by how it starts follows the idea of Foremost, created by the U.S. Air Force Office of Special Investigations and released into the public domain.",
+ "• Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.": "• Windows and Microsoft Store are trademarks of Microsoft. McKay System is not affiliated with Microsoft."
 }

@@ -1931,11 +1931,16 @@ function Show-Licencia {
     # Después de la licencia de McKay System: el motor Aurora y los componentes de terceros, con sus avisos
     $mit = ''; try { $mit = [IO.File]::ReadAllText((Join-Path $AppDir 'licencias\MIT-ntfstool.txt'), [Text.Encoding]::UTF8).Trim() } catch {}
     $sep = "`r`n`r`n" + ('─' * 40) + "`r`n`r`n"
-    $t = $t.Trim() + $sep + @"
+    # En inglés o portugués: primero la traducción de cortesía y después el texto oficial en castellano
+    $fTr = Join-Path $AppDir ("licencias\Licencia-Orion.$McKayIdioma.txt")
+    if ($McKayIdioma -ne 'es' -and (Test-Path -LiteralPath $fTr)) {
+        try { $t = [IO.File]::ReadAllText($fTr, [Text.Encoding]::UTF8).Trim() + $sep + (Tr 'TEXTO OFICIAL (EN CASTELLANO)') + "`r`n`r`n" + $t.Trim() } catch {}
+    }
+    $t = $t.Trim() + $sep + (Tr @"
 MOTOR AURORA
 
 Recuperar archivos funciona con el motor Aurora, desarrollado por PDC para McKay System y cubierto por la Licencia Orión 2.0. Solo lee los discos: nunca escribe en el disco que revisa, y lo recuperado se guarda siempre en otro disco o en un pendrive. Busca en la papelera, en las copias automáticas de los programas, en las copias de Windows y en el propio disco, incluso por el contenido de los archivos cuando ya no queda su nombre.
-"@ + $sep + @"
+"@) + $sep + (Tr @"
 COMPONENTES DE TERCEROS
 
 McKay System incluye partes basadas en el trabajo de otras personas. Sus licencias permiten usarlas así, siempre que se mantengan estos avisos:
@@ -1947,7 +1952,7 @@ McKay System incluye partes basadas en el trabajo de otras personas. Sus licenci
 • Motor Aurora: la forma de reconocer cada tipo de archivo por cómo empieza sigue la idea de Foremost, creado por la Oficina de Investigaciones Especiales de la Fuerza Aérea de EE. UU. y liberado al dominio público.
 
 • Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
-"@ + $(if ($mit) { $sep + "LICENCIA MIT DE NTFSTOOL`r`n`r`n" + $mit } else { '' })
+"@) + $(if ($mit) { $sep + (Tr 'LICENCIA MIT DE NTFSTOOL') + "`r`n`r`n" + $mit } else { '' })
     $txtLicTexto.Text = $t.Trim()
     $txtLicVer.Text = Tr ("Versión $McKayVersion · © 2026 PDC · Licencia Orión 2.0 · Gratuito y hecho para ayudar")
     $ovLic.Visibility = 'Visible'

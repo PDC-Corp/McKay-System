@@ -1,0 +1,79 @@
+TRADUÇÃO DE CORTESIA. Esta versão em português serve apenas para ajudar
+a entender a licença. O texto oficial e válido é o em espanhol ("Licencia
+Orión 2.0"), que aparece logo depois desta tradução. Se houver alguma
+diferença entre eles, prevalece o texto em espanhol.
+
+
+LICENÇA ORIÓN 2.0 (Licencia Orión 2.0)
+Licença de uso do McKay System
+© 2026 PDC. Todos os direitos reservados.
+
+O McKay System é gratuito e foi feito para ajudar: para que qualquer pessoa
+possa entender, cuidar e consertar seu PC sem saber de computadores. Esta
+licença te dá permissão para usá-lo; o programa continua sendo da PDC.
+
+
+1. O QUE VOCÊ PODE FAZER
+
+   a. Instalar e usar o McKay System sem custo, nos seus computadores e nos
+      de outras pessoas para ajudá-las.
+   b. Recomendá-lo e compartilhar seus links oficiais: a página do McKay
+      System e sua página na Microsoft Store.
+
+
+2. O QUE VOCÊ NÃO PODE FAZER
+
+   Sem autorização por escrito da PDC você não pode:
+
+   a. Copiar, publicar ou distribuir o programa ou suas partes fora dos
+      links oficiais.
+   b. Modificá-lo, desmontá-lo ou analisar seu código para descobrir como
+      foi feito, salvo no que a lei permitir expressamente.
+   c. Usar seu código, textos, design, nome, logo ou os nomes de seus
+      componentes (como o motor Aurora) em outros programas ou projetos.
+   d. Vendê-lo, cobrar por ele ou incluí-lo num produto ou serviço pago.
+   e. Remover ou alterar este aviso nem os avisos de terceiros.
+
+
+3. PROPRIEDADE
+
+   O McKay System, seu código, design, textos, nome, logo e o motor Aurora
+   são da PDC. Esta licença não te transfere nenhum direito sobre eles:
+   apenas a permissão de uso que descreve.
+
+
+4. COMPONENTES DE TERCEIROS
+
+   Algumas partes se baseiam em trabalhos de terceiros que têm suas próprias
+   licenças (Apache 2.0 e MIT). Essas licenças são respeitadas, continuam
+   valendo para essas partes e estão detalhadas em «Ver licenças».
+
+
+5. SEM GARANTIA
+
+   O McKay System é oferecido como está, sem garantias. Antes de aplicar
+   alterações, revise o que vai fazer e faça backup dos seus arquivos
+   importantes. A PDC não se responsabiliza por perdas de dados nem pelo uso
+   que se faça do app, incluída a recuperação de arquivos.
+
+
+6. MICROSOFT STORE
+
+   A cópia instalada pela Microsoft Store também se rege pelas condições da
+   Store. Se alguma der mais direitos ao usuário, ela prevalece para essa
+   cópia.
+
+
+7. PRIVACIDADE
+
+   O McKay System não coleta dados pessoais. Só é enviado o que você
+   escolher mandar em «Relatar um problema».
+
+
+8. ALTERAÇÕES
+
+   A PDC pode atualizar esta licença em versões novas do programa. Cada
+   versão se rege pela licença que traz.
+
+
+Contato e autorizações: mckaysystem.soporte@gmail.com
