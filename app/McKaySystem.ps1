@@ -698,6 +698,7 @@ function Update-Inicio {
         $dif = $total - [int]$hist[1].Total
         if ($dif -gt 0) { "$dif $(if ($dif -eq 1) { 'punto' } else { 'puntos' }) más que el anterior" } elseif ($dif -lt 0) { "$(-$dif) $(if ($dif -eq -1) { 'punto' } else { 'puntos' }) menos que el anterior" } else { 'Igual que el anterior' }
     } else { "Diagnóstico de $cuando" }
+    $txtDiagDelta.Text = Tr ([string]$txtDiagDelta.Text)
     $hb = @($hist | Select-Object -First 6)
     [array]::Reverse($hb)
     $ultimo = $hb.Count - 1
