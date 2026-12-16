@@ -1,4 +1,4 @@
-# McKay System: documento de traspaso
+﻿# McKay System: documento de traspaso
 
 - **Autor y dueño del proyecto:** Juan (Buenos Aires, Argentina)
 - **Fecha de este documento:** 15 de diciembre de 2026
@@ -125,12 +125,14 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 
 ## 5. Arquitectura técnica
 
-- **Lenguaje:** PowerShell 5.1 + WPF. La ventana es un string XAML con marcadores `{{CLAVE}}` que se reemplazan con la paleta del tema (`$Pal`).
+- **Lenguaje:** PowerShell 5.1 + WPF. El diseño de la ventana está en `ui/Ventana.xaml` (desde la 3.8.5), con marcadores `{{CLAVE}}` que se reemplazan con la paleta del tema (`$Pal`), `{{NAV}}` (menú) y `{{NAVAJUSTES}}`.
+- **Ficha de cada sección** (`ui/Secciones.ps1`, desde la 3.8.5): título, descripciones, nota, qué revisa, cuánto tarda, texto del botón, resumen y palabras del buscador, todo junto por sección. De ahí se arman `$ModInfo`, `$ModSub`, `$ModCorto`, `$ModNota`, `$ModRevisa`, `$ModDura`, `$ModVerbo`, `$ModResumen` y `$Claves`. En el mismo archivo están `$ReglasGrupo` y `$DefectoGrupo`: el ícono y el color de cada grupo de las listas (por sección y generales). Si un grupo queda con el ícono genérico, la prueba de la ventana lo avisa.
 - **Módulos en runspaces**, para que la ventana no se congele.
 - **Motor común** (`core/Tareas.ps1`): analizar → lista marcable → aplicar → registrar. `Get-TamanoCarpeta -SoloBorrables` mide sin contar archivos en uso.
 - **Partes en C#** compiladas al vuelo: `core/Escaner.cs` y `core/BuscaRestos.cs`.
 - **`core/Common.ps1`:** `$McKayVersion`, `$McKayRepo` (`PDC-Corp/McKay-System`), `$McKayWeb`, `$McKaySoporte`, `$McKayBuzon` (URL del buzón de reportes), `$McKayStore`, ajustes, registro (`Write-McKayLog`) y `Start-PSOculto`.
-- **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 10 minutos sin pedidos. El lado de la ventana es `core/ElevadoCliente.ps1`. Errores: `PERMISO_NEGADO` (la persona canceló el aviso de Windows) y `SIN_ELEVACION|...` (Windows no dejó: rechazo instantáneo, error al lanzar, el ayudante no arrancó o arrancó sin permisos y dejó `sin_permisos`).
+- **Permisos de administrador:** `core/Elevado.ps1` es un ayudante que corre con permisos y atiende varios pedidos numerados (`pedido.N.json` → `log.N`, `estado.N`, `resultado.N`, `fin.N`) en una carpeta temporal, así Windows pide permiso una sola vez. Solo corre módulos de `modules\`. Se cierra al cerrar la ventana o tras 5 minutos sin pedidos. **Seguridad (3.8.5):** la ventana le pasa una clave al azar al abrirlo (`-Clave`) y firma cada pedido (`pedido.N.firma`, HMAC-SHA256); un pedido sin firma o con firma mala se rechaza. Además nunca acepta `resto:` (borrar) sobre la raíz de un disco, dentro de Windows o sobre las carpetas principales en sí (Archivos de programa, ProgramData, Usuarios, la carpeta del usuario), ni `destino:` (guardar lo recuperado) dentro de Windows o de Archivos de programa. Limitación honesta: un programa malicioso que ya corre en la misma cuenta podría, con mucho trabajo, leer la clave de la memoria de la ventana; esto frena lo simple y limita el daño. El lado de la ventana es `core/ElevadoCliente.ps1`. Errores: `PERMISO_NEGADO` (la persona canceló el aviso de Windows) y `SIN_ELEVACION|...` (Windows no dejó: rechazo instantáneo, error al lanzar, el ayudante no arrancó o arrancó sin permisos y dejó `sin_permisos`).
+- **Límite de reportes:** el buzón acepta 20 por hora y 60 por día en total; además la app deja mandar 3 por hora desde cada PC (`reportes.txt` en los datos del usuario) y la página de soporte 3 por hora desde cada navegador.
 - **Reportar un problema:** `core/Reporte.ps1` arma el informe, oculta datos personales, revisa los adjuntos (`Test-AdjuntoReporte`) y arma el envío (`New-EnvioReporte`). La ventana lo manda al buzón en otro hilo; si falla o `$McKayBuzon` está vacío, usa el correo de la persona (mailto o Gmail).
 - **Recuperar archivos:** `core/Recuperar.cs` (C# 5) abre la unidad en crudo (`\\.\X:`, solo lectura) y busca borrados: NTFS recorre la `$MFT` (con su lista de atributos si la tabla está muy partida) y mira el `$Bitmap` para el % recuperable; reconoce los pares `$R`/`$I` de la papelera vaciada y devuelve el nombre original y la fecha exacta; FAT32 y exFAT recorren las carpetas (en FAT32 se supone el archivo junto, y los nombres cortos 8.3 pierden la primera letra). Antes de mostrar, lee los primeros bytes y compara con la firma del tipo (si son ceros = SSD que ya lo borró). **Búsqueda a fondo** (`Recupera.Tallar`, opción `opc:profundo`): recorre solo el espacio libre, cluster por cluster, busca el comienzo de cada tipo y mide el final leyendo su estructura (JPG por marcadores, PNG por bloques hasta IEND, GIF, BMP y WAV/AVI/WEBP por su tamaño, PDF hasta el último %%EOF cercano, ZIP/DOCX/XLSX/PPTX hasta el fin del directorio central, MP4/MOV/HEIC por cajas). Los planos DWG no dicen su tamaño: se toma hasta donde termina el espacio libre (por eso "en parte"). Los nombres no vuelven: "Foto recuperada 1.jpg" o "Foto del 2026-12-10 14.22.jpg" si la foto tiene fecha EXIF. **Historial de archivos:** busca `X:\FileHistory\usuario\PC\Data\...` en todos los discos y toma la versión más nueva de lo que ya no existe. `Recupera.ImagenDisco` sirve solo para probar con una imagen de disco en vez de una unidad. `modules/Recuperar.ps1`: fase `Elegir` (preguntas) y fase `Resultados`; Ids `rec|X|clave|nombre|carpeta`, `papelera|ruta $R`, `copia|ruta|ext nueva`, `version|dispositivo|ruta relativa` y `destino:carpeta` al aplicar. Las copias de Windows se abren con un acceso temporal (`mklink /d` en TEMP, se cierra con `rmdir` sin `/s`). La búsqueda corre con permisos: la ventana le pasa los datos de la persona (`ctx:sid`, `ctx:temp`, `ctx:appdata`, `ctx:local`, `ctx:carpeta:clave:ruta`) para no usar los de otra cuenta de administrador.
 - **Rueda del mouse:** `PreviewMouseWheel` de la ventana + `$TimerRueda` en `McKaySystem.ps1`; las listas con estilo `Lista` usan `CanContentScroll=False`.
@@ -146,7 +148,9 @@ index.html              página web (GitHub Pages)
 privacidad.html         política de privacidad
 soporte.html            página de soporte (correo + formulario al buzón)
 buzon/                  Buzon.gs (script de Google) y COMO-ACTIVARLO.md
-LICENSE                 Licencia Orión 1.0 (mismo texto que app/licencias)
+LICENSE                 Licencia Orión 2.0 (mismo texto que app/licencias)
+licencia.html           la licencia en la página: lee app/licencias/Licencia-Orion.txt al abrirse (un solo texto)
+descargas/              McKay-System.exe que ofrece la página (lo actualiza publicar.yml)
 capturas/               capturas reales de la app para la web
 lanzador/McKaySystem.cs código del McKay System.exe
 app/
@@ -156,7 +160,7 @@ app/
   licencias/            Licencia-Orion.txt y Apache-2.0.txt (este último lo exige la licencia Apache)
   core/                 Common, Tareas, Elevado, ElevadoCliente, Reporte, Escaner.cs, BuscaRestos.cs, Recuperar.cs...
   modules/              un archivo por sección
-  ui/                   Temas, Inicio, Espacio, Version, Prueba (prueba automática de la ventana)
+  ui/                   Ventana.xaml (diseño), Secciones (ficha de cada sección), Temas, Inicio, Espacio, Version, Prueba (prueba automática de la ventana)
 ci/                     Probar.ps1, Modulo.ps1, ProbarRecuperar.ps1 y Disco.ps1 (discos virtuales de prueba)
 store/                  identidad, manifiesto, ArmarMsix.ps1, logos y FICHA-TIENDA.md
 .github/workflows/      pruebas.yml, publicar.yml, vista-previa.yml
@@ -165,7 +169,7 @@ docs/                   este documento y otros
 
 ## 6. Pruebas y publicación automática (GitHub Actions)
 
-- **`pruebas.yml`:** corre `ci/Probar.ps1` en un Windows de GitHub: sintaxis, C#, lanzador, ventana en los 3 temas, módulos y el ayudante con permisos. Para una rama se lanza a mano (workflow_dispatch).
+- **`pruebas.yml`:** corre `ci/Probar.ps1` en un Windows de GitHub: sintaxis, C#, lanzador, ventana en los 3 temas, módulos y el ayudante con permisos (incluye que rechace pedidos sin firma o peligrosos). Para una rama se lanza a mano (workflow_dispatch). Después corre **PSScriptAnalyzer** (revisión de código de Microsoft): solo avisa, no hace fallar. Con la opción `capturas_web` (`gh workflow run pruebas.yml --ref <rama> -f capturas_web=true`) además hace un diagnóstico real y saca las capturas para la página (líneas `CAPTURA64` en el registro); en las capturas la tarjeta del equipo dice «Notebook Lenovo IdeaPad / Windows 11 Home» para no mostrar la máquina virtual. No crear ramas aparte para capturas.
 - **`publicar.yml`:** se dispara cuando cambia `app/version.txt` en `main`. Corre las pruebas, arma `McKay-System.zip`, `McKay-System.exe`, sus `.sha256` y `McKay-System-para-Store.msix`, y crea la etiqueta y el release solo.
 - **Recuperar archivos** se prueba con discos virtuales (VHD) que crea Windows con diskpart (`ci/Disco.ps1`): NTFS, FAT32 y exFAT. Se ponen archivos, se borran (algunos por la papelera, que se vacía), se busca, se recupera y se compara byte por byte con el original; se prueban los filtros, que no deje guardar en el mismo disco y que después de llenar el disco no prometa nada que salga roto. También el módulo completo con papelera, copia .bak de AutoCAD y una copia de Windows (sección 7 de `ci/Probar.ps1`). La búsqueda a fondo se prueba con archivos reales (JPG, PNG, GIF, BMP, PDF, DOCX, MP4, WAV y un plano) en discos formateados (FAT32, exFAT y NTFS): tienen que salir idénticos. El Historial de archivos se prueba con una copia armada en el disco virtual.
 - **`vista-previa.yml`:** capturas de todas las pantallas (push a la rama `vista-previa`).
@@ -191,7 +195,7 @@ docs/                   este documento y otros
 
 ## 9. Licencia Orión 2.0 (versión actual)
 
-Desde la 3.8.4 (Juan decidió "sellar" la app: más privada, pero gratuita). Preámbulo: McKay System es gratuito y está hecho para ayudar; la licencia da permiso de uso y el programa sigue siendo de PDC. Secciones: 1. Qué podés hacer (usarlo sin costo, en tus equipos y los de otros para ayudarlos; recomendarlo con los enlaces oficiales). 2. Qué no podés hacer sin autorización (copiar o distribuir fuera de los enlaces oficiales, modificar o desarmar el código, usar código/textos/diseño/nombre/logo/motor Aurora, venderlo, quitar avisos). 3. Propiedad. 4. Componentes de terceros (Apache 2.0 y MIT, en Ver licencias). 5. Sin garantía. 6. Microsoft Store. 7. Privacidad. 8. Cambios. Texto en `app/licencias/Licencia-Orion.txt` y `LICENSE`.
+Desde la 3.8.4 (Juan decidió "sellar" la app: más privada, pero gratuita). Preámbulo: McKay System es gratuito y está hecho para ayudar; la licencia da permiso de uso y el programa sigue siendo de PDC. Secciones: 1. Qué podés hacer (usarlo sin costo, en tus equipos y los de otros para ayudarlos; recomendarlo con los enlaces oficiales). 2. Qué no podés hacer sin autorización (copiar o distribuir fuera de los enlaces oficiales, modificar o desarmar el código, usar código/textos/diseño/nombre/logo/motor Aurora, venderlo, quitar avisos). 3. Propiedad. 4. Componentes de terceros (Apache 2.0 y MIT, en Ver licencias). 5. Sin garantía (desde la 3.8.5, aviso corto pedido por Juan: «se ofrece tal como está… revisá lo que vas a hacer y guardá tus archivos importantes. PDC no se hace responsable por pérdidas de datos ni por el uso que se le dé a la app, incluida la recuperación de archivos»; sin nombrar países). 6. Microsoft Store. 7. Privacidad. 8. Cambios. Texto en `app/licencias/Licencia-Orion.txt` y `LICENSE`.
 
 ### Orión 1.0 (anterior, corta)
 
@@ -217,6 +221,8 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 | 3.8.2 | Recuperar archivos: búsqueda a fondo por contenido (opcional; también con el disco formateado), Historial de archivos de Windows, pendrives FAT32 grandes, "se puede intentar" cuando el comienzo sigue ahí, carpeta raíz bien mostrada |
 | 3.8.1 | Recuperar archivos presenta su motor: Aurora (créditos y nota de la sección) |
 | 3.8.0 | Recuperar archivos: papelera (también vaciada), copias automáticas de AutoCAD y Office, copias de Windows y archivos borrados en NTFS, FAT32 y exFAT |
+| 3.8.5 | Inicio como el Administrador de tareas (gráficos del último minuto, tarjeta de Disco, tabla de lo que más consume); 6 ajustes nuevos en Optimizar (servicio de telemetría, widgets, compartir actualizaciones, grabación de juegos, publicidad de la pantalla de bloqueo, «Terminá de configurar»); tiempo estimado en palabras; ayudante con permisos con firma y control de rutas; límite de reportes; textos más legibles; diseño en `ui/Ventana.xaml` y fichas en `ui/Secciones.ps1`; aviso legal corto en la Licencia Orión 2.0 |
+| 3.8.4 | Licencia Orión 2.0, app sin menciones a GitHub, ajustes del cobre y del chip del motor Aurora; página nueva sin GitHub |
 | 3.7.0 | Menú en grupos (Revisar, Mantener, Reparar, Herramientas), Ajustes fijo abajo, guía de bienvenida, marca PDC, Ajustes y acerca de reordenado, textos nuevos para la Store y la web |
 
 ## 11. Problemas que aparecieron y cómo se resolvieron
