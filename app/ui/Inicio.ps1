@@ -159,7 +159,7 @@ function Show-GraficoVivo { param([string]$K)
 function Get-CalorVivo { param([double]$Nivel)
     $n = [math]::Max([double]0, [math]::Min([double]1, $Nivel))
     if ($n -lt 0.05) { return [System.Windows.Media.Brushes]::Transparent }
-    $c = Pincel $Pal.WARN; $c = $c.Clone(); $c.Opacity = 0.08 + 0.4 * $n; $c.Freeze(); $c
+    $c = Pincel $Pal.WARN; $c = $c.Clone(); $c.Opacity = 0.07 + 0.23 * $n; $c.Freeze(); $c
 }
 function Update-TopProc {
     $V = $script:Vivo; $todos = @($V.Top)
