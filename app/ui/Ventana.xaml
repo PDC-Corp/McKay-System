@@ -1692,6 +1692,37 @@
         </StackPanel>
       </Border>
     </Grid>
+    <!-- Antes de empezar: aceptar la licencia (una sola vez, o de nuevo si cambia la licencia) -->
+    <Grid x:Name="ovTerminos" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
+      <Border Width="560" Background="{{SRF}}" CornerRadius="14" Padding="32,28,32,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
+        <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="8" Direction="270" Opacity="0.24"/></Border.Effect>
+        <StackPanel>
+          <Border Width="56" Height="56" CornerRadius="28" Background="{{ACCT}}" HorizontalAlignment="Center">
+            <TextBlock Style="{StaticResource Ico}" Text="&#xE8D7;" FontSize="24" Foreground="{{ACC}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="Antes de empezar" FontSize="22" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+          <StackPanel Margin="4,16,4,0">
+            <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="13" Foreground="{{OK}}" Margin="0,3,0,0"/>
+              <TextBlock Grid.Column="1" FontSize="14" TextWrapping="Wrap" LineHeight="21" Text="McKay System es gratuito y está hecho para ayudarte a cuidar tu PC."/></Grid>
+            <Grid Margin="0,0,0,10"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="13" Foreground="{{OK}}" Margin="0,3,0,0"/>
+              <TextBlock Grid.Column="1" FontSize="14" TextWrapping="Wrap" LineHeight="21" Text="Siempre te muestra lo que va a hacer antes de cambiar algo. Igual, revisá antes de aplicar y guardá tus archivos importantes."/></Grid>
+            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+              <TextBlock Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="13" Foreground="{{OK}}" Margin="0,3,0,0"/>
+              <TextBlock Grid.Column="1" FontSize="14" TextWrapping="Wrap" LineHeight="21" Text="Se ofrece tal como está: PDC no se hace responsable por pérdidas de datos ni por el uso que se le dé a la app."/></Grid>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Mute}" FontSize="12.5" TextWrapping="Wrap" Margin="4,16,4,0" Text="Al tocar «Aceptar y empezar» aceptás la Licencia Orión 2.0."/>
+          <Grid Margin="0,20,0,0">
+            <Button x:Name="btnTerLeer" Style="{StaticResource BtnLink}" Content="Leer la licencia completa" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button x:Name="btnTerSalir" Style="{StaticResource Btn}" Content="Salir" Margin="0,0,8,0"/>
+              <Button x:Name="btnTerAceptar" Style="{StaticResource BtnAcc}" Content="Aceptar y empezar" MinWidth="150"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
     <Grid x:Name="ovLic" Grid.RowSpan="2" Visibility="Collapsed" Background="{{OVL}}">
       <Border Width="600" Background="{{SRF}}" CornerRadius="12" Padding="24,22" HorizontalAlignment="Center" VerticalAlignment="Center" BorderBrush="{{LINE}}" BorderThickness="1">
         <Border.Effect><DropShadowEffect BlurRadius="30" ShadowDepth="6" Direction="270" Opacity="0.22"/></Border.Effect>

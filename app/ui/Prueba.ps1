@@ -181,6 +181,19 @@ Probar 'Guía de bienvenida' {
     if ($txtBvPaso.Text -ne "$($Bienvenida.Count - 1) de $($Bienvenida.Count)") { & $err 'Atrás no vuelve un paso' }
     $ovBienvenida.Visibility = 'Collapsed'
 }
+Probar 'Aceptar la licencia' {
+    $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
+    $clic = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+    $antes = "$((Get-AjustesApp).TerminosAceptados)"
+    $a = Get-AjustesApp; $a | Add-Member -NotePropertyName TerminosAceptados -NotePropertyValue '' -Force; Save-AjustesApp $a
+    Show-AlAbrir
+    if ($ovTerminos.Visibility -ne 'Visible') { & $err 'No pide aceptar la licencia la primera vez' }
+    & $clic $btnTerAceptar
+    if ($ovTerminos.Visibility -ne 'Collapsed' -or -not (Test-TerminosAceptados)) { & $err 'Aceptar no guarda la licencia aceptada' }
+    if ("$((Get-AjustesApp).TerminosFecha)" -eq '') { & $err 'No guarda cuándo se aceptó' }
+    $ovBienvenida.Visibility = 'Collapsed'; $ovDlg.Visibility = 'Collapsed'
+    if ($antes -ne $McKayTerminos) { $a = Get-AjustesApp; $a | Add-Member -NotePropertyName TerminosAceptados -NotePropertyValue $antes -Force; Save-AjustesApp $a }
+}
 Probar 'Ajustes abajo del menú' {
     $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
     Show-Pagina 'Acerca'

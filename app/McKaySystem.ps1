@@ -1190,8 +1190,24 @@ $btnBvAtras.Add_Click({ if ($script:BvPaso -gt 0) { $script:BvPaso--; Show-PasoB
 $btnBvSaltar.Add_Click({ Close-Bienvenida })
 $btnVerGuia.Add_Click({ Show-Bienvenida })
 $btnSoporteWeb.Add_Click({ Start-Process ($McKayWeb.TrimEnd('/') + '/soporte.html') })
-# Solo la primera vez: la guía (y después el ícono); si no, las novedades de la versión
+# Licencia que hay que aceptar. Si algún día la licencia cambia de forma importante, se cambia este texto
+# y se vuelve a pedir una vez a todos.
+$McKayTerminos = 'Orion-2.0'
+function Test-TerminosAceptados { "$((Get-AjustesApp).TerminosAceptados)" -eq $McKayTerminos }
+$btnTerAceptar.Add_Click({
+    $a = Get-AjustesApp
+    $a | Add-Member -NotePropertyName TerminosAceptados -NotePropertyValue $McKayTerminos -Force
+    $a | Add-Member -NotePropertyName TerminosFecha -NotePropertyValue ((Get-Date).ToString('yyyy-MM-dd HH:mm')) -Force
+    Save-AjustesApp $a
+    Write-McKayLog 'App' "Licencia aceptada ($McKayTerminos)"
+    $ovTerminos.Visibility = 'Collapsed'
+    if (-not $Prueba) { Show-AlAbrir }
+})
+$btnTerSalir.Add_Click({ $Win.Close() })
+$btnTerLeer.Add_Click({ Show-Licencia })
+# Primero la licencia (si todavía no la aceptó); después, solo la primera vez, la guía (y el ícono); si no, las novedades
 function Show-AlAbrir {
+    if (-not (Test-TerminosAceptados)) { $ovTerminos.Visibility = 'Visible'; [void]$btnTerAceptar.Focus(); return }
     $a = Get-AjustesApp
     $nueva = -not "$($a.UltimaVersionVista)" -and -not $a.GuiaVista   # recién instalada (nunca se abrió)
     if ($nueva) { [void](Show-Novedades); Show-Bienvenida; return }
