@@ -99,7 +99,7 @@ Probar 'Volver a una sección con el último análisis' {
     if ($null -eq $script:Guardado['Limpiar'].Marcas) { & $err 'No se guardó lo marcado al irse de la sección' }
     $script:Guardado['Limpiar'].Fecha = (Get-Date).AddHours(-2)
     Show-Pagina 'Limpiar'
-    if ($script:ModEstado -ne 'inicio' -or $script:Guardado.ContainsKey('Limpiar') -or $txtModUltima.Text -notmatch 'viejo') { & $err 'Un análisis viejo se mostró como si sirviera' }
+    if ($script:ModEstado -ne 'inicio' -or $script:Guardado.ContainsKey('Limpiar') -or $txtModUltima.Text -notmatch $(if ($McKayIdioma -eq 'es') { 'viejo' } elseif ($McKayIdioma -eq 'pt') { 'velha' } else { 'out of date' })) { & $err 'Un análisis viejo se mostró como si sirviera' }
     $script:Guardado['Limpiar'] = @{ Items = $items; Fase = ''; Fecha = (Get-Date).AddMinutes(-5); Marcas = $null }
     $script:UltimaSuspension = Get-Date
     if (-not (Test-AnalisisViejo $script:Guardado['Limpiar'])) { & $err 'Después de suspender la PC, el análisis anterior no quedó viejo' }
@@ -143,7 +143,7 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     Show-Pagina 'Ficha'
     $script:Guardado['Recuperar'] = @{ Items = $preg; Fase = 'Elegir'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
     Show-Pagina 'Recuperar'
-    if ($script:ModFase -ne 'Elegir' -or $txtModAplicar.Text -ne 'Buscar') { & $err "Recuperar archivos: las preguntas no se ven bien (fase $($script:ModFase), botón '$($txtModAplicar.Text)')" }
+    if ($script:ModFase -ne 'Elegir' -or $txtModAplicar.Text -ne (Tr 'Buscar')) { & $err "Recuperar archivos: las preguntas no se ven bien (fase $($script:ModFase), botón '$($txtModAplicar.Text)')" }
     $get = { param($Id) @($script:ModItems | Where-Object { $_.Id -eq $Id })[0] }
     $f = & $get 'tipo:fotos'; $f.Marcado = $true; Set-RecExclusivo $f; Update-Seleccion
     if ((& $get 'tipo:todo').Marcado) { & $err 'Recuperar archivos: al elegir Fotos no se desmarcó «No sé»' }
