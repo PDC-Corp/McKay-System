@@ -3235,7 +3235,7 @@ function Complete-Modulo {
         Show-ResultadoAnalisis $s
         # Se guarda para mostrarlo de nuevo si la persona se va a otra sección y vuelve
         $script:Guardado[$script:ModActual] = @{ Items = @($s.Items); Fase = "$($s.Fase)"; Fecha = Get-Date; Marcas = $null }
-        $txtModHace.Visibility = 'Collapsed'
+        $spModHace.Visibility = 'Collapsed'
     } else {
         $r = $s.Resumen
         $tit = if ($r) { "$($r.Titulo)" } else { 'Terminado' }

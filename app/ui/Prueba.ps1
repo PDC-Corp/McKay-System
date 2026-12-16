@@ -253,8 +253,8 @@ if ($env:MCKAY_CAPTURA) {
                 @('copia|C:\Users\Juan\Desktop\Obra\Corte AA.bak|dwg', 'Copias automáticas de tus programas', 'Corte AA.bak', 'Copia de respaldo de AutoCAD, del 12/12/2026. Al recuperarla se guarda como .dwg, lista para abrir.', '780 KB'),
                 @('rec|C|ntfs:90|Presupuesto 2026.xlsx|\Users\Juan\Documents', 'Borrados que se recuperan en parte', 'Presupuesto 2026.xlsx', 'Estaba en C:\Users\Juan\Documents. Se recupera alrededor del 60 %. Otro archivo ocupó parte de ese lugar: se recupera incompleto.', '58 KB'),
                 @('info:como', 'Cómo seguir', 'Marcá lo que querés y tocá «Recuperar»', 'Te va a pedir una carpeta para guardarlo, en otro disco o un pendrive.', ''))
-            $script:Guardado['Recuperar'] = @{ Items = @($ej | ForEach-Object { [pscustomobject]@{ Id = $_[0]; Grupo = $_[1]; Titulo = $_[2]; Detalle = $_[3]; Tamano = $_[4]; Url = ''; Marcado = ($_[0] -like '*Plano*'); Oculto = $false } }); Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
-            Show-Pagina 'Ficha'; Show-Pagina 'Recuperar'; $script:Guardado.Clear()
+            $script:Guardado['Recuperar'] = @{ Items = @($ej | ForEach-Object { [pscustomobject]@{ Id = $_[0]; Grupo = $_[1]; Titulo = $_[2]; Detalle = $_[3]; Tamano = $_[4]; Url = ''; Marcado = ($_[0] -like '*Plano*'); Oculto = $false } }); Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = @($ej | Where-Object { $_[0] -match 'Plano|abuela|Video' } | ForEach-Object { $_[0] }) }
+            Show-Pagina 'Ficha'; Show-Pagina 'Recuperar'; $script:Guardado.Clear(); $spModHace.Visibility = 'Collapsed'
         }
         if ($script:PagCaptura[2] -in 'esperar', 'analizar') { Wait-Ui 500; Wait-Modulo }
         foreach ($pg in $pgInicio, $pgDiag, $pgAcerca, $pgModulo) { $pg.BeginAnimation([System.Windows.UIElement]::OpacityProperty, $null); $pg.Opacity = 1; $pg.RenderTransform = $null }
