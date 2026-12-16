@@ -1,44 +1,71 @@
-LICENCIA ORIÓN 1.0
-McKay System
+LICENCIA ORIÓN 2.0
+Licencia de uso de McKay System
 © 2026 PDC. Todos los derechos reservados.
 
-
-1. USO
-
-   Podés instalar y usar McKay System gratis, en tus equipos y en los de otras
-   personas para ayudarlas. Podés compartir los enlaces oficiales (la página de
-   McKay System y su ficha en Microsoft Store) o copias sin modificar, completas
-   y sin cobrar por ellas.
+McKay System es gratuito y está hecho para ayudar: para que cualquier persona
+pueda entender, cuidar y arreglar su PC sin saber de computadoras. Esta
+licencia te da permiso para usarlo; el programa sigue siendo de PDC.
 
 
-2. RESTRICCIONES
+1. QUÉ PODÉS HACER
+
+   a. Instalar y usar McKay System sin costo, en tus equipos y en los de otras
+      personas para ayudarlas.
+   b. Recomendarlo y compartir sus enlaces oficiales: la página de McKay System
+      y su ficha en Microsoft Store.
+
+
+2. QUÉ NO PODÉS HACER
 
    Sin autorización escrita de PDC no podés:
 
-   a. Modificar el programa ni ninguna de sus partes.
-   b. Distribuir versiones modificadas.
-   c. Usar su código, textos, nombre o logo en otros programas o proyectos.
-   d. Venderlo, cobrar por él o incluirlo en un producto pago.
-   e. Quitar o cambiar este aviso.
+   a. Copiar, publicar o distribuir el programa o sus partes por fuera de los
+      enlaces oficiales.
+   b. Modificarlo, desarmarlo o analizar su código para obtener cómo está
+      hecho, salvo en lo que la ley lo permita expresamente.
+   c. Usar su código, textos, diseño, nombre, logo o los nombres de sus
+      componentes (como el motor Aurora) en otros programas o proyectos.
+   d. Venderlo, cobrar por él o incluirlo en un producto o servicio pago.
+   e. Quitar o cambiar este aviso ni los avisos de terceros.
 
 
-3. SIN GARANTÍA
+3. PROPIEDAD
+
+   McKay System, su código, diseño, textos, nombre, logo y el motor Aurora son
+   de PDC. Esta licencia no te transfiere ningún derecho sobre ellos: solo el
+   permiso de uso que describe.
+
+
+4. COMPONENTES DE TERCEROS
+
+   Algunas partes se basan en trabajos de terceros que tienen sus propias
+   licencias (Apache 2.0 y MIT). Esas licencias se respetan, siguen valiendo
+   para esas partes y se detallan en «Ver licencias».
+
+
+5. SIN GARANTÍA
 
    McKay System se entrega "tal como está", sin garantías. PDC no se hace
    responsable por daños o pérdidas derivados de su uso. Antes de aplicar
    cambios importantes, hacé una copia de tus archivos.
 
 
-4. MICROSOFT STORE
+6. MICROSOFT STORE
 
    La copia instalada desde Microsoft Store se rige también por las condiciones
    de la Store. Si alguna da más derechos al usuario, prevalece para esa copia.
 
 
-5. PRIVACIDAD
+7. PRIVACIDAD
 
    McKay System no recopila datos personales. Solo se envía lo que vos elijas
    mandar desde «Reportar un problema».
+
+
+8. CAMBIOS
+
+   PDC puede actualizar esta licencia en versiones nuevas del programa. Cada
+   versión se rige por la licencia que trae.
 
 
 Contacto y autorizaciones: mckaysystem.soporte@gmail.com

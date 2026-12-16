@@ -1,5 +1,5 @@
 ﻿// MCKAY SYSTEM - "McKay System.exe": lanzador e instalador
-// Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
+// Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 2.0.
 //
 // Un solo archivo con tres usos:
 //  1. Dentro de la carpeta de la app (al lado de McKaySystem.ps1): abre la app sin ninguna
@@ -37,7 +37,7 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("McKay System")]
 [assembly: System.Reflection.AssemblyDescription("Diagnóstico y mantenimiento de Windows")]
 [assembly: System.Reflection.AssemblyCompany("PDC")]
-[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 PDC. Licencia Orión 1.0")]
+[assembly: System.Reflection.AssemblyCopyright("Copyright (c) 2026 PDC. Licencia Orión 2.0")]
 
 namespace McKay
 {

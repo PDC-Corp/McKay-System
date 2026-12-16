@@ -145,13 +145,13 @@ Texto de cada captura: "El estado de tu PC, de un vistazo", "Un puntaje de salud
 ### Copyright y marca
 
 - **Copyright:** © 2026 PDC. Todos los derechos reservados.
-- **Información adicional de licencia:** Licencia Orión 1.0. Incluye código adaptado de Bulk Crap Uninstaller (Apache 2.0), detallado en la app, en Acerca de › Licencias.
+- **Información adicional de licencia:** Licencia Orión 2.0. Incluye código adaptado de Bulk Crap Uninstaller (Apache 2.0), detallado en la app, en Acerca de › Licencias.
 
 ---
 
 ## Revisión de derechos (hecha antes de publicar)
 
-- **Código propio:** todo es de PDC (© 2026, Licencia Orión 1.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0), y la búsqueda de archivos borrados en NTFS del motor Aurora de Recuperar archivos, basada en ntfstool (MIT). Las dos licencias lo permiten mientras se mantenga el aviso: los créditos están en Ajustes › Créditos y licencias, y los textos de las licencias en `app/licencias` (Apache-2.0.txt y MIT-ntfstool.txt). Las firmas de tipos de archivo siguen la idea de Foremost (dominio público).
+- **Código propio:** todo es de PDC (© 2026, Licencia Orión 2.0), salvo la búsqueda de restos de Desinstalar a fondo, adaptada de Bulk Crap Uninstaller (Apache 2.0), y la búsqueda de archivos borrados en NTFS del motor Aurora de Recuperar archivos, basada en ntfstool (MIT). Las dos licencias lo permiten mientras se mantenga el aviso: los créditos están en Ajustes › Créditos y licencias, y los textos de las licencias en `app/licencias` (Apache-2.0.txt y MIT-ntfstool.txt). Las firmas de tipos de archivo siguen la idea de Foremost (dominio público).
 - **Logo, pantalla de carga e íconos:** son dibujos propios. Los íconos de la app son los de Windows (Segoe Fluent Icons), que vienen con el sistema.
 - **Nombres:** "McKay" es un apellido común. El color Daedalus y la Licencia Orión usan nombres de la mitología griega. En la ficha, la página y la app no se nombran series, personajes ni marcas ajenas, y así tiene que seguir.
 - **Marcas de terceros:** Windows, Microsoft Defender, Cloudflare, Google y los fabricantes aparecen solo para decir con qué funciona la app o adónde lleva un enlace. Es un uso descriptivo y no da a entender que la recomienden.

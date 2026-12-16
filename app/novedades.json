@@ -1,5 +1,14 @@
 ﻿[
   {
+    "Version": "3.8.4",
+    "Fecha": "2026-12-15",
+    "Cambios": [
+      "Nueva Licencia Orión 2.0: McKay System sigue siendo gratuito y hecho para ayudar, ahora con una licencia de uso más clara.",
+      "Recuperar archivos, más prolijo: la etiqueta del motor Aurora se ve completa en cualquier tamaño de ventana.",
+      "Ajustes más ordenados."
+    ]
+  },
+  {
     "Version": "3.8.3",
     "Fecha": "2026-12-15",
     "Cambios": [

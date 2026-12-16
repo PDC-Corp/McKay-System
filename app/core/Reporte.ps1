@@ -21,7 +21,7 @@ function Hide-DatosPersonales { param([string]$Texto)
 # Datos técnicos generales del equipo (sin nada personal)
 function Get-InfoReporte {
     $l = New-Object System.Collections.Generic.List[string]
-    $canal = if ($McKayStore) { 'Microsoft Store' } else { 'GitHub' }
+    $canal = if ($McKayStore) { 'Microsoft Store' } else { 'la página' }
     $l.Add("McKay System $McKayVersion (versión de $canal)")
     try {
         $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -ErrorAction Stop
