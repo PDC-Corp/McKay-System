@@ -1,0 +1,32 @@
+name: Capturas para la página
+# Se dispara al subir la rama capturas-web: un diagnóstico real de la PC de pruebas y capturas
+# de la app con cada color, para la página web (quedan como artefacto de la ejecución).
+on:
+  push:
+    branches: [capturas-web]
+jobs:
+  capturas:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capturas
+        shell: powershell
+        run: |
+          $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PWD\app\modules\Diagnostico.ps1`"" -NoNewWindow -PassThru
+          $null = $p.Handle; [void]$p.WaitForExit(600000)
+          $datos = Join-Path $env:LOCALAPPDATA 'McKaySystem'
+          New-Item -ItemType Directory $datos -Force | Out-Null
+          [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99","GuiaVista":true,"IconoPreguntado":true}')
+          $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
+          foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
+            $env:MCKAY_TEMA = $tema
+            $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {} }
+          }
+          Get-ChildItem dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: dist/*.png
