@@ -1604,9 +1604,9 @@ $Busqueda = New-Object System.Collections.Generic.List[object]
 foreach ($m in $Menu) {
     if (-not $m.K) { continue }
     $sub = if ($ModSub.ContainsKey($m.K)) { $ModSub[$m.K] } elseif ($m.K -eq 'Diag') { 'Puntaje de salud y qué hacer primero.' } else { 'Resumen de tu PC.' }
-    $Busqueda.Add([pscustomobject]@{ Clave = $m.K; Titulo = $m.T; Sub = $sub; Icono = (Glifo $m.I); Texto = (Get-SinAcentos ($m.T + ' ' + $Claves[$m.K])) })
+    $Busqueda.Add([pscustomobject]@{ Clave = $m.K; Titulo = $m.T; Sub = $sub; Icono = (Glifo $m.I); Texto = (Get-SinAcentos ($m.T + ' ' + $Claves[$m.K] + $(if ($McKayIdioma -ne 'es') { ' ' + (Tr $m.T) + ' ' + (Tr $Claves[$m.K]) }))) })
 }
-$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Ajustes'; Sub = 'Colores, saludo, versión, actualizaciones, tus datos y licencias.'; Icono = (Glifo 'E713'); Texto = 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' })
+$Busqueda.Add([pscustomobject]@{ Clave = 'Acerca'; Titulo = 'Ajustes'; Sub = 'Colores, saludo, versión, actualizaciones, tus datos y licencias.'; Icono = (Glifo 'E713'); Texto = (Get-SinAcentos ('ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos' + $(if ($McKayIdioma -ne 'es') { ' ' + (Tr 'Ajustes') + ' ' + (Tr 'ajustes acerca de version actualizar mckay system taller pc registro datos configuracion licencias creditos') }))) })
 
 function Update-Busqueda {
     $q = Get-SinAcentos $txtBuscar.Text.Trim()
@@ -1616,7 +1616,7 @@ function Update-Busqueda {
     $res = @($Busqueda | ForEach-Object {
         $p = 0
         foreach ($w in $palabras) { if ($_.Texto.Contains($w)) { $p++ } }
-        if ((Get-SinAcentos $_.Titulo).StartsWith($q)) { $p += 3 }
+        if ((Get-SinAcentos $_.Titulo).StartsWith($q) -or (Get-SinAcentos (Tr $_.Titulo)).StartsWith($q)) { $p += 3 }
         if ($p) { [pscustomobject]@{ P = $p; I = $_ } }
     } | Sort-Object P -Descending | Select-Object -First 6 | ForEach-Object { $_.I })
     if (-not $res.Count) {
