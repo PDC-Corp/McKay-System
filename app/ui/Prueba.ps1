@@ -23,7 +23,7 @@ $ejemploHist = @(
     [pscustomobject]@{ Fecha = (Get-Date).ToString('yyyy-MM-dd HH:mm'); Total = 69; Estado = 'Regular'; Html = ''; Categorias = @([pscustomobject]@{ Nombre = 'Hardware'; Valor = 55 }, [pscustomobject]@{ Nombre = 'Windows'; Valor = 84 }); Prioridades = @([pscustomobject]@{ Componente = 'Errores de hardware'; Nivel = 'REVISAR'; Detalle = 'x'; Modulo = '' }) },
     [pscustomobject]@{ Fecha = (Get-Date).AddDays(-1).ToString('yyyy-MM-dd HH:mm'); Total = 80; Estado = 'Bueno'; Html = ''; Categorias = @([pscustomobject]@{ Nombre = 'Hardware'; Valor = 71 }, [pscustomobject]@{ Nombre = 'Windows'; Valor = 60 }); Prioridades = @([pscustomobject]@{ Componente = 'Batería'; Nivel = 'FALLA'; Detalle = 'x'; Modulo = '' }) }
 )
-Probar 'Inicio' { Show-Pagina 'Inicio'; Update-Inicio; Update-Sugerencia; Show-Evolucion $ejemploHist; Update-Cambios $ejemploHist; $lstUltimos.ItemsSource = @(Get-UltimasAcciones) }
+Probar 'Inicio' { Show-Pagina 'Inicio'; Update-Inicio; Update-Sugerencia; Show-Evolucion $ejemploHist; Update-Cambios $ejemploHist; $lstUltimos.ItemsSource = Convert-ListaIdioma @(Get-UltimasAcciones) }
 Probar 'Tiempo estimado en palabras' {
     foreach ($c in @(@(8, '8 minutos'), @(42, '40 minutos'), @(31, '30 minutos'), @(60, '1 hora'), @(84, '1 hora y media'), @(100, '1 hora y media'), @(130, '2 horas'), @(200, '3 horas y media'))) {
         $r = Format-Duracion $c[0]; if ($r -ne $c[1]) { $fallas.Add("Format-Duracion $($c[0]): dio '$r' y se esperaba '$($c[1])'") }

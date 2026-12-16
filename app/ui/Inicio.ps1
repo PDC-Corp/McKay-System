@@ -193,8 +193,8 @@ function Update-Vivo {
     if ($V.Cpu -ge 0) { $txtVivoCpu.Text = Tr ("$($V.Cpu) %"); $txtVivoCpuSub.Text = Tr ('último minuto'); Set-GraficoVivo 'Cpu' $V.Cpu }
     if ($V.RamTotal -gt 0) {
         $pRam = 100 * $V.RamUsada / $V.RamTotal
-        $txtVivoRam.Text = [string]::Format($McKayEs, '{0:N1} de {1:N0} GB', $V.RamUsada / 1GB, $V.RamTotal / 1GB)
-        $txtVivoRamSub.Text = [string]::Format($McKayEs, '{0:N0} % en uso', $pRam)
+        $txtVivoRam.Text = Tr ([string]::Format($McKayEs, '{0:N1} de {1:N0} GB', $V.RamUsada / 1GB, $V.RamTotal / 1GB))
+        $txtVivoRamSub.Text = Tr ([string]::Format($McKayEs, '{0:N0} % en uso', $pRam))
         Set-GraficoVivo 'Ram' $pRam
     }
     if ($V.Dsk -ge 0) {
@@ -341,7 +341,7 @@ function Update-Sugerencia {
     $fondo = switch ($sug[0]) { 'mal' { $Pal.BADT } 'rev' { $Pal.WARNT } 'ok' { $Pal.OKT } default { $Tonos.Azul[1] } }
     $bxSugerencia.BorderBrush = Pincel $tinta; $bdSugIco.Background = Pincel $fondo; $txtSugIco.Foreground = Pincel $tinta
     $txtSugIco.Text = Glifo $sug[1]; $txtSugTit.Text = Tr ($sug[2]); $txtSugSub.Text = Tr ($sug[3])
-    $btnSugerencia.Content = $sug[4]; $btnSugerencia.Tag = $sug[5]
+    $btnSugerencia.Content = Tr "$($sug[4])"; $btnSugerencia.Tag = $sug[5]
     # Con diagnóstico va en la columna derecha, debajo de "Tu último mantenimiento";
     # sin diagnóstico, abajo a la derecha de la página
     $destino = if (@($hist).Count) { $spInicioDer } else { $spInicio }

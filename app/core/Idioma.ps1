@@ -57,7 +57,7 @@ if ($McKayIdioma -ne 'es') {
                 # "Tarda {0} minutos" -> ^Tarda (.+?) minutos$
                 # {0} = cualquier texto; {0:n} = solo un número (así "{0:n} de {1:n}" no agarra "Copias de Windows")
                 $re = '^' + ([regex]::Escape($p.Name) -replace '\\\{(\d):n\}', '(?<g$1>[\d.,]+)' -replace '\\\{(\d)\}', '(?<g$1>.+?)') + '$'
-                try { $script:TrPlantillas.Add(@{ Re = New-Object regex($re, 'Singleline'); Fmt = "$($p.Value)"; Largo = $p.Name.Length }) } catch {}
+                try { $script:TrPlantillas.Add(@{ Re = New-Object regex($re, 'Singleline'); Fmt = "$($p.Value)"; Largo = $p.Name.Length; VariasOraciones = ($p.Name -cmatch '\.\s+[A-ZÁÉÍÓÚÑ¿¡{]') }) } catch {}
             }
         }
         # Las plantillas más largas (más específicas) se prueban primero
@@ -85,6 +85,12 @@ function Tr { param([AllowNull()][AllowEmptyString()][string]$Texto)
         foreach ($p in $script:TrPlantillas) {
             $m = $p.Re.Match($Texto)
             if (-not $m.Success) { continue }
+            # Una plantilla de una sola oración no puede tragarse varias ("Estaba en {0}." con "Estaba en X. Lo borraste...")
+            if (-not $p.VariasOraciones) {
+                $cruza = $false
+                for ($i = 0; $i -lt 10; $i++) { $g = $m.Groups["g$i"]; if ($g.Success -and $g.Value -cmatch '\.\s+[A-ZÁÉÍÓÚÑ¿¡]') { $cruza = $true; break } }
+                if ($cruza) { continue }
+            }
             $r = $p.Fmt
             for ($i = 0; $i -lt 10; $i++) {
                 $g = $m.Groups["g$i"]
@@ -139,7 +145,7 @@ function Convert-ListaIdioma { param($Lista)
     if ($McKayIdioma -ne 'es') {
         foreach ($o in $arr) {
             if ($null -eq $o -or $o -is [string] -or $o -is [ValueType]) { continue }
-            foreach ($n in 'Titulo', 'Texto', 'Sub', 'Nombre', 'T', 'Etiqueta', 'Estado', 'Veredicto', 'Det', 'Valor', 'Fecha', 'Detalle', 'Grupo', 'Accion', 'Cuando') {
+            foreach ($n in 'Titulo', 'Texto', 'Sub', 'Nombre', 'T', 'Etiqueta', 'Estado', 'Veredicto', 'Det', 'Valor', 'Fecha', 'Detalle', 'Grupo', 'Accion', 'Cuando', 'Componente', 'Boton') {
                 $p = $o.PSObject.Properties[$n]
                 if ($p -and $p.Value -is [string] -and $p.IsSettable) { try { $p.Value = Tr $p.Value } catch {} }
             }

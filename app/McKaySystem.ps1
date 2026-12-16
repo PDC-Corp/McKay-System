@@ -493,7 +493,7 @@ function New-Hallazgo { param($P)
     }
     $mod = "$($P.Modulo)"
     if ("$($P.Componente)" -match '^Windows Update') { $mod = 'ms-settings:windowsupdate' }
-    $det = if ($P.Accion) { "$($P.Detalle) · $($P.Accion)" } else { "$($P.Detalle)" }
+    $det = if ($P.Accion) { "$(Tr "$($P.Detalle)") · $(Tr "$($P.Accion)")" } else { "$($P.Detalle)" }
     [pscustomobject]@{
         Componente = "$($P.Componente)"; Detalle = $det; Etiqueta = $e[0]; Icono = $e[1]; Tinta = $e[2]; Fondo = $e[3]
         Boton   = $(if ($mod -like 'ms-settings:*') { 'Abrir ajustes' } elseif ($NavTitulo.ContainsKey($mod)) { if ($NavTitulo[$mod].Length -le 12) { "Ir a $($NavTitulo[$mod])" } else { $NavTitulo[$mod] } } else { 'Ver informe' })
@@ -1287,7 +1287,9 @@ function Show-ResultadoAnalisis { param($s)
         $it.Oculto = [bool]$i.Oculto
         # Lo que se muestra va en el idioma elegido; el castellano queda guardado para la lógica de la app
         $it.GrupoEs = $it.Grupo; $it.TituloEs = $it.Titulo; $it.DetalleEs = $it.Detalle
-        if ($McKayIdioma -ne 'es') { $it.Grupo = Tr $it.Grupo; $it.Titulo = Tr $it.Titulo; $it.Detalle = Tr $it.Detalle; $it.Tamano = Tr $it.Tamano; $it.TextoBoton = Tr $it.TextoBoton }
+        # El nombre de un archivo encontrado por Recuperar es un dato: no se traduce
+        $esDato = "$($it.Id)" -match '^(rec|papelera|copia|version)\|'
+        if ($McKayIdioma -ne 'es') { $it.Grupo = Tr $it.Grupo; if (-not $esDato) { $it.Titulo = Tr $it.Titulo }; $it.Detalle = Tr $it.Detalle; $it.Tamano = Tr $it.Tamano; $it.TextoBoton = Tr $it.TextoBoton }
         $lista.Add($it)
     }
     # Mediciones como tablero (Internet y red, Rendimiento)
