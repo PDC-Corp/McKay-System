@@ -163,10 +163,25 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     if ($bxModFiltro.Visibility -ne 'Visible' -or $spModTipo.Visibility -ne 'Collapsed' -or $txtModFiltroPh.Text -ne (Tr 'Buscar por nombre')) { & $err 'Recuperar archivos: falta el buscador por nombre en los resultados' }
     if ("$($btnVerOcultos.Content)" -notmatch $(if ($McKayIdioma -eq 'en') { "can't be recovered" } elseif ($McKayIdioma -eq 'pt') { 'não dá mais' } else { 'ya no se pueden' })) { & $err 'Recuperar archivos: el botón de los que ya no se pueden recuperar no se ve bien' }
     if (@($lstMod.Items).Count -ne 3) { & $err "Recuperar archivos: los que ya no se pueden tendrían que empezar escondidos ($(@($lstMod.Items).Count) visibles)" }
-    $txtModFiltro.Text = 'plano'
+    $txtModFiltro.Text = 'plano'; Update-FiltroOrden
     if (@($lstMod.Items).Count -ne 1) { & $err 'Recuperar archivos: el buscador por nombre no filtra' }
-    $txtModFiltro.Text = ''
+    $txtModFiltro.Text = ''; Update-FiltroOrden
     if ($txtModAnalizar.Text -ne (Tr 'Buscar otra cosa')) { & $err 'Recuperar archivos: el botón para volver a las preguntas no dice «Buscar otra cosa»' }
+    # Muchos archivos encontrados (un disco grande): la lista tiene que seguir respondiendo
+    $muchos = @(for ($k = 0; $k -lt 3000; $k++) { & $it "rec|C|ntfs:$k|archivo$k.jpg|\Users\x" 'Borrados que se pueden recuperar' "archivo$k.jpg" })
+    Show-Pagina 'Ficha'
+    $script:Guardado['Recuperar'] = @{ Items = $muchos; Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
+    $esperar = { [System.Windows.Threading.Dispatcher]::CurrentDispatcher.Invoke([action]{}, [System.Windows.Threading.DispatcherPriority]::ApplicationIdle) }
+    $reloj = [Diagnostics.Stopwatch]::StartNew()
+    Show-Pagina 'Recuperar'; & $esperar
+    $tAbrir = $reloj.ElapsedMilliseconds; $reloj.Restart()
+    $script:Orden = 'viejo'; Update-FiltroOrden; & $esperar
+    $script:Orden = 'az'; Update-FiltroOrden; & $esperar
+    $tOrden = $reloj.ElapsedMilliseconds; $reloj.Restart()
+    $script:ModItems[5].Marcado = $true; Update-Seleccion; & $esperar
+    $tMarca = $reloj.ElapsedMilliseconds
+    Write-Host "Recuperar con 3000 archivos: abrir $tAbrir ms, ordenar dos veces $tOrden ms, marcar uno $tMarca ms"
+    if ($tOrden -gt 4000 -or $tMarca -gt 1500) { & $err "Recuperar archivos: con 3000 archivos la lista va lenta (ordenar $tOrden ms, marcar $tMarca ms)" }
     $script:Guardado.Clear()
     Show-Pagina 'Inicio'
 }

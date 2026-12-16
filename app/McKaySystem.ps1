@@ -383,21 +383,27 @@ function Get-IconoPrograma { param([string]$Ruta)
 $script:GrupoSintoma = @{}
 $script:Orden = 'az'; $script:FiltroQ = ''; $script:Tipo = 'todos'; $script:VerOcultos = $false
 $script:ModTablero = $false; $script:ModTiles = $false
+# Al escribir en el buscador, espera un instante a que termines la palabra antes de filtrar
+$script:TimerFiltro = New-Object System.Windows.Threading.DispatcherTimer
+$script:TimerFiltro.Interval = [TimeSpan]::FromMilliseconds(250)
+$script:TimerFiltro.Add_Tick({ $script:TimerFiltro.Stop(); if ($bxModFiltro.Visibility -eq 'Visible') { Update-FiltroOrden } })
 function Update-FiltroOrden {
-    $v = $lstMod.Items
     $q = "$($txtModFiltro.Text)".Trim()
     $txtModFiltroPh.Visibility = if ($q) { 'Collapsed' } else { 'Visible' }
     $script:FiltroQ = if ($q) { (Get-SinAcentos $q).ToLower() } else { '' }
-    if ($q -or $script:Tipo -ne 'todos' -or -not $script:VerOcultos) {
-        $v.Filter = [Predicate[object]]{ param($o)
-            try {
-                if ($script:Tipo -eq 'app' -and -not "$($o.Id)".StartsWith('app:')) { return $false }
-                if ($script:Tipo -eq 'prog' -and "$($o.Id)".StartsWith('app:')) { return $false }
-                if ($o.Oculto -and -not $script:VerOcultos) { return $false }
-                return (-not $script:FiltroQ) -or "$($o.Busca)".Contains($script:FiltroQ)
-            } catch { return $true }
-        }
-    } else { $v.Filter = $null }
+    # El filtro se arma una sola vez en una lista nueva (no fila por fila dentro de la vista):
+    # con miles de archivos encontrados, buscar u ordenar no traba la ventana
+    $vis = New-Object System.Collections.Generic.List[object]
+    foreach ($o in $script:ModItems) {
+        $id = "$($o.Id)"
+        if ($script:Tipo -eq 'app' -and -not $id.StartsWith('app:')) { continue }
+        if ($script:Tipo -eq 'prog' -and $id.StartsWith('app:')) { continue }
+        if ($o.Oculto -and -not $script:VerOcultos) { continue }
+        if ($script:FiltroQ -and -not "$($o.Busca)".Contains($script:FiltroQ)) { continue }
+        $vis.Add($o)
+    }
+    $lstMod.ItemsSource = $vis.ToArray()
+    $v = $lstMod.Items
     $v.SortDescriptions.Clear(); $v.GroupDescriptions.Clear()
     switch ($script:Orden) {
         'tam'   { $v.SortDescriptions.Add((New-Object System.ComponentModel.SortDescription('OrdenTam', [System.ComponentModel.ListSortDirection]::Descending))) }
@@ -407,7 +413,7 @@ function Update-FiltroOrden {
     }
     foreach ($b in $btnOrdAz, $btnOrdTam, $btnOrdNuevo, $btnOrdViejo) { $b.FontWeight = if ("$($b.Tag)" -eq $script:Orden) { [System.Windows.FontWeights]::Bold } else { [System.Windows.FontWeights]::Normal } }
     foreach ($b in $btnTipoTodos, $btnTipoProg, $btnTipoStore) { $b.FontWeight = if ("$($b.Tag)" -eq $script:Tipo) { [System.Windows.FontWeights]::Bold } else { [System.Windows.FontWeights]::Normal } }
-    $nOc = @($script:ModItems | Where-Object { $_.Oculto }).Count
+    $nOc = 0; foreach ($o in $script:ModItems) { if ($o.Oculto) { $nOc++ } }
     $btnVerOcultos.Visibility = if ($nOc) { 'Visible' } else { 'Collapsed' }
     $btnVerOcultos.Content = if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } }
         elseif ($script:VerOcultos) { "Esconder los ocultos ($nOc)" } else { "Mostrar también los ocultos ($nOc)" }
@@ -940,18 +946,22 @@ function Show-Modulo { param([string]$Clave)
 
 # Recalcula el resumen, el texto del botón y el pie cada vez que cambia una casilla
 function Update-Seleccion {
-    $eleg = @($script:ModItems | Where-Object { $_.VerCheck -eq 'Visible' -and ($script:VerOcultos -or -not $_.Oculto) })
-    $marc = @($eleg | Where-Object { $_.Marcado })
-    $n = $marc.Count
+    # Un solo recorrido, sin tuberías: con miles de elementos (Recuperar) cada casilla responde al instante
+    $eleg = New-Object System.Collections.Generic.List[object]; $marc = New-Object System.Collections.Generic.List[object]
     $bytes = 0.0
-    foreach ($i in $marc) { $bytes += ConvertTo-Bytes $i.Tamano }
+    foreach ($i in $script:ModItems) {
+        if ($i.VerCheck -ne 'Visible' -or ($i.Oculto -and -not $script:VerOcultos)) { continue }
+        $eleg.Add($i)
+        if ($i.Marcado) { $marc.Add($i); $bytes += [double]$i.OrdenTam }
+    }
+    $n = $marc.Count
     $script:ModBytes = $bytes; $script:ModMarcados = $n
 
     $txtModSel.Text = Tr $(if ($eleg.Count) { "$n de $($eleg.Count) marcados" } else { '' })
     $btnModAplicar.IsEnabled = ($n -gt 0)
     $bxModPie.Visibility = if ($script:ModEstado -eq 'lista' -and $eleg.Count) { 'Visible' } else { 'Collapsed' }
 
-    $totales = @($script:ModItems | Where-Object { $_.Id -like 'info:total:*' })
+    $totales = if ($script:ModActual -eq 'Espacio') { @($script:ModItems | Where-Object { $_.Id -like 'info:total:*' }) } else { @() }
     if ($script:ModActual -eq 'Espacio' -and $totales.Count) {
         $b = 0.0; foreach ($i in $totales) { $b += ConvertTo-Bytes $i.Tamano }
         $txtModResLbl.Text = Tr ('Ocupado en lo que revisaste'); $txtModResNum.Text = Tr (Format-Bytes $b)
@@ -1006,10 +1016,13 @@ function Update-Detalle {
     $it = $lstMod.SelectedItem
     if (-not $it) {
         $spDetVacio.Visibility = 'Visible'; $spDet.Visibility = 'Collapsed'
-        $vis = @($script:ModItems | Where-Object { $script:VerOcultos -or -not $_.Oculto })
-        $nAp = @($vis | Where-Object { $_.VerCheck -eq 'Visible' }).Count
-        $nMa = @($vis | Where-Object { $_.VerCheck -eq 'Visible' -and $_.Marcado }).Count
-        $nLe = $vis.Count - $nAp
+        $nVis = 0; $nAp = 0; $nMa = 0
+        foreach ($o in $script:ModItems) {
+            if ($o.Oculto -and -not $script:VerOcultos) { continue }
+            $nVis++
+            if ($o.VerCheck -eq 'Visible') { $nAp++; if ($o.Marcado) { $nMa++ } }
+        }
+        $nLe = $nVis - $nAp
         $partes = @(); if ($nAp) { $partes += "$nMa de $nAp marcados para aplicar" }; if ($nLe) { $partes += "$nLe para leer" }
         $txtDetVacioSub.Text = Tr ("Tocá un elemento de la lista para ver qué es y qué pasa si lo aplicás.`n`nEn esta lista: $($partes -join ' y ').")
         return
@@ -1332,7 +1345,7 @@ function Show-ResultadoAnalisis { param($s)
     if ($conFiltro) {
         # Texto de búsqueda sin acentos, calculado una sola vez por programa
         foreach ($it in $script:ModItems) { $it.Busca = (Get-SinAcentos "$($it.Titulo) $($it.Detalle)").ToLower() }
-        $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; Update-FiltroOrden
+        $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; $script:TimerFiltro.Stop(); Update-FiltroOrden
     }
     $script:ModFase = "$($s.Fase)"
     $txtModAnalizar.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and $s.Fase -eq 'Resultados') { 'Buscar otra cosa' } elseif ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' })
@@ -1581,7 +1594,7 @@ $Win.Add_PreviewKeyDown({
     if ($e.Key -eq 'Escape') { $e.Handled = $true; if ($btnDlgNo.Visibility -eq 'Visible') { $btnDlgNo.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) } else { Close-Dialogo } }
 })
 # Buscador y orden
-$txtModFiltro.Add_TextChanged({ Update-FiltroOrden })
+$txtModFiltro.Add_TextChanged({ $txtModFiltroPh.Visibility = if ("$($txtModFiltro.Text)".Trim()) { 'Collapsed' } else { 'Visible' }; $script:TimerFiltro.Stop(); $script:TimerFiltro.Start() })
 foreach ($b in $btnOrdAz, $btnOrdTam, $btnOrdNuevo, $btnOrdViejo) { $b.Add_Click({ param($s) $script:Orden = "$($s.Tag)"; Update-FiltroOrden }) }
 foreach ($b in $btnTipoTodos, $btnTipoProg, $btnTipoStore) { $b.Add_Click({ param($s) $script:Tipo = "$($s.Tag)"; Update-FiltroOrden }) }
 $btnVerOcultos.Add_Click({
