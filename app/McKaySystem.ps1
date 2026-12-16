@@ -221,6 +221,9 @@ namespace McKay {
     public class Item : System.ComponentModel.INotifyPropertyChanged {
         public string Id { get; set; }
         public string Grupo { get; set; }
+        public string GrupoEs { get; set; }
+        public string TituloEs { get; set; }
+        public string DetalleEs { get; set; }
         public string Titulo { get; set; }
         public string Detalle { get; set; }
         public string Tamano { get; set; }
@@ -264,6 +267,7 @@ $Xaml = [IO.File]::ReadAllText((Join-Path $AppDir 'ui\Ventana.xaml'), [Text.Enco
 try {
     $Xaml = $Xaml.Replace('{{NAV}}', ($navXaml -join "`n")).Replace('{{NAVAJUSTES}}', $navAjustes)
     foreach ($k in $Pal.Keys) { $Xaml = $Xaml.Replace("{{$k}}", $Pal[$k]) }
+    $Xaml = Convert-XamlIdioma $Xaml
     $Win = [Windows.Markup.XamlReader]::Parse($Xaml)
 } catch {
     # Si la ventana no se puede crear, la app no llega a mostrar el aviso de versión nueva.
@@ -316,9 +320,10 @@ function Set-Arco { param($Trazo, [int]$Valor, [double]$Tam, [double]$Grosor)
 # Los datos que necesite se dejan en $script:DlgDatos (los scriptblocks no guardan variables locales).
 $script:DlgAccion = $null; $script:DlgDatos = $null
 function Show-Dialogo { param([string]$Titulo, [string]$Texto = '', [string[]]$Lista = @(), [string]$Si = 'Aceptar', [string]$No = 'Cancelar', [string]$Icono = 'E946', [string]$Tono = 'Azul', [scriptblock]$AlAceptar = $null)
-    $txtDlgTit.Text = $Titulo
-    $txtDlgTxt.Text = $Texto; $txtDlgTxt.Visibility = if ($Texto) { 'Visible' } else { 'Collapsed' }
-    $lstDlg.ItemsSource = @($Lista); $lstDlg.Visibility = if (@($Lista).Count) { 'Visible' } else { 'Collapsed' }
+    if ($McKayIdioma -ne 'es') { $Titulo = Tr $Titulo; $Texto = Tr $Texto; $Si = Tr $Si; $No = Tr $No; $Lista = @($Lista | ForEach-Object { Tr $_ }) }
+    $txtDlgTit.Text = Tr ($Titulo)
+    $txtDlgTxt.Text = Tr ($Texto); $txtDlgTxt.Visibility = if ($Texto) { 'Visible' } else { 'Collapsed' }
+    $lstDlg.ItemsSource = Convert-ListaIdioma @($Lista); $lstDlg.Visibility = if (@($Lista).Count) { 'Visible' } else { 'Collapsed' }
     $btnDlgSi.Content = $Si
     $btnDlgNo.Content = $No; $btnDlgNo.Visibility = if ($No) { 'Visible' } else { 'Collapsed' }
     $txtDlgIco.Text = Glifo $Icono
@@ -404,7 +409,7 @@ function Update-FiltroOrden {
     foreach ($b in $btnTipoTodos, $btnTipoProg, $btnTipoStore) { $b.FontWeight = if ("$($b.Tag)" -eq $script:Tipo) { [System.Windows.FontWeights]::Bold } else { [System.Windows.FontWeights]::Normal } }
     $nOc = @($script:ModItems | Where-Object { $_.Oculto }).Count
     $btnVerOcultos.Visibility = if ($nOc) { 'Visible' } else { 'Collapsed' }
-    $btnVerOcultos.Content = if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } }
+    $btnVerOcultos.Content = Tr $(if ($script:ModActual -eq 'Recuperar') { if ($script:VerOcultos) { "Esconder los que ya no se pueden recuperar ($nOc)" } else { "Ver también los que ya no se pueden recuperar ($nOc)" } })
         elseif ($script:VerOcultos) { "Esconder los ocultos ($nOc)" } else { "Mostrar también los ocultos ($nOc)" }
 }
 
@@ -509,7 +514,7 @@ function Open-Destino { param([string]$U)
 function Set-Badge { param([string]$Clave, [string]$Texto)
     $b = $Win.FindName("bdgB$Clave"); $t = $Win.FindName("bdg$Clave")
     if (-not $b) { return }
-    if ($Texto) { $t.Text = $Texto; $b.Visibility = 'Visible' } else { $b.Visibility = 'Collapsed' }
+    if ($Texto) { $t.Text = Tr ($Texto); $b.Visibility = 'Visible' } else { $b.Visibility = 'Collapsed' }
     if ($Clave -eq 'Limpiar' -and $Texto -ne 'en curso') { Update-Disco }
 }
 
@@ -544,12 +549,12 @@ function Start-ContarPuntaje { param([int]$Hasta)
     $t.Add_Tick({
         $p = ((Get-Date) - $script:CuentaIni).TotalMilliseconds / 750
         if ($p -ge 1) { $v = $script:CuentaHasta; $script:TimerCuenta.Stop() } else { $v = [int][math]::Round($script:CuentaHasta * (1 - [math]::Pow(1 - $p, 3))) }
-        $txtScore.Text = "$v"
+        $txtScore.Text = Tr ("$v")
         Set-Arco $arcInicio ([math]::Max(1, $v)) 84 7
         $arcInicio.Stroke = Pincel (ColorValorApp $script:CuentaHasta)
     })
     $script:TimerCuenta = $t
-    $txtScore.Text = '0'
+    $txtScore.Text = Tr ('0')
     $t.Start()
 }
 
@@ -582,19 +587,19 @@ function Go-To { param([string]$Clave)
 
 function Update-Manual {
     $m = Get-PruebasManuales
-    $txtManual.Text = if ($m) { "Hechas $(Format-Fecha "$($m.Fecha)"): el próximo diagnóstico las incluye." }
+    $txtManual.Text = Tr $(if ($m) { "Hechas $(Format-Fecha "$($m.Fecha)"): el próximo diagnóstico las incluye." })
                       else { 'Parlantes, micrófono, cámara, pantalla, teclado, touchpad, cargador y USB. Se abren en una ventana aparte.' }
 }
 
 function Update-Disco {
     try {
         $d = New-Object System.IO.DriveInfo ($env:SystemDrive.TrimEnd(':'))
-        $txtDiscoLibre.Text = Format-Bytes $d.AvailableFreeSpace
-        $txtDiscoTotal.Text = 'de ' + (Format-Bytes $d.TotalSize)
+        $txtDiscoLibre.Text = Tr (Format-Bytes $d.AvailableFreeSpace)
+        $txtDiscoTotal.Text = Tr ('de ' + (Format-Bytes $d.TotalSize))
         Set-Barra $cDiscoA $cDiscoB (100 * ($d.TotalSize - $d.AvailableFreeSpace) / [math]::Max([double]1, [double]$d.TotalSize))
     } catch {}
     $b = $Win.FindName('bdgBLimpiar')
-    $txtDiscoLink.Text = if ($b -and $b.Visibility -eq 'Visible') { "$($bdgLimpiar.Text) se pueden liberar" } else { 'Ver qué se puede limpiar' }
+    $txtDiscoLink.Text = Tr $(if ($b -and $b.Visibility -eq 'Visible') { "$($bdgLimpiar.Text) se pueden liberar" } else { 'Ver qué se puede limpiar' })
 }
 
 # Llena Inicio y Diagnóstico con el último diagnóstico guardado
@@ -627,16 +632,16 @@ function Show-Evolucion { param($Hist)
         $d = if ($ult) { 10.0 } else { 7.0 }
         $el = New-Object System.Windows.Shapes.Ellipse
         $el.Width = $d; $el.Height = $d; $el.Fill = Pincel (ColorValorApp $v); $el.Stroke = Pincel $Pal.SRF; $el.StrokeThickness = 1.5
-        $el.ToolTip = "$v de 100 · $(Format-FechaCorta "$($h[$i].Fecha)")"
+        $el.ToolTip = Tr ("$v de 100 · $(Format-FechaCorta "$($h[$i].Fecha)")")
         [System.Windows.Controls.Canvas]::SetLeft($el, $m + $i * $dx - $d / 2)
         [System.Windows.Controls.Canvas]::SetTop($el, (& $y $v) - $d / 2)
         [void]$cvEvo.Children.Add($el)
     }
     $dif = [int]$h[-1].Total - [int]$h[-2].Total
-    $txtEvoDelta.Text = if ($dif -gt 0) { "+$dif desde el anterior" } elseif ($dif -lt 0) { "$dif desde el anterior" } else { 'Igual que el anterior' }
+    $txtEvoDelta.Text = Tr $(if ($dif -gt 0) { "+$dif desde el anterior" } elseif ($dif -lt 0) { "$dif desde el anterior" } else { 'Igual que el anterior' })
     $txtEvoDelta.Foreground = Pincel $(if ($dif -gt 0) { $Pal.OK } elseif ($dif -lt 0) { $Pal.BAD } else { $Pal.MUTE })
-    $txtEvoDesde.Text = Format-FechaCorta "$($h[0].Fecha)"
-    $txtEvoHasta.Text = Format-FechaCorta "$($h[-1].Fecha)"
+    $txtEvoDesde.Text = Tr (Format-FechaCorta "$($h[0].Fecha)")
+    $txtEvoHasta.Text = Tr (Format-FechaCorta "$($h[-1].Fecha)")
 }
 
 . (Join-Path $AppDir 'ui\Inicio.ps1')
@@ -645,7 +650,7 @@ function Update-Inicio {
     $hist = @(Get-Historial -Max 10)
     $bxAdmin.Visibility = if (Test-Admin) { 'Collapsed' } else { 'Visible' }
     Update-Disco
-    $lstUltimos.ItemsSource = @(Get-UltimasAcciones)
+    $lstUltimos.ItemsSource = Convert-ListaIdioma @(Get-UltimasAcciones)
     Update-Sugerencia
     if (-not $hist.Count) {
         $bxVacio.Visibility = 'Visible'; $gdResumen.Visibility = 'Collapsed'
@@ -664,18 +669,18 @@ function Update-Inicio {
 
     # Inicio
     Set-Arco $arcInicio $total 84 7
-    if ($script:PuntajeMostrado -ne "$($u.Fecha)") { $script:PuntajeMostrado = "$($u.Fecha)"; Start-ContarPuntaje $total } else { $txtScore.Text = "$total" }
-    $txtScoreTit.Text = Get-TituloPuntaje $total
-    $txtScoreSub.Text = "$cosas. Diagnóstico de $cuando."
+    if ($script:PuntajeMostrado -ne "$($u.Fecha)") { $script:PuntajeMostrado = "$($u.Fecha)"; Start-ContarPuntaje $total } else { $txtScore.Text = Tr ("$total") }
+    $txtScoreTit.Text = Tr (Get-TituloPuntaje $total)
+    $txtScoreSub.Text = Tr ("$cosas. Diagnóstico de $cuando.")
     $cats = @($u.Categorias | Where-Object { $_ } | ForEach-Object {
         $pr = New-Proporcion ([int]$_.Valor)
         [pscustomobject]@{ Nombre = "$($_.Nombre)"; Valor = [int]$_.Valor; Color = (ColorValorApp ([int]$_.Valor)); Lleno = $pr[0]; Vacio = $pr[1] }
     })
-    $lstCats.ItemsSource = $cats
+    $lstCats.ItemsSource = Convert-ListaIdioma $cats
     $todo = @($prios | Where-Object { "$($_.Componente)" -ne $script:SugComp } | Select-Object -First 4 | ForEach-Object { New-Hallazgo $_ })
-    $lstTodo.ItemsSource = $todo
+    $lstTodo.ItemsSource = Convert-ListaIdioma $todo
     $txtTodoVacio.Visibility = if ($todo.Count) { 'Collapsed' } else { 'Visible' }
-    $lstHist.ItemsSource = @($hist | Select-Object -Skip 1 -First 3 | ForEach-Object {
+    $lstHist.ItemsSource = Convert-ListaIdioma @($hist | Select-Object -Skip 1 -First 3 | ForEach-Object {
         [pscustomobject]@{ Titulo = "$($_.Total) de 100 · $($_.Estado)"; Fecha = (Format-FechaCorta "$($_.Fecha)"); Html = "$($_.Html)"; Color = (ColorValorApp ([int]$_.Total)) }
     })
     $txtHistVacio.Visibility = if ($hist.Count -gt 1) { 'Collapsed' } else { 'Visible' }
@@ -684,9 +689,9 @@ function Update-Inicio {
 
 
     # Diagnóstico
-    $txtDiagScore.Text = "$total"
+    $txtDiagScore.Text = Tr ("$total")
     Set-Arco $arcDiag $total 92 7
-    $txtDiagTit.Text = Get-TituloPuntaje $total
+    $txtDiagTit.Text = Tr (Get-TituloPuntaje $total)
     $txtDiagDelta.Text = if ($hist.Count -gt 1) {
         $dif = $total - [int]$hist[1].Total
         if ($dif -gt 0) { "$dif $(if ($dif -eq 1) { 'punto' } else { 'puntos' }) más que el anterior" } elseif ($dif -lt 0) { "$(-$dif) $(if ($dif -eq -1) { 'punto' } else { 'puntos' }) menos que el anterior" } else { 'Igual que el anterior' }
@@ -708,20 +713,20 @@ function Update-Inicio {
         })
         $i++
     }
-    $lstHistBar.ItemsSource = $barras.ToArray()
+    $lstHistBar.ItemsSource = Convert-ListaIdioma $barras.ToArray()
     $lstHistBar.Visibility = if ($barras.Count -ge 2) { 'Visible' } else { 'Collapsed' }
     $iconoCat = @{ Hardware = 'E770'; Windows = 'E713'; Seguridad = 'EA18'; Rendimiento = 'EC4A' }
-    $lstDiagCats.ItemsSource = @($cats | ForEach-Object {
+    $lstDiagCats.ItemsSource = Convert-ListaIdioma @($cats | ForEach-Object {
         $tono = FondoDeColor $_.Color
         [pscustomobject]@{ Nombre = $_.Nombre; Valor = $_.Valor; Color = $_.Color; Lleno = $_.Lleno; Vacio = $_.Vacio; Tinta = $_.Color; Fondo = $tono; Icono = (Glifo $(if ($iconoCat.ContainsKey($_.Nombre)) { $iconoCat[$_.Nombre] } else { 'E946' })) }
     })
-    $lstDiag.ItemsSource = @($prios | ForEach-Object { New-Hallazgo $_ })
-    $txtDiagCuenta.Text = "$cosas · diagnóstico de $cuando"
+    $lstDiag.ItemsSource = Convert-ListaIdioma @($prios | ForEach-Object { New-Hallazgo $_ })
+    $txtDiagCuenta.Text = Tr ("$cosas · diagnóstico de $cuando")
 
     $script:UltimoHtml = "$($u.Html)"
     $script:UltimoTxt  = "$($u.Txt)"
     $btnDiagInforme.IsEnabled = [bool]$script:UltimoHtml
-    if (-not $script:Trabajo) { $txtIniciar.Text = 'Diagnosticar de nuevo' }
+    if (-not $script:Trabajo) { $txtIniciar.Text = Tr ('Diagnosticar de nuevo') }
 }
 
 # --- Diagnóstico en segundo plano ----------------------------------------
@@ -733,10 +738,10 @@ $Timer.Interval = [TimeSpan]::FromMilliseconds(250)
 function Start-Diagnostico {
     if ($script:TrabajoMod) { Show-Dialogo -Titulo 'Esperá a que termine' -Texto 'Hay una sección trabajando. Cuando termine, vas a poder empezar el diagnóstico.' -Si 'Entendido' -No '' -Icono 'E916'; return }
     if ($script:Trabajo) { return }
-    $btnIniciar.IsEnabled = $false; $txtIniciar.Text = 'Diagnosticando...'
+    $btnIniciar.IsEnabled = $false; $txtIniciar.Text = Tr ('Diagnosticando...')
     $rbNormal.IsEnabled = $false; $rbCompleto.IsEnabled = $false; $chkAnon.IsEnabled = $false
     $bxProgreso.Visibility = 'Visible'; $bxFin.Visibility = 'Collapsed'
-    $txtLog.Clear(); Set-Barra $cDiagA $cDiagB 0; $txtPaso.Text = 'Preparando...'; $txtDiagTiempo.Text = ''
+    $txtLog.Clear(); Set-Barra $cDiagA $cDiagB 0; $txtPaso.Text = Tr ('Preparando...'); $txtDiagTiempo.Text = ''
 
     $script:Sync = [hashtable]::Synchronized(@{
         Log = New-Object 'System.Collections.Concurrent.ConcurrentQueue[string]'
@@ -771,23 +776,23 @@ function Complete-Diagnostico {
     try { [void]$script:Trabajo.PS.EndInvoke($script:Trabajo.H) } catch {}
     try { $script:Trabajo.PS.Dispose(); $script:Trabajo.RS.Close() } catch {}
     $script:Trabajo = $null
-    $btnIniciar.IsEnabled = $true; $txtIniciar.Text = 'Diagnosticar de nuevo'
+    $btnIniciar.IsEnabled = $true; $txtIniciar.Text = Tr ('Diagnosticar de nuevo')
     $rbNormal.IsEnabled = $true; $rbCompleto.IsEnabled = $true; $chkAnon.IsEnabled = $true
     $bxProgreso.Visibility = 'Collapsed'
     $s = $script:Sync
     if ($s.Archivos) {
         $p = $s.Resultado.Puntaje
         $bdFinIco.Background = Pincel $Pal.OKT; $txtFinIco.Foreground = Pincel $Pal.OK; $txtFinIco.Text = Glifo 'E73E'
-        $txtFin.Text = "Listo: $($p.Total) de 100"
-        $txtFinSub.Text = "$($p.Veredicto)"
+        $txtFin.Text = Tr ("Listo: $($p.Total) de 100")
+        $txtFinSub.Text = Tr ("$($p.Veredicto)")
         $script:UltimoHtml = $s.Archivos.Html
         $script:UltimoTxt  = $s.Archivos.Txt
         $wpFin.Visibility = 'Visible'
         if (-not $Win.IsActive) { Show-Aviso -Titulo "Diagnóstico terminado: $($p.Total)/100" -Texto "$($p.Estado). $($p.Veredicto)" -Abrir $s.Archivos.Html }
     } else {
         $bdFinIco.Background = Pincel $Pal.BADT; $txtFinIco.Foreground = Pincel $Pal.BAD; $txtFinIco.Text = Glifo 'E7BA'
-        $txtFin.Text = 'El diagnóstico no pudo terminar'
-        $txtFinSub.Text = "Detalle: $($s.Error)`nEl registro completo está en Acerca de (arriba a la derecha) > Ver registro de acciones."
+        $txtFin.Text = Tr ('El diagnóstico no pudo terminar')
+        $txtFinSub.Text = Tr ("Detalle: $($s.Error)`nEl registro completo está en Acerca de (arriba a la derecha) > Ver registro de acciones.")
         $wpFin.Visibility = 'Collapsed'
         Write-McKayLog 'App' "Diagnóstico con error: $($s.Error)"
     }
@@ -804,8 +809,8 @@ $Timer.Add_Tick({
     if ($sb.Length) { $txtLog.AppendText($sb.ToString()); $txtLog.ScrollToEnd() }
     Set-Barra $cDiagA $cDiagB ([math]::Min(99, 100 * $s.Paso / [math]::Max(1, $s.Total)))
     $seg = [int]((Get-Date) - $script:Trabajo.Inicio).TotalSeconds
-    $txtPaso.Text = '{0} · paso {1} de {2}' -f $s.Estado, $s.Paso, $s.Total
-    $txtDiagTiempo.Text = '{0}:{1:00}' -f [math]::Floor($seg / 60), ($seg % 60)
+    $txtPaso.Text = Tr ('{0} · paso {1} de {2}' -f $s.Estado, $s.Paso, $s.Total)
+    $txtDiagTiempo.Text = Tr ('{0}:{1:00}' -f [math]::Floor($seg / 60), ($seg % 60))
     if ($s.Terminado) { $Timer.Stop(); Complete-Diagnostico }
 })
 
@@ -857,7 +862,7 @@ function Set-ModEstado { param([string]$E)
     $bxModProg.Visibility = if ($E -eq 'trabajando') { 'Visible' } else { 'Collapsed' }
     $bxModFin.Visibility = if ($E -eq 'fin') { 'Visible' } else { 'Collapsed' }
     $btnModLog.Visibility = if ($E -eq 'trabajando' -or $E -eq 'fin') { 'Visible' } else { 'Collapsed' }
-    if ($E -ne 'trabajando' -and $E -ne 'fin') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = 'Ver detalle técnico' }
+    if ($E -ne 'trabajando' -and $E -ne 'fin') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = Tr ('Ver detalle técnico') }
     if ($E -ne 'lista') { $bxModPie.Visibility = 'Collapsed'; $spModHace.Visibility = 'Collapsed' }
     Update-Detalle
 }
@@ -869,7 +874,7 @@ function Restore-Analisis { param([string]$Clave)
     if (-not $g) { return }
     if (Test-AnalisisViejo $g) {
         [void]$script:Guardado.Remove($Clave)
-        $txtModUltima.Text = "El último análisis ($(Get-HaceCuanto $g.Fecha)) quedó viejo$(if ($script:UltimaSuspension -gt $g.Fecha) { ': la PC se suspendió después' } else { '' }). Analizá de nuevo para ver cómo está la PC ahora."
+        $txtModUltima.Text = Tr ("El último análisis ($(Get-HaceCuanto $g.Fecha)) quedó viejo$(if ($script:UltimaSuspension -gt $g.Fecha) { ': la PC se suspendió después' } else { '' }). Analizá de nuevo para ver cómo está la PC ahora.")
         $script:AvisoViejo = $true
         Write-McKayLog 'App' "$Clave`: el análisis anterior quedó viejo, se pide analizar de nuevo"
         return
@@ -882,7 +887,7 @@ function Restore-Analisis { param([string]$Clave)
             $script:EnLote = $false
             Update-Seleccion
         }
-        $txtModHace.Text = "Es el análisis de $(Get-HaceCuanto $g.Fecha). Si cambiaste algo en la PC, tocá «Analizar de nuevo»."
+        $txtModHace.Text = Tr ("Es el análisis de $(Get-HaceCuanto $g.Fecha). Si cambiaste algo en la PC, tocá «Analizar de nuevo».")
         $spModHace.Visibility = 'Visible'
     } catch {
         $script:EnLote = $false
@@ -898,18 +903,18 @@ function Show-Modulo { param([string]$Clave)
         $ant = $script:ModActual
         if ($ant -and $script:Guardado.ContainsKey($ant) -and $script:ModEstado -eq 'lista') { $script:Guardado[$ant].Marcas = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id }) }
         $script:ModActual = $Clave
-        $txtModTit.Text = $ModInfo[$Clave].T
-        $txtModSub.Text = if ($ModSub.ContainsKey($Clave)) { $ModSub[$Clave] } else { '' }
-        $txtModDesc.Text = if ($ModCorto.ContainsKey($Clave)) { $ModCorto[$Clave] } else { $ModInfo[$Clave].D }
-        $txtModIniIco.Text = if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' }
+        $txtModTit.Text = Tr ($ModInfo[$Clave].T)
+        $txtModSub.Text = Tr $(if ($ModSub.ContainsKey($Clave)) { $ModSub[$Clave] } else { '' })
+        $txtModDesc.Text = Tr $(if ($ModCorto.ContainsKey($Clave)) { $ModCorto[$Clave] } else { $ModInfo[$Clave].D })
+        $txtModIniIco.Text = Tr $(if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' })
         $bxAurora.Visibility = if ($Clave -eq 'Recuperar') { 'Visible' } else { 'Collapsed' }
         # Detalles cobre del motor Aurora (solo en Recuperar archivos): filo del resumen y casillas marcadas de la lista
         $bxModResumen.Style = $Win.FindResource($(if ($Clave -eq 'Recuperar') { 'CardAurora' } else { 'Card' }))
         $lstMod.Resources['ChkOn'] = Pincel $(if ($Clave -eq 'Recuperar') { $Pal.AUR } else { $Pal.ACC })
-        $txtDetNota.Text = if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' }
-        $txtModAnalizar.Text = 'Analizar'
-        $lstModRevisa.ItemsSource = @(if ($ModRevisa.ContainsKey($Clave)) { foreach ($r in $ModRevisa[$Clave]) { [pscustomobject]@{ Ico = (Glifo $r[0]); T = $r[1] } } })
-        $txtModDura.Text = if ($ModDura.ContainsKey($Clave)) { $ModDura[$Clave] } else { '' }
+        $txtDetNota.Text = Tr $(if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' })
+        $txtModAnalizar.Text = Tr ('Analizar')
+        $lstModRevisa.ItemsSource = Convert-ListaIdioma @(if ($ModRevisa.ContainsKey($Clave)) { foreach ($r in $ModRevisa[$Clave]) { [pscustomobject]@{ Ico = (Glifo $r[0]); T = $r[1] } } })
+        $txtModDura.Text = Tr $(if ($ModDura.ContainsKey($Clave)) { $ModDura[$Clave] } else { '' })
         $txtModRevisaEtq.Visibility = if ($ModRevisa.ContainsKey($Clave)) { 'Visible' } else { 'Collapsed' }
         $btnModTodos.Visibility = if ($Clave -in 'Desinstalar', 'Asistente', 'Recuperar') { 'Collapsed' } else { 'Visible' }
         $lstMod.ItemsSource = $null
@@ -923,7 +928,7 @@ function Show-Modulo { param([string]$Clave)
     elseif ($script:TrabajoMod -or $script:ModEstado -eq 'fin') { Write-McKayLog 'App' "Volvió a $Clave (estado: $($script:ModEstado))" }
     $pgModulo.Visibility = 'Visible'
     Update-AvisoAdmin
-    if ($script:ModEstado -eq 'inicio' -and -not $script:AvisoViejo) { $txtModUltima.Text = Get-UltimaVez $Clave }
+    if ($script:ModEstado -eq 'inicio' -and -not $script:AvisoViejo) { $txtModUltima.Text = Tr (Get-UltimaVez $Clave) }
     $script:AvisoViejo = $false
     if (($Clave -eq 'Asistente' -or $Clave -eq 'Espacio' -or $Clave -eq 'Recuperar') -and -not $script:TrabajoMod -and $script:ModEstado -eq 'inicio') { Start-Modulo 'Analizar' }
 }
@@ -939,53 +944,53 @@ function Update-Seleccion {
     foreach ($i in $marc) { $bytes += ConvertTo-Bytes $i.Tamano }
     $script:ModBytes = $bytes; $script:ModMarcados = $n
 
-    $txtModSel.Text = if ($eleg.Count) { "$n de $($eleg.Count) marcados" } else { '' }
+    $txtModSel.Text = Tr $(if ($eleg.Count) { "$n de $($eleg.Count) marcados" } else { '' })
     $btnModAplicar.IsEnabled = ($n -gt 0)
     $bxModPie.Visibility = if ($script:ModEstado -eq 'lista' -and $eleg.Count) { 'Visible' } else { 'Collapsed' }
 
     $totales = @($script:ModItems | Where-Object { $_.Id -like 'info:total:*' })
     if ($script:ModActual -eq 'Espacio' -and $totales.Count) {
         $b = 0.0; foreach ($i in $totales) { $b += ConvertTo-Bytes $i.Tamano }
-        $txtModResLbl.Text = 'Ocupado en lo que revisaste'; $txtModResNum.Text = Format-Bytes $b
-        $txtModResSub.Text = 'Tocá cada cosa para ver qué es y abrila para decidir vos.'
+        $txtModResLbl.Text = Tr ('Ocupado en lo que revisaste'); $txtModResNum.Text = Tr (Format-Bytes $b)
+        $txtModResSub.Text = Tr ('Tocá cada cosa para ver qué es y abrila para decidir vos.')
     } elseif (-not @($script:ModItems).Count) {
-        $txtModResLbl.Text = 'Resultado'; $txtModResNum.Text = 'Todo en orden'; $txtModResSub.Text = 'No hay nada para aplicar.'
+        $txtModResLbl.Text = Tr ('Resultado'); $txtModResNum.Text = Tr ('Todo en orden'); $txtModResSub.Text = Tr ('No hay nada para aplicar.')
     } elseif (-not $eleg.Count) {
-        $txtModResLbl.Text = 'Resultado'; $txtModResNum.Text = 'Solo para leer'; $txtModResSub.Text = 'No hay nada para aplicar: revisá la lista de abajo.'
+        $txtModResLbl.Text = Tr ('Resultado'); $txtModResNum.Text = Tr ('Solo para leer'); $txtModResSub.Text = Tr ('No hay nada para aplicar: revisá la lista de abajo.')
     } elseif ($script:ModEspacio) {
-        $txtModResLbl.Text = 'Para borrar'; $txtModResNum.Text = Format-Bytes $bytes; $txtModResSub.Text = ''
-        $txtModAplicar.Text = if ($n) { "Borrar $(Format-Bytes $bytes)" } else { 'Borrar lo marcado' }
+        $txtModResLbl.Text = Tr ('Para borrar'); $txtModResNum.Text = Tr (Format-Bytes $bytes); $txtModResSub.Text = ''
+        $txtModAplicar.Text = Tr $(if ($n) { "Borrar $(Format-Bytes $bytes)" } else { 'Borrar lo marcado' })
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Recuperar') {
         $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
-        $txtModResLbl.Text = 'Vas a buscar'
-        $txtModResNum.Text = if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" }
-        $txtModResSub.Text = if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } else { Get-EstimacionRecuperar @($marc | ForEach-Object { $_.Id }) }
+        $txtModResLbl.Text = Tr ('Vas a buscar')
+        $txtModResNum.Text = Tr $(if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" })
+        $txtModResSub.Text = Tr $(if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } else { Get-EstimacionRecuperar @($marc | ForEach-Object { $_.Id }) })
         $btnModAplicar.IsEnabled = [bool]@($marc | Where-Object { $_.Id -like 'disco:*' }).Count
-        $txtModAplicar.Text = 'Buscar'
+        $txtModAplicar.Text = Tr ('Buscar')
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Espacio') {
-        $txtModResLbl.Text = 'Elegidos'; $txtModResNum.Text = "$n"; $txtModResSub.Text = 'Un disco entero tarda de 1 a 5 minutos.'
-        $txtModAplicar.Text = 'Revisar lo marcado'
+        $txtModResLbl.Text = Tr ('Elegidos'); $txtModResNum.Text = Tr ("$n"); $txtModResSub.Text = Tr ('Un disco entero tarda de 1 a 5 minutos.')
+        $txtModAplicar.Text = Tr ('Revisar lo marcado')
     } elseif ($script:ModFase -eq 'Elegir') {
-        $txtModResLbl.Text = 'Elegidos'; $txtModResNum.Text = "$n"; $txtModResSub.Text = "de $($eleg.Count). Después vas a ver qué se hace con cada uno."
-        $txtModAplicar.Text = 'Revisar lo marcado'
+        $txtModResLbl.Text = Tr ('Elegidos'); $txtModResNum.Text = Tr ("$n"); $txtModResSub.Text = Tr ("de $($eleg.Count). Después vas a ver qué se hace con cada uno.")
+        $txtModAplicar.Text = Tr ('Revisar lo marcado')
     } elseif ($script:ModActual -eq 'Limpiar') {
-        $txtModResLbl.Text = 'Podés liberar'; $txtModResNum.Text = Format-Bytes $bytes
+        $txtModResLbl.Text = Tr ('Podés liberar'); $txtModResNum.Text = Tr (Format-Bytes $bytes)
         try {
             $d = New-Object System.IO.DriveInfo ($env:SystemDrive.TrimEnd(':'))
-            $txtModResSub.Text = "Disco C: $(Format-Bytes $d.AvailableFreeSpace) libres → $(Format-Bytes ($d.AvailableFreeSpace + $bytes))"
+            $txtModResSub.Text = Tr ("Disco C: $(Format-Bytes $d.AvailableFreeSpace) libres → $(Format-Bytes ($d.AvailableFreeSpace + $bytes))")
         } catch { $txtModResSub.Text = '' }
-        $txtModAplicar.Text = if ($n) { "Limpiar $(Format-Bytes $bytes)" } else { 'Limpiar' }
+        $txtModAplicar.Text = Tr $(if ($n) { "Limpiar $(Format-Bytes $bytes)" } else { 'Limpiar' })
     } elseif ($script:ModActual -eq 'Actualizar') {
-        $seg = @($marc | Where-Object { $_.Grupo -match '(?i)segur|soporte' }).Count
-        $txtModResLbl.Text = 'Para actualizar'; $txtModResNum.Text = "$n"
-        $txtModResSub.Text = if ($seg) { "$seg con fallas de seguridad o sin soporte" } else { "de $($eleg.Count) encontrados" }
-        $txtModAplicar.Text = if ($n -eq 1) { 'Actualizar 1' } else { "Actualizar $n" }
+        $seg = @($marc | Where-Object { $_.GrupoEs -match '(?i)segur|soporte' }).Count
+        $txtModResLbl.Text = Tr ('Para actualizar'); $txtModResNum.Text = Tr ("$n")
+        $txtModResSub.Text = Tr $(if ($seg) { "$seg con fallas de seguridad o sin soporte" } else { "de $($eleg.Count) encontrados" })
+        $txtModAplicar.Text = Tr $(if ($n -eq 1) { 'Actualizar 1' } else { "Actualizar $n" })
     } else {
-        $txtModResLbl.Text = if ($ModResumen.ContainsKey($script:ModActual)) { $ModResumen[$script:ModActual] } else { 'Marcados para aplicar' }
-        $txtModResNum.Text = "$n"
-        $txtModResSub.Text = if ($bytes -gt 0) { "de $($eleg.Count) · $(Format-Bytes $bytes)" } elseif ($script:ModActual -eq 'Ficha') { "de $($eleg.Count) secciones" } elseif ($script:ModActual -eq 'Recuperar') { "de $($eleg.Count) encontrados" } else { "de $($eleg.Count) que se pueden aplicar" }
+        $txtModResLbl.Text = Tr $(if ($ModResumen.ContainsKey($script:ModActual)) { $ModResumen[$script:ModActual] } else { 'Marcados para aplicar' })
+        $txtModResNum.Text = Tr ("$n")
+        $txtModResSub.Text = Tr $(if ($bytes -gt 0) { "de $($eleg.Count) · $(Format-Bytes $bytes)" } elseif ($script:ModActual -eq 'Ficha') { "de $($eleg.Count) secciones" } elseif ($script:ModActual -eq 'Recuperar') { "de $($eleg.Count) encontrados" } else { "de $($eleg.Count) que se pueden aplicar" })
         $verbo = if ($ModVerbo.ContainsKey($script:ModActual)) { $ModVerbo[$script:ModActual] } else { 'Aplicar' }
-        $txtModAplicar.Text = if ($script:ModActual -in $ModSinConfirmar) { $verbo } else { "$verbo ($n)" }
+        $txtModAplicar.Text = Tr $(if ($script:ModActual -in $ModSinConfirmar) { $verbo } else { "$verbo ($n)" })
     }
     Update-Detalle
 }
@@ -1003,19 +1008,19 @@ function Update-Detalle {
         $nMa = @($vis | Where-Object { $_.VerCheck -eq 'Visible' -and $_.Marcado }).Count
         $nLe = $vis.Count - $nAp
         $partes = @(); if ($nAp) { $partes += "$nMa de $nAp marcados para aplicar" }; if ($nLe) { $partes += "$nLe para leer" }
-        $txtDetVacioSub.Text = "Tocá un elemento de la lista para ver qué es y qué pasa si lo aplicás.`n`nEn esta lista: $($partes -join ' y ')."
+        $txtDetVacioSub.Text = Tr ("Tocá un elemento de la lista para ver qué es y qué pasa si lo aplicás.`n`nEn esta lista: $($partes -join ' y ').")
         return
     }
     $spDetVacio.Visibility = 'Collapsed'; $spDet.Visibility = 'Visible'
-    $txtDetIco.Text = $it.Icono
+    $txtDetIco.Text = Tr ($it.Icono)
     $txtDetIco.Foreground = Pincel $it.Tinta
     $bdDetIco.Background = Pincel $it.Fondo
-    $txtDetTit.Text = $it.Titulo
-    $txtDetGrupo.Text = if ($it.Tamano) { "$($it.Grupo) · $($it.Tamano)" } else { $it.Grupo }
-    $txtDetDet.Text = if ($it.Detalle) { $it.Detalle } else { 'Sin más detalle.' }
-    if ($it.VerCheck -ne 'Visible') { $txtDetEstado.Text = 'Para leer'; $txtDetEstado.Foreground = Pincel $Pal.MUTE; $bdDetEstado.Background = Pincel $Pal.GRAYT }
-    elseif ($it.Marcado) { $txtDetEstado.Text = 'Se va a aplicar'; $txtDetEstado.Foreground = Pincel $Pal.OK; $bdDetEstado.Background = Pincel $Pal.OKT }
-    else { $txtDetEstado.Text = 'No se toca'; $txtDetEstado.Foreground = Pincel $Pal.MUTE; $bdDetEstado.Background = Pincel $Pal.GRAYT }
+    $txtDetTit.Text = Tr ($it.Titulo)
+    $txtDetGrupo.Text = Tr $(if ($it.Tamano) { "$($it.Grupo) · $($it.Tamano)" } else { $it.Grupo })
+    $txtDetDet.Text = Tr $(if ($it.Detalle) { $it.Detalle } else { 'Sin más detalle.' })
+    if ($it.VerCheck -ne 'Visible') { $txtDetEstado.Text = Tr ('Para leer'); $txtDetEstado.Foreground = Pincel $Pal.MUTE; $bdDetEstado.Background = Pincel $Pal.GRAYT }
+    elseif ($it.Marcado) { $txtDetEstado.Text = Tr ('Se va a aplicar'); $txtDetEstado.Foreground = Pincel $Pal.OK; $bdDetEstado.Background = Pincel $Pal.OKT }
+    else { $txtDetEstado.Text = Tr ('No se toca'); $txtDetEstado.Foreground = Pincel $Pal.MUTE; $bdDetEstado.Background = Pincel $Pal.GRAYT }
     $btnDetAbrir.Visibility = if ($it.Url) { 'Visible' } else { 'Collapsed' }
     $btnDetAbrir.Tag = $it.Url
 }
@@ -1027,8 +1032,8 @@ function Set-ModFin { param([string]$Tipo, [string]$Titulo, [string]$Texto, [boo
         'aviso'  { $bdModFinIco.Background = Pincel $Pal.WARNT; $txtModFinIco.Foreground = Pincel $Pal.WARN; $txtModFinIco.Text = Glifo 'E7BA' }
         default  { $bdModFinIco.Background = Pincel $Pal.BADT; $txtModFinIco.Foreground = Pincel $Pal.BAD; $txtModFinIco.Text = Glifo 'E7BA' }
     }
-    $txtModFin.Text = $Titulo
-    $txtModFinSub.Text = $Texto + $(if ($Reinicio) { "`n`nHace falta reiniciar la PC para terminar." } else { '' })
+    $txtModFin.Text = Tr ($Titulo)
+    $txtModFinSub.Text = Tr ($Texto + $(if ($Reinicio) { "`n`nHace falta reiniciar la PC para terminar." } else { '' }))
     $btnModReiniciar.Visibility = if ($Reinicio) { 'Visible' } else { 'Collapsed' }
     $btnModComoAdmin.Visibility = 'Collapsed'
     # Si algo salió mal (o se cortó), se puede reportar desde acá con lo que mostró la app
@@ -1043,8 +1048,8 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     $btnModAnalizar.IsEnabled = $false; $btnModAplicar.IsEnabled = $false
     $enCurso = @{ Espacio = 'Borrando'; Historial = 'Deshaciendo'; Ficha = 'Generando la ficha'; Desinstalar = 'Desinstalando'; Limpiar = 'Limpiando'; Actualizar = 'Actualizando'; Optimizar = 'Optimizando'; Seguridad = 'Arreglando'; Reparar = 'Reparando'; Drivers = 'Instalando drivers'; Mantenimiento = 'Haciendo el mantenimiento' }
     $bdModBarra.Background = if ($script:ModActual -eq 'Recuperar') { Pincel $Pal.AUR } else { Pincel $Pal.ACC }
-    $txtModProgTit.Text = if ($script:ModActual -eq 'Recuperar' -and @($Ids).Count) { if ($Modo -eq 'Ejecutar') { 'Recuperando con el motor Aurora' } else { 'El motor Aurora está buscando tus archivos' } } elseif ($Modo -eq 'Ejecutar') { if ($enCurso.ContainsKey($script:ModActual)) { $enCurso[$script:ModActual] } else { 'Aplicando lo marcado' } } elseif (@($Ids).Count) { 'Preparando la revisión' } else { 'Analizando' }
-    $txtModLog.Clear(); Set-Barra $cModA $cModB 0; $txtModPaso.Text = 'Preparando...'; $txtModTiempo.Text = ''
+    $txtModProgTit.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and @($Ids).Count) { if ($Modo -eq 'Ejecutar') { 'Recuperando con el motor Aurora' } else { 'El motor Aurora está buscando tus archivos' } } elseif ($Modo -eq 'Ejecutar') { if ($enCurso.ContainsKey($script:ModActual)) { $enCurso[$script:ModActual] } else { 'Aplicando lo marcado' } } elseif (@($Ids).Count) { 'Preparando la revisión' } else { 'Analizando' })
+    $txtModLog.Clear(); Set-Barra $cModA $cModB 0; $txtModPaso.Text = Tr ('Preparando...'); $txtModTiempo.Text = ''
     Set-ModEstado 'trabajando'
     # En el menú se ve qué sección está trabajando, para volver a ella desde cualquier página
     $bA = $Win.FindName("bdgB$($script:ModActual)")
@@ -1057,7 +1062,7 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     })
     # Aplicar siempre pide permisos (salvo la ficha); algunas revisiones también, porque Windows solo se las muestra a un administrador
     $elevar = -not (Test-Admin) -and (($Modo -eq 'Ejecutar' -and $script:ModActual -ne 'Ficha') -or ($Modo -eq 'Analizar' -and $script:ModActual -in 'Limpiar', 'Reparar', 'Seguridad', 'Mantenimiento', 'Rendimiento') -or ($Modo -eq 'Analizar' -and $script:ModActual -eq 'Recuperar' -and @($Ids).Count))
-    if ($elevar) { $txtModPaso.Text = 'Windows te va a pedir permiso de administrador...' }
+    if ($elevar) { $txtModPaso.Text = Tr ('Windows te va a pedir permiso de administrador...') }
     $btnModCancelar.IsEnabled = $true
     $iss = [initialsessionstate]::CreateDefault()
     $iss.ExecutionPolicy = 'Bypass'
@@ -1145,8 +1150,8 @@ function Show-OfertaIcono {
 }
 $gridIconoEsc.Visibility = if ($McKayStore) { 'Visible' } else { 'Collapsed' }
 $btnIconoEsc.Add_Click({
-    try { New-IconoEscritorio; $txtAjGuardado.Text = 'Listo: el ícono quedó en tu escritorio.' }
-    catch { $txtAjGuardado.Text = "No se pudo crear el ícono: $($_.Exception.Message)" }
+    try { New-IconoEscritorio; $txtAjGuardado.Text = Tr ('Listo: el ícono quedó en tu escritorio.') }
+    catch { $txtAjGuardado.Text = Tr ("No se pudo crear el ícono: $($_.Exception.Message)") }
 })
 try { Update-IconoEscritorio } catch {}
 
@@ -1161,8 +1166,8 @@ $Bienvenida = @(
 $script:BvPaso = 0
 function Show-PasoBienvenida {
     $n = $script:BvPaso; $p = $Bienvenida[$n]
-    $txtBvIco.Text = Glifo $p.I; $txtBvTit.Text = $p.T; $txtBvTxt.Text = $p.X
-    $txtBvPaso.Text = "$($n + 1) de $($Bienvenida.Count)"
+    $txtBvIco.Text = Glifo $p.I; $txtBvTit.Text = Tr ($p.T); $txtBvTxt.Text = Tr ($p.X)
+    $txtBvPaso.Text = Tr ("$($n + 1) de $($Bienvenida.Count)")
     $spBvPuntos.Children.Clear()
     for ($i = 0; $i -lt $Bienvenida.Count; $i++) {
         $d = New-Object System.Windows.Controls.Border
@@ -1173,7 +1178,7 @@ function Show-PasoBienvenida {
     }
     $btnBvAtras.Visibility = if ($n -gt 0) { 'Visible' } else { 'Collapsed' }
     $ult = $n -eq $Bienvenida.Count - 1
-    $btnBvSig.Content = if ($ult) { 'Empezar' } else { 'Siguiente' }
+    $btnBvSig.Content = Tr $(if ($ult) { 'Empezar' } else { 'Siguiente' })
     $btnBvSaltar.Visibility = if ($ult) { 'Hidden' } else { 'Visible' }
 }
 function Show-Bienvenida { $script:BvPaso = 0; Show-PasoBienvenida; $ovBienvenida.Visibility = 'Visible'; [void]$btnBvSig.Focus() }
@@ -1231,7 +1236,7 @@ function Update-AvisoAdmin {
 }
 function Show-GuiaAdmin {
     $btnAdminCerrarApp.IsEnabled = -not ($script:TrabajoMod -or $script:Trabajo)
-    $txtAdminEstado.Text = if ($btnAdminCerrarApp.IsEnabled) { 'Cuando la abras así, todas las secciones funcionan sin volver a pedir permiso.' } else { 'Hay algo trabajando: cuando termine, cerrá la app y seguí estos pasos.' }
+    $txtAdminEstado.Text = Tr $(if ($btnAdminCerrarApp.IsEnabled) { 'Cuando la abras así, todas las secciones funcionan sin volver a pedir permiso.' } else { 'Hay algo trabajando: cuando termine, cerrá la app y seguí estos pasos.' })
     $ovAdmin.Visibility = 'Visible'
     [void]$btnAdminListo.Focus()
 }
@@ -1278,6 +1283,9 @@ function Show-ResultadoAnalisis { param($s)
         $it.OrdenTam = ConvertTo-Bytes $it.Tamano
         $it.OrdenFecha = if ($i.Fecha) { [long]$i.Fecha } else { 0 }
         $it.Oculto = [bool]$i.Oculto
+        # Lo que se muestra va en el idioma elegido; el castellano queda guardado para la lógica de la app
+        $it.GrupoEs = $it.Grupo; $it.TituloEs = $it.Titulo; $it.DetalleEs = $it.Detalle
+        if ($McKayIdioma -ne 'es') { $it.Grupo = Tr $it.Grupo; $it.Titulo = Tr $it.Titulo; $it.Detalle = Tr $it.Detalle; $it.Tamano = Tr $it.Tamano; $it.TextoBoton = Tr $it.TextoBoton }
         $lista.Add($it)
     }
     # Mediciones como tablero (Internet y red, Rendimiento)
@@ -1290,15 +1298,15 @@ function Show-ResultadoAnalisis { param($s)
             $m = $lista | Where-Object { $_.Id -eq $k } | Select-Object -First 1
             if (-not $m -or -not $m.Tamano) { continue }
             $sub = ''; $col = $Pal.MUTE
-            if ($m.Detalle -match '(\d+\s*%\s*(mejor|peor)[^.]*anterior)') { $sub = $matches[1]; $col = if ($matches[2] -eq 'mejor') { $Pal.OK } else { $Pal.BAD } }
-            elseif ($m.Detalle -match '(?i)(igual que la vez anterior)') { $sub = $matches[1] }
-            elseif ($m.Titulo -match '([\d.,]+) % perdidos') { if ($matches[1] -match '^0([.,]0+)?$') { $sub = 'Sin paquetes perdidos'; $col = $Pal.OK } else { $sub = "$($matches[1]) % de paquetes perdidos"; $col = $Pal.WARN } }
+            if ($m.DetalleEs -match '(\d+\s*%\s*(mejor|peor)[^.]*anterior)') { $sub = $matches[1]; $col = if ($matches[2] -eq 'mejor') { $Pal.OK } else { $Pal.BAD } }
+            elseif ($m.DetalleEs -match '(?i)(igual que la vez anterior)') { $sub = $matches[1] }
+            elseif ($m.TituloEs -match '([\d.,]+) % perdidos') { if ($matches[1] -match '^0([.,]0+)?$') { $sub = 'Sin paquetes perdidos'; $col = $Pal.OK } else { $sub = "$($matches[1]) % de paquetes perdidos"; $col = $Pal.WARN } }
             elseif ($k -in 'info:cpu1', 'info:disco') { $sub = (($m.Detalle -split '(?<=\.)\s')[0]).TrimEnd('.'); if ($sub.Length -gt 60) { $sub = $sub.Substring(0, 57) + '...' } }
             else { $sub = 'Primera medición: la próxima se compara' }
-            $tarjetas.Add([pscustomobject]@{ Ico = (Glifo $tab[$k][0]); Etiqueta = $tab[$k][1]; Valor = $m.Tamano; Sub = $sub; Color = $col; Det = "$($m.Titulo). $($m.Detalle)" })
+            $tarjetas.Add([pscustomobject]@{ Ico = (Glifo $tab[$k][0]); Etiqueta = (Tr $tab[$k][1]); Valor = $m.Tamano; Sub = (Tr $sub); Color = $col; Det = "$($m.Titulo). $($m.Detalle)" })
             [void]$lista.Remove($m)
         }
-        if ($tarjetas.Count) { $lstTablero.ItemsSource = $tarjetas.ToArray(); $script:ModTablero = $true }
+        if ($tarjetas.Count) { $lstTablero.ItemsSource = Convert-ListaIdioma $tarjetas.ToArray(); $script:ModTablero = $true }
     }
     $script:ModItems = $lista.ToArray()
     $lstMod.ItemsSource = $script:ModItems
@@ -1315,15 +1323,15 @@ function Show-ResultadoAnalisis { param($s)
     $conFiltro = ($script:ModActual -eq 'Desinstalar' -and "$($s.Fase)" -eq 'Elegir') -or ($script:ModActual -eq 'Recuperar' -and "$($s.Fase)" -eq 'Resultados')
     $bxModFiltro.Visibility = if ($conFiltro) { 'Visible' } else { 'Collapsed' }
     $spModTipo.Visibility = if ($script:ModActual -eq 'Desinstalar') { 'Visible' } else { 'Collapsed' }
-    $txtModFiltroPh.Text = if ($script:ModActual -eq 'Recuperar') { 'Buscar por nombre' } else { 'Buscar un programa' }
+    $txtModFiltroPh.Text = Tr $(if ($script:ModActual -eq 'Recuperar') { 'Buscar por nombre' } else { 'Buscar un programa' })
     if ($conFiltro) {
         # Texto de búsqueda sin acentos, calculado una sola vez por programa
         foreach ($it in $script:ModItems) { $it.Busca = (Get-SinAcentos "$($it.Titulo) $($it.Detalle)").ToLower() }
         $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; Update-FiltroOrden
     }
     $script:ModFase = "$($s.Fase)"
-    $txtModAnalizar.Text = if ($script:ModActual -eq 'Recuperar' -and $s.Fase -eq 'Resultados') { 'Buscar otra cosa' } elseif ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' }
-    $txtModAplicar.Text = 'Aplicar lo marcado'
+    $txtModAnalizar.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and $s.Fase -eq 'Resultados') { 'Buscar otra cosa' } elseif ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' })
+    $txtModAplicar.Text = Tr ('Aplicar lo marcado')
     Set-ModEstado 'lista'
     Update-Seleccion
     if ($script:ModActual -eq 'Limpiar') { Set-Badge 'Limpiar' $(if ($script:ModBytes -gt 0) { Format-Bytes $script:ModBytes } else { '' }) }
@@ -1410,8 +1418,8 @@ $TimerMod.Add_Tick({
     if ($sb.Length) { $txtModLog.AppendText($sb.ToString()); $txtModLog.ScrollToEnd() }
     Set-Barra $cModA $cModB ([math]::Min(99, 100 * $s.Paso / [math]::Max(1, $s.Total)))
     $seg = [int]((Get-Date) - $script:TrabajoMod.Inicio).TotalSeconds
-    $txtModPaso.Text = '{0} · paso {1} de {2}' -f $s.Estado, $s.Paso, $s.Total
-    $txtModTiempo.Text = if ($script:ModActual -eq 'Recuperar' -and $s.Paso -gt 0) { 'Lleva {0}:{1:00}. El motor Aurora está haciendo todo lo posible: puede tardar, y podés seguir usando la PC (sin guardar nada en ese disco).' -f [math]::Floor($seg / 60), ($seg % 60) } else { 'Lleva {0}:{1:00}. Podés seguir usando la PC: te avisamos cuando termine.' -f [math]::Floor($seg / 60), ($seg % 60) }
+    $txtModPaso.Text = Tr ('{0} · paso {1} de {2}' -f $s.Estado, $s.Paso, $s.Total)
+    $txtModTiempo.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and $s.Paso -gt 0) { 'Lleva {0}:{1:00}. El motor Aurora está haciendo todo lo posible: puede tardar, y podés seguir usando la PC (sin guardar nada en ese disco).' -f [math]::Floor($seg / 60), ($seg % 60) } else { 'Lleva {0}:{1:00}. Podés seguir usando la PC: te avisamos cuando termine.' -f [math]::Floor($seg / 60), ($seg % 60) })
     if ($s.Terminado) {
         $TimerMod.Stop()
         $afuera = ($pgModulo.Visibility -ne 'Visible')
@@ -1436,7 +1444,7 @@ function Stop-ModuloActual { param([string]$Origen = 'botón Cancelar')
     if (-not $script:TrabajoMod) { return }
     Write-McKayLog $script:ModActual "Se pidió cancelar ($Origen) en: $($script:SyncMod.Estado)"
     $btnModCancelar.IsEnabled = $false
-    $txtModPaso.Text = 'Cancelando...'
+    $txtModPaso.Text = Tr ('Cancelando...')
     $script:SyncMod.Cancelado = $true
     if ($script:SyncMod.DirElevado) { return }       # el ayudante con permisos ve el pedido y corta solo
     $idExt = [int]$script:SyncMod.PidExterno
@@ -1452,8 +1460,8 @@ $script:EnLote = $false
 $btnModTodos.Add_Click({ $script:EnLote = $true; foreach ($i in $script:ModItems) { if ($i.VerCheck -eq 'Visible') { $i.Marcado = $true } }; $script:EnLote = $false; Update-Seleccion })
 $btnModNinguno.Add_Click({ $script:EnLote = $true; foreach ($i in $script:ModItems) { $i.Marcado = $false }; $script:EnLote = $false; Update-Seleccion })
 $btnModLog.Add_Click({
-    if ($txtModLog.Visibility -eq 'Visible') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = 'Ver detalle técnico' }
-    else { $txtModLog.Visibility = 'Visible'; $txtModLogBtn.Text = 'Ocultar detalle técnico'; $txtModLog.ScrollToEnd() }
+    if ($txtModLog.Visibility -eq 'Visible') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = Tr ('Ver detalle técnico') }
+    else { $txtModLog.Visibility = 'Visible'; $txtModLogBtn.Text = Tr ('Ocultar detalle técnico'); $txtModLog.ScrollToEnd() }
 })
 # Recuperar archivos: elegir dónde guardar. Lo que se rescata del disco va SIEMPRE a otro disco.
 function Start-RecuperarMarcados { param([string[]]$Ids)
@@ -1612,7 +1620,7 @@ function Update-Busqueda {
     if (-not $res.Count) {
         $res = @([pscustomobject]@{ Clave = 'Asistente'; Titulo = '¿Qué le pasa a mi PC?'; Sub = 'No encontramos eso: contale el problema al asistente.'; Icono = (Glifo 'E897'); Texto = '' })
     }
-    $lstBuscar.ItemsSource = $res
+    $lstBuscar.ItemsSource = Convert-ListaIdioma $res
     $lstBuscar.SelectedIndex = 0
     $popBuscar.IsOpen = $true
 }
@@ -1651,8 +1659,8 @@ $btnCerrar.Add_Click({ $Win.Close() })
 $btnAcerca.Add_Click({ Show-Pagina 'Acerca' })
 $Win.Add_StateChanged({
     # Maximizada, Windows deja unos píxeles fuera de la pantalla: se compensan con un margen
-    if ($Win.WindowState -eq 'Maximized') { $raiz.Margin = New-Object System.Windows.Thickness(7); $txtMaxIco.Text = Glifo 'E923'; $btnMax.ToolTip = 'Restaurar' }
-    else { $raiz.Margin = New-Object System.Windows.Thickness(0); $txtMaxIco.Text = Glifo 'E922'; $btnMax.ToolTip = 'Maximizar' }
+    if ($Win.WindowState -eq 'Maximized') { $raiz.Margin = New-Object System.Windows.Thickness(7); $txtMaxIco.Text = Glifo 'E923'; $btnMax.ToolTip = Tr ('Restaurar') }
+    else { $raiz.Margin = New-Object System.Windows.Thickness(0); $txtMaxIco.Text = Glifo 'E922'; $btnMax.ToolTip = Tr ('Maximizar') }
 })
 $Win.Add_SizeChanged({
     $ok = $Win.ActualWidth -ge 1100
@@ -1678,12 +1686,12 @@ $btnCarpeta.Add_Click({ Start-Process explorer.exe (Join-Path $McKayDatos 'infor
 $btnCopiarIA.Add_Click({
     try {
         [System.Windows.Clipboard]::SetText([IO.File]::ReadAllText($script:UltimoTxt))
-        $btnCopiarIA.Content = 'Copiado: pegalo en Claude o ChatGPT'
+        $btnCopiarIA.Content = Tr ('Copiado: pegalo en Claude o ChatGPT')
     } catch { Show-Error "No se pudo copiar el informe: $($_.Exception.Message)" }
 })
 $btnDiagLog.Add_Click({
-    if ($txtLog.Visibility -eq 'Visible') { $txtLog.Visibility = 'Collapsed'; $txtDiagLogBtn.Text = 'Ver detalle técnico' }
-    else { $txtLog.Visibility = 'Visible'; $txtDiagLogBtn.Text = 'Ocultar detalle técnico'; $txtLog.ScrollToEnd() }
+    if ($txtLog.Visibility -eq 'Visible') { $txtLog.Visibility = 'Collapsed'; $txtDiagLogBtn.Text = Tr ('Ver detalle técnico') }
+    else { $txtLog.Visibility = 'Visible'; $txtDiagLogBtn.Text = Tr ('Ocultar detalle técnico'); $txtLog.ScrollToEnd() }
 })
 $btnManual.Add_Click({
     $ruta = Join-Path $AppDir 'modules\PruebasManuales.ps1'
@@ -1705,8 +1713,8 @@ $lstHist.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent,
 })
 
 # Acerca de
-$txtVersion.Text = "Versión $McKayVersion · Windows 10 y 11 · © 2026 PDC"
-$txtDatos.Text = "Los informes, el historial y el registro de acciones se guardan solo en esta PC, en $McKayDatos."
+$txtVersion.Text = Tr ("Versión $McKayVersion · Windows 10 y 11 · © 2026 PDC")
+$txtDatos.Text = Tr ("Los informes, el historial y el registro de acciones se guardan solo en esta PC, en $McKayDatos.")
 $btnDatos.Add_Click({ Start-Process explorer.exe $McKayDatos })
 $btnLogs.Add_Click({ Start-Process explorer.exe (Join-Path $McKayDatos 'logs') })
 $btnWeb.Add_Click({ Start-Process $McKayWeb })
@@ -1764,19 +1772,20 @@ function Show-Reporte { param([string]$Seccion = '', [string]$Extra = '')
     $script:RepSeccion = $Seccion; $script:RepExtra = $Extra
     $txtRepDesc.Text = ''; $txtRepCorreo.Text = ''
     $script:RepAdj.Clear(); Update-RepAdjuntos
-    $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = 'Ver todo lo que se envía'
+    $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = Tr ('Ver todo lo que se envía')
     $txtRepEstado.Visibility = 'Collapsed'
     $directo = [bool]$McKayBuzon
     $spRepDirecto.Visibility = if ($directo) { 'Visible' } else { 'Collapsed' }
-    $btnRepEnviar.Content = if ($directo) { 'Enviar' } else { 'Mandar por correo' }
-    $txtRepSub.Text = if ($directo) { 'Contá qué pasó y tocá Enviar: le llega directo a soporte de McKay System. Nada se manda solo.' } else { "Contá qué pasó. Se abre tu correo con el mensaje listo para mandar a $McKaySoporte, así que nada se envía solo." }
+    $btnRepEnviar.Content = Tr $(if ($directo) { 'Enviar' } else { 'Mandar por correo' })
+    $txtRepSub.Text = Tr $(if ($directo) { 'Contá qué pasó y tocá Enviar: le llega directo a soporte de McKay System. Nada se manda solo.' } else { "Contá qué pasó. Se abre tu correo con el mensaje listo para mandar a $McKaySoporte, así que nada se envía solo." })
     $btnRepEnviar.IsEnabled = $true; $btnRepAdjuntar.IsEnabled = $true; $btnRepCancelar.IsEnabled = $true
     $ovRep.Visibility = 'Visible'
     [void]$txtRepDesc.Focus()
 }
 function Get-ReporteActual { New-McKayReporte -Descripcion $txtRepDesc.Text -Seccion $script:RepSeccion -Extra $script:RepExtra }
 function Set-RepEstado { param([string]$Texto, [string]$Color)
-    $txtRepEstado.Text = $Texto; $txtRepEstado.Foreground = Pincel $Color; $txtRepEstado.Visibility = 'Visible'
+    $Texto = Tr $Texto
+    $txtRepEstado.Text = Tr ($Texto); $txtRepEstado.Foreground = Pincel $Color; $txtRepEstado.Visibility = 'Visible'
 }
 # La lista de adjuntos, cada uno con su botón para quitarlo
 function Update-RepAdjuntos {
@@ -1789,11 +1798,11 @@ function Update-RepAdjuntos {
         $ico.Style = $Win.FindResource('Ico'); $ico.Text = Glifo $(if ([IO.Path]::GetExtension($a) -in '.txt', '.log') { 'E8A5' } else { 'EB9F' }); $ico.FontSize = 14; $ico.Foreground = Pincel $Pal.MUTE; $ico.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0); $ico.VerticalAlignment = 'Center'
         $nom = New-Object System.Windows.Controls.TextBlock
         $tam = 0; try { $tam = (Get-Item -LiteralPath $a).Length } catch {}
-        $nom.Text = '{0} ({1})' -f [IO.Path]::GetFileName($a), $(if ($tam -ge 1MB) { '{0:N1} MB' -f ($tam / 1MB) } else { '{0:N0} KB' -f [math]::Max(1, $tam / 1KB) })
+        $nom.Text = Tr ('{0} ({1})' -f [IO.Path]::GetFileName($a), $(if ($tam -ge 1MB) { '{0:N1} MB' -f ($tam / 1MB) } else { '{0:N0} KB' -f [math]::Max(1, $tam / 1KB) }))
         $nom.FontSize = 12.5; $nom.TextTrimming = 'CharacterEllipsis'; $nom.VerticalAlignment = 'Center'
         [System.Windows.Controls.Grid]::SetColumn($nom, 1)
         $b = New-Object System.Windows.Controls.Button
-        $b.Style = $Win.FindResource('BtnLink'); $b.Content = 'Quitar'; $b.Tag = $a; $b.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
+        $b.Style = $Win.FindResource('BtnLink'); $b.Content = Tr ('Quitar'); $b.Tag = $a; $b.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
         $b.Add_Click({ param($s, $e) [void]$script:RepAdj.Remove("$($s.Tag)"); Update-RepAdjuntos })
         [System.Windows.Controls.Grid]::SetColumn($b, 2)
         [void]$g.Children.Add($ico); [void]$g.Children.Add($nom); [void]$g.Children.Add($b)
@@ -1804,10 +1813,10 @@ $btnReportar.Add_Click({ Show-Reporte })
 $btnModReportar.Add_Click({ Show-Reporte -Seccion "$($ModInfo[$script:ModActual].T)" -Extra "$($script:FinMostrado)" })
 $btnRepCancelar.Add_Click({ $ovRep.Visibility = 'Collapsed' })
 $btnRepVista.Add_Click({
-    if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = 'Ver todo lo que se envía' }
-    else { $txtRepVista.Text = Get-ReporteActual; $txtRepVista.Visibility = 'Visible'; $txtRepVistaBtn.Text = 'Ocultar'; $txtRepVista.ScrollToHome() }
+    if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = Tr ('Ver todo lo que se envía') }
+    else { $txtRepVista.Text = Tr (Get-ReporteActual); $txtRepVista.Visibility = 'Visible'; $txtRepVistaBtn.Text = Tr ('Ocultar'); $txtRepVista.ScrollToHome() }
 })
-$txtRepDesc.Add_TextChanged({ if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Text = Get-ReporteActual } })
+$txtRepDesc.Add_TextChanged({ if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Text = Tr (Get-ReporteActual) } })
 $btnRepCopiar.Add_Click({
     try { [System.Windows.Clipboard]::SetText((Get-ReporteActual)); Set-RepEstado "Copiado. Pegalo en un correo a $McKaySoporte." $Pal.OK }
     catch { Set-RepEstado 'No se pudo copiar. Probá de nuevo.' $Pal.WARN }
@@ -1937,8 +1946,8 @@ McKay System incluye partes basadas en el trabajo de otras personas. Sus licenci
 
 • Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
 "@ + $(if ($mit) { $sep + "LICENCIA MIT DE NTFSTOOL`r`n`r`n" + $mit } else { '' })
-    $txtLicTexto.Text = $t.Trim()
-    $txtLicVer.Text = "Versión $McKayVersion · © 2026 PDC · Licencia Orión 2.0 · Gratuito y hecho para ayudar"
+    $txtLicTexto.Text = Tr ($t.Trim())
+    $txtLicVer.Text = Tr ("Versión $McKayVersion · © 2026 PDC · Licencia Orión 2.0 · Gratuito y hecho para ayudar")
     $ovLic.Visibility = 'Visible'
     $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()
 }
@@ -1947,20 +1956,20 @@ $btnLicCerrar.Add_Click({ $ovLic.Visibility = 'Collapsed' })
 . (Join-Path $AppDir 'ui\Version.ps1')
 if ($McKayStore) {
     # Desde Microsoft Store: la Store actualiza sola; no se busca en GitHub ni se cambia de versión a mano
-    $txtAct.Text = 'Instalada desde Microsoft Store: las versiones nuevas llegan solas por la Store.'
+    $txtAct.Text = Tr ('Instalada desde Microsoft Store: las versiones nuevas llegan solas por la Store.')
     foreach ($b in $btnBuscarAct, $btnInstalarAct, $btnVolverVer) { $b.Visibility = 'Collapsed' }
 }
 
 $btnBuscarAct.Add_Click({
-    $txtAct.Text = 'Buscando una versión nueva...'
+    $txtAct.Text = Tr ('Buscando una versión nueva...')
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         $rem = Get-VersionPublicada
         if ([version]$rem -gt [version]$McKayVersion) {
-            $txtAct.Text = "Hay una versión nueva: $rem (tenés la $McKayVersion)."
+            $txtAct.Text = Tr ("Hay una versión nueva: $rem (tenés la $McKayVersion).")
             $btnInstalarAct.Visibility = 'Visible'
-        } else { $txtAct.Text = "Tenés la última versión ($McKayVersion)." }
-    } catch { $txtAct.Text = 'No se pudo buscar actualizaciones. ¿Hay conexión a internet?' }
+        } else { $txtAct.Text = Tr ("Tenés la última versión ($McKayVersion).") }
+    } catch { $txtAct.Text = Tr ('No se pudo buscar actualizaciones. ¿Hay conexión a internet?') }
 })
 # Vuelve a abrir la app con permisos de administrador. Si no se puede (dijeron que no en el aviso de
 # Windows, o Windows no deja hacerlo), la app sigue abierta y se explica por qué.
@@ -2038,9 +2047,9 @@ function Start-ChequeoVersion {
         $vNueva = $null; $vActual = $null
         if (-not [version]::TryParse($rem, [ref]$vNueva) -or -not [version]::TryParse($McKayVersion, [ref]$vActual)) { return }
         if ($vNueva -gt $vActual) {
-            $txtNuevaVer.Text = "Hay una versión nueva de McKay System: la $rem (tenés la $McKayVersion). Se instala en menos de un minuto y no se pierde nada."
+            $txtNuevaVer.Text = Tr ("Hay una versión nueva de McKay System: la $rem (tenés la $McKayVersion). Se instala en menos de un minuto y no se pierde nada.")
             $bxNuevaVer.Visibility = 'Visible'
-            $txtAct.Text = "Hay una versión nueva: $rem (tenés la $McKayVersion)."
+            $txtAct.Text = Tr ("Hay una versión nueva: $rem (tenés la $McKayVersion).")
             $btnInstalarAct.Visibility = 'Visible'
             Write-McKayLog 'App' "Versión nueva disponible: $rem"
         }
@@ -2111,14 +2120,14 @@ try {
     $cs = Get-CimInstance Win32_ComputerSystem
     # Tarjeta del equipo: el modelo (lo que la gente reconoce) y debajo Windows y la RAM
     $pcModelo = (("{0} {1}" -f $cs.Manufacturer, $cs.Model).Trim() -replace '(?i)^(System manufacturer|To be filled by O\.E\.M\.)\s*', '' -replace '(?i)\s+(Inc\.?|Corporation|Co\.,? Ltd\.?)(?=\s)', '' -replace '(?i)^(System Product Name|To be filled by O\.E\.M\.)$', '').Trim()
-    $txtPcNombre.Text = if ($pcModelo) { $pcModelo } else { 'Esta PC' }
+    $txtPcNombre.Text = Tr $(if ($pcModelo) { $pcModelo } else { 'Esta PC' })
     $pcOs = $null; try { $pcOs = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop } catch {}
     $pcWin = if ($pcOs) { ("$($pcOs.Caption)" -replace '(?i)^Microsoft\s+', '' -replace '(?i)\s+(Home|Pro|Education|Enterprise|Single Language|N|for Workstations|IoT|LTSC|S)\b.*$', '').Trim() } else { 'Windows' }
     $pcRam = [math]::Round([double]$cs.TotalPhysicalMemory / 1GB)
-    $txtPcModelo.Text = if ($pcRam -gt 0) { "$pcWin · $pcRam GB RAM" } else { $pcWin }
-    $btnEquipo.ToolTip = "Nombre de la PC: $env:COMPUTERNAME. Tocá para ver la ficha técnica."
+    $txtPcModelo.Text = Tr $(if ($pcRam -gt 0) { "$pcWin · $pcRam GB RAM" } else { $pcWin })
+    $btnEquipo.ToolTip = Tr ("Nombre de la PC: $env:COMPUTERNAME. Tocá para ver la ficha técnica.")
     if (@(Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue).Count) { $txtPcIco.Text = Glifo 'E7F8' }
-} catch { $txtPcNombre.Text = 'Esta PC'; $txtPcModelo.Text = "$env:COMPUTERNAME" }
+} catch { $txtPcNombre.Text = Tr ('Esta PC'); $txtPcModelo.Text = Tr ("$env:COMPUTERNAME") }
 # Nombre para el saludo: el que la persona eligió en Ajustes o, si no eligió, el de su cuenta de Windows.
 # Si la cuenta tiene un nombre genérico ("Usuario", "Admin", la marca de la PC...), saluda sin nombre.
 function Get-NombreWindows {
@@ -2150,10 +2159,10 @@ function Get-TextoSaludo { param([string]$Elegido)
 $hora = (Get-Date).Hour
 $script:Saludo = if ($hora -lt 6) { 'Buenas noches' } elseif ($hora -lt 13) { 'Buen día' } elseif ($hora -lt 20) { 'Buenas tardes' } else { 'Buenas noches' }
 $script:NombreWindows = Get-NombreWindows
-$txtSaludo.Text = Get-TextoSaludo "$((Get-AjustesApp).Nombre)"
+$txtSaludo.Text = Tr (Get-TextoSaludo "$((Get-AjustesApp).Nombre)")
 $txtSaludo.Add_MouseLeftButtonUp({ Show-Pagina 'Acerca'; [void]$txtAjNombre.Focus(); $txtAjNombre.SelectAll() })
 $fh = (Get-Date).ToString("dddd d 'de' MMMM", $Es)
-$txtFechaHoy.Text = $fh.Substring(0, 1).ToUpper() + $fh.Substring(1)
+$txtFechaHoy.Text = Tr ($fh.Substring(0, 1).ToUpper() + $fh.Substring(1))
 
 if (-not $McKayPortatil) { Remove-TareaVieja }
 Set-Splash 'Leyendo tu último diagnóstico...' 75
@@ -2163,7 +2172,7 @@ Update-Manual
 $aj = Get-AjustesApp
 switch ("$($aj.Abrir)") { 'Diag' { $navDiag.IsChecked = $true } 'Asistente' { $navAsistente.IsChecked = $true } default { $navInicio.IsChecked = $true } }
 # Ajustes: cargar y guardar solos
-$txtAjNombre.Text = "$($aj.Nombre)"
+$txtAjNombre.Text = Tr ("$($aj.Nombre)")
 $chkAjAvisos.IsChecked = [bool]$aj.Avisos
 switch ("$($aj.Abrir)") { 'Diag' { $rbAbrirDiag.IsChecked = $true } 'Asistente' { $rbAbrirAsis.IsChecked = $true } default { $rbAbrirInicio.IsChecked = $true } }
 function Save-AjustesDesdeVentana {
@@ -2172,8 +2181,8 @@ function Save-AjustesDesdeVentana {
     $a.Avisos = [bool]$chkAjAvisos.IsChecked
     $a.Abrir = if ($rbAbrirDiag.IsChecked) { 'Diag' } elseif ($rbAbrirAsis.IsChecked) { 'Asistente' } else { 'Inicio' }
     Save-AjustesApp $a
-    $txtSaludo.Text = Get-TextoSaludo $a.Nombre
-    $txtAjGuardado.Text = 'Guardado.'
+    $txtSaludo.Text = Tr (Get-TextoSaludo $a.Nombre)
+    $txtAjGuardado.Text = Tr ('Guardado.')
 }
 $txtAjNombre.Add_LostFocus({ Save-AjustesDesdeVentana })
 $txtAjNombre.Add_KeyDown({ param($s, $e) if ("$($e.Key)" -eq 'Return') { Save-AjustesDesdeVentana } })
@@ -2187,15 +2196,35 @@ function Set-TemaElegido { param([string]$Tema)
     $a | Add-Member -NotePropertyName Tema -NotePropertyValue $Tema -Force
     Save-AjustesApp $a
     Write-McKayLog 'App' "Colores: $Tema"
-    if ($Tema -eq $TemaActual) { $txtAjGuardado.Text = 'Guardado.'; return }
-    if ($script:TrabajoMod -or $script:Trabajo) { $txtAjGuardado.Text = 'Guardado. Los colores nuevos se ven la próxima vez que abras McKay System.'; return }
-    $txtAjGuardado.Text = 'Guardado. Los colores nuevos se ven al volver a abrir McKay System.'
+    if ($Tema -eq $TemaActual) { $txtAjGuardado.Text = Tr ('Guardado.'); return }
+    if ($script:TrabajoMod -or $script:Trabajo) { $txtAjGuardado.Text = Tr ('Guardado. Los colores nuevos se ven la próxima vez que abras McKay System.'); return }
+    $txtAjGuardado.Text = Tr ('Guardado. Los colores nuevos se ven al volver a abrir McKay System.')
     Show-Dialogo -Titulo "¿Reabrir con los colores $(@{ Claro = 'claros'; Oscuro = 'oscuros'; Daedalus = 'Daedalus' }[$Tema])?" -Texto 'McKay System se cierra y se vuelve a abrir en unos segundos.' -Si 'Reabrir ahora' -No 'Más tarde' -Icono 'E790' -AlAceptar {
         $script:CerrarYa = $true
         $null = Start-PSOculto (Join-Path $AppDir 'McKaySystem.ps1')
         $Win.Close()
     }
 }
+# Idioma: Automático (el de Windows), Español, English o Português. Se aplica al volver a abrir la app.
+switch ("$((Get-AjustesApp).Idioma)") { 'es' { $rbIdiEs.IsChecked = $true } 'en' { $rbIdiEn.IsChecked = $true } 'pt' { $rbIdiPt.IsChecked = $true } default { $rbIdiAuto.IsChecked = $true } }
+function Set-IdiomaElegido { param([string]$Idioma)
+    $a = Get-AjustesApp
+    if ("$($a.Idioma)" -eq $Idioma -or (-not "$($a.Idioma)" -and $Idioma -eq 'auto')) { return }
+    $a | Add-Member -NotePropertyName Idioma -NotePropertyValue $Idioma -Force
+    Save-AjustesApp $a
+    Write-McKayLog 'App' "Idioma: $Idioma"
+    $txtAjGuardado.Text = Tr ('Guardado. El idioma nuevo se ve al volver a abrir McKay System.')
+    if ($script:TrabajoMod -or $script:Trabajo) { return }
+    Show-Dialogo -Titulo '¿Reabrir McKay System en el idioma elegido?' -Texto 'McKay System se cierra y se vuelve a abrir en unos segundos.' -Si 'Reabrir ahora' -No 'Más tarde' -Icono 'E774' -AlAceptar {
+        $script:CerrarYa = $true
+        $null = Start-PSOculto (Join-Path $AppDir 'McKaySystem.ps1')
+        $Win.Close()
+    }
+}
+$rbIdiAuto.Add_Click({ Set-IdiomaElegido 'auto' })
+$rbIdiEs.Add_Click({ Set-IdiomaElegido 'es' })
+$rbIdiEn.Add_Click({ Set-IdiomaElegido 'en' })
+$rbIdiPt.Add_Click({ Set-IdiomaElegido 'pt' })
 $rbTemaClaro.Add_Click({ Set-TemaElegido 'Claro' })
 $rbTemaOscuro.Add_Click({ Set-TemaElegido 'Oscuro' })
 $rbTemaDaedalus.Add_Click({ Set-TemaElegido 'Daedalus' })

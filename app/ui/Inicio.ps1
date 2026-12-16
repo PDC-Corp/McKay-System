@@ -167,7 +167,7 @@ function Update-TopProc {
     $orden = $script:VivoOrden
     $top = @($todos | Sort-Object $orden -Descending | Select-Object -First 5)
     $ramT = if ($V.RamTotal -gt 0) { $V.RamTotal } else { 8GB }
-    $lstTopProc.ItemsSource = @($top | ForEach-Object {
+    $lstTopProc.ItemsSource = Convert-ListaIdioma @($top | ForEach-Object {
         [pscustomobject]@{
             Nombre = "$($_.Nombre)"; Cant = $(if ($_.N -gt 1) { "($($_.N))" } else { '' })
             TCpu = [string]::Format($McKayEs, '{0:N0} %', $_.Cpu); FCpu = Get-CalorVivo ($_.Cpu / 40)
@@ -179,7 +179,7 @@ function Update-TopProc {
     foreach ($k in 'Cpu', 'Ram', 'Disco') {
         $btn = Get-Variable -Name "btnVivoOrd$k" -ValueOnly
         $nom = @{ Cpu = 'Procesador'; Ram = 'Memoria'; Disco = 'Disco' }[$k]
-        $btn.Content = if ($k -eq $orden) { "$nom ▾" } else { $nom }
+        $btn.Content = Tr $(if ($k -eq $orden) { "$nom ▾" } else { $nom })
         $btn.FontWeight = if ($k -eq $orden) { 'SemiBold' } else { 'Normal' }
     }
 }
@@ -190,7 +190,7 @@ function Update-Vivo {
     $V = $script:Vivo
     $V.Activo = ($pgInicio.Visibility -eq 'Visible' -and $Win.WindowState -ne 'Minimized')
     if (-not $V.Activo) { return }
-    if ($V.Cpu -ge 0) { $txtVivoCpu.Text = "$($V.Cpu) %"; $txtVivoCpuSub.Text = 'último minuto'; Set-GraficoVivo 'Cpu' $V.Cpu }
+    if ($V.Cpu -ge 0) { $txtVivoCpu.Text = Tr ("$($V.Cpu) %"); $txtVivoCpuSub.Text = Tr ('último minuto'); Set-GraficoVivo 'Cpu' $V.Cpu }
     if ($V.RamTotal -gt 0) {
         $pRam = 100 * $V.RamUsada / $V.RamTotal
         $txtVivoRam.Text = [string]::Format($McKayEs, '{0:N1} de {1:N0} GB', $V.RamUsada / 1GB, $V.RamTotal / 1GB)
@@ -198,15 +198,15 @@ function Update-Vivo {
         Set-GraficoVivo 'Ram' $pRam
     }
     if ($V.Dsk -ge 0) {
-        $txtVivoDsk.Text = "$($V.Dsk) %"
-        $txtVivoDskSub.Text = if ($V.DskBytes -ge 1MB) { [string]::Format($McKayEs, '{0:N1} MB/s', $V.DskBytes / 1MB) } else { 'tranquilo' }
+        $txtVivoDsk.Text = Tr ("$($V.Dsk) %")
+        $txtVivoDskSub.Text = Tr $(if ($V.DskBytes -ge 1MB) { [string]::Format($McKayEs, '{0:N1} MB/s', $V.DskBytes / 1MB) } else { 'tranquilo' })
         Set-GraficoVivo 'Dsk' $V.Dsk
     }
-    $txtVivoRed.Text = "↓ $(Format-Velocidad $V.Baja)"; $txtVivoRedSub.Text = "↑ $(Format-Velocidad $V.Sube)"
+    $txtVivoRed.Text = Tr ("↓ $(Format-Velocidad $V.Baja)"); $txtVivoRedSub.Text = Tr ("↑ $(Format-Velocidad $V.Sube)")
     if ($V.Arranque) {
         $up = (Get-Date) - [datetime]$V.Arranque
-        $txtVivoUp.Text = if ($up.TotalDays -ge 1) { Plural ([math]::Floor($up.TotalDays)) 'día' 'días' } elseif ($up.TotalHours -ge 1) { Plural ([math]::Floor($up.TotalHours)) 'hora' 'horas' } else { "$([math]::Max(1, [math]::Floor($up.TotalMinutes))) min" }
-        $txtVivoUpSub.Text = if ($up.TotalDays -ge 7) { 'conviene reiniciar' } else { 'desde el último reinicio' }
+        $txtVivoUp.Text = Tr $(if ($up.TotalDays -ge 1) { Plural ([math]::Floor($up.TotalDays)) 'día' 'días' } elseif ($up.TotalHours -ge 1) { Plural ([math]::Floor($up.TotalHours)) 'hora' 'horas' } else { "$([math]::Max(1, [math]::Floor($up.TotalMinutes))) min" })
+        $txtVivoUpSub.Text = Tr $(if ($up.TotalDays -ge 7) { 'conviene reiniciar' } else { 'desde el último reinicio' })
         $txtVivoUpSub.Foreground = Pincel $(if ($up.TotalDays -ge 7) { $Pal.WARN } else { $Pal.MUTE })
         $script:DiasEncendida = $up.TotalDays
     }
@@ -216,8 +216,8 @@ function Update-Vivo {
         else {
             $ccVivoBat.Visibility = 'Visible'
             $pct = [int][math]::Round($pw.BatteryLifePercent * 100)
-            $txtVivoBat.Text = "$pct %"
-            $txtVivoBatSub.Text = if ("$($pw.PowerLineStatus)" -eq 'Online') { if ($pct -ge 99) { 'enchufada, completa' } else { 'cargando' } }
+            $txtVivoBat.Text = Tr ("$pct %")
+            $txtVivoBatSub.Text = Tr $(if ("$($pw.PowerLineStatus)" -eq 'Online') { if ($pct -ge 99) { 'enchufada, completa' } else { 'cargando' } })
                 elseif ($pw.BatteryLifeRemaining -gt 0) { $m = [int]($pw.BatteryLifeRemaining / 60); "quedan ~$(if ($m -ge 60) { "$([math]::Floor($m / 60)) h $($m % 60) min" } else { "$m min" })" }
                 else { 'a batería' }
         }
@@ -238,7 +238,7 @@ function Update-Proteccion {
     else { Fila 'No se pudo ver el estado del antivirus' '' 'info' }
     if ($null -ne $p.Firewall) { if ($p.Firewall) { Fila 'Firewall activado' '' 'ok' } else { Fila 'El firewall está apagado en alguna red' '' 'mal'; $mal = $true } }
     if ($p.Reinicio) { Fila 'Windows necesita reiniciar' 'Para terminar de instalar actualizaciones.' 'rev' } else { Fila 'Sin reinicios pendientes' '' 'ok' }
-    $lstProteccion.ItemsSource = $filas.ToArray()
+    $lstProteccion.ItemsSource = Convert-ListaIdioma $filas.ToArray()
     $btnProteccion.Visibility = if ($mal) { 'Visible' } else { 'Collapsed' }
 }
 function Update-DiscoSalud {
@@ -250,7 +250,7 @@ function Update-DiscoSalud {
     $partes += "$tipo$(if ($salud) { ", $salud" })"
     if ($null -ne $d.Desgaste -and $d.Tipo -eq 'SSD' -or $d.Bus -eq 'NVMe') { if ($null -ne $d.Desgaste) { $partes += "desgaste $($d.Desgaste) %" } }
     if ($d.Temp -gt 0) { $partes += "$($d.Temp) °C" }
-    $txtDiscoSalud.Text = $partes -join ' · '
+    $txtDiscoSalud.Text = Tr ($partes -join ' · ')
     $txtDiscoSalud.Foreground = Pincel $(if ($d.Salud -eq 'Unhealthy') { $Pal.BAD } elseif ($d.Salud -eq 'Warning' -or $d.Desgaste -ge 80) { $Pal.WARN } else { $Pal.MUTE })
     $txtDiscoSalud.Visibility = 'Visible'
 }
@@ -296,7 +296,7 @@ function Update-Cambios { param($Hist)
         foreach ($x in @($pa | Where-Object { $_ -notin $pb } | Select-Object -First 2)) { $filas.Add([pscustomobject]@{ Texto = "Se arregló: $x"; Sub = ''; SubVis = 'Collapsed'; Valor = '✓'; Color = (Pincel $Pal.OK); ColorValor = (Pincel $Pal.OK) }) }
         foreach ($x in @($pb | Where-Object { $_ -notin $pa } | Select-Object -First 2)) { $filas.Add([pscustomobject]@{ Texto = "Nuevo: $x"; Sub = ''; SubVis = 'Collapsed'; Valor = 'revisar'; Color = (Pincel $Pal.WARN); ColorValor = (Pincel $Pal.WARN) }) }
     }
-    $lstCambios.ItemsSource = @($filas | Select-Object -First 5)
+    $lstCambios.ItemsSource = Convert-ListaIdioma @($filas | Select-Object -First 5)
     $txtCambiosTit.Visibility = if ($filas.Count) { 'Visible' } else { 'Collapsed' }
 }
 # Una sola sugerencia, la más útil para hacer ahora
@@ -339,7 +339,7 @@ function Update-Sugerencia {
     $tinta = switch ($sug[0]) { 'mal' { $Pal.BAD } 'rev' { $Pal.WARN } 'ok' { $Pal.OK } default { $Tonos.Azul[0] } }
     $fondo = switch ($sug[0]) { 'mal' { $Pal.BADT } 'rev' { $Pal.WARNT } 'ok' { $Pal.OKT } default { $Tonos.Azul[1] } }
     $bxSugerencia.BorderBrush = Pincel $tinta; $bdSugIco.Background = Pincel $fondo; $txtSugIco.Foreground = Pincel $tinta
-    $txtSugIco.Text = Glifo $sug[1]; $txtSugTit.Text = $sug[2]; $txtSugSub.Text = $sug[3]
+    $txtSugIco.Text = Glifo $sug[1]; $txtSugTit.Text = Tr ($sug[2]); $txtSugSub.Text = Tr ($sug[3])
     $btnSugerencia.Content = $sug[4]; $btnSugerencia.Tag = $sug[5]
     # Con diagnóstico va en la columna derecha, debajo de "Tu último mantenimiento";
     # sin diagnóstico, abajo a la derecha de la página

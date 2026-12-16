@@ -171,3 +171,6 @@ function Get-ContextoRecuperar {
     foreach ($k in $cu.Keys) { foreach ($r in @($cu[$k][1])) { if ($r) { $l += "ctx:carpeta:$($k):$r" } } }
     $l
 }
+
+# Idioma de la app (traducción de los textos al mostrarse y formato de los números)
+. (Join-Path $PSScriptRoot 'Idioma.ps1')

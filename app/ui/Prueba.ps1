@@ -231,7 +231,7 @@ Probar 'Saludo' {
 }
 Probar 'Fin con error y reporte' { Show-Pagina 'Limpiar'; Set-ModFin 'error' 'Algo salió mal' 'Detalle: prueba'; if ($btnModReportar.Visibility -ne 'Visible') { throw [System.Management.Automation.MethodException]::new('No aparece Reportar un problema') }; Set-ModEstado 'inicio' }
 # Captura de la pantalla de carga
-if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Daedalus') {
+if ($env:MCKAY_CAPTURA -and $TemaActual -eq 'Daedalus' -and $McKayIdioma -eq 'es') {
     Probar 'Captura de la pantalla de carga' {
         $sw = New-SplashVentana
         $sp = $sw.Content; $sp.Measure((New-Object System.Windows.Size(600, 360))); $sp.Arrange((New-Object System.Windows.Rect(0, 0, 600, 360))); $sp.UpdateLayout()
@@ -299,7 +299,7 @@ if ($env:MCKAY_CAPTURA) {
         $enc = New-Object System.Windows.Media.Imaging.PngBitmapEncoder
         $enc.Frames.Add([System.Windows.Media.Imaging.BitmapFrame]::Create($bmp))
         if (-not (Test-Path $env:MCKAY_CAPTURA)) { New-Item -ItemType Directory $env:MCKAY_CAPTURA -Force | Out-Null }
-        $fs = [IO.File]::Create((Join-Path $env:MCKAY_CAPTURA "$prefijo-$($TemaActual.ToLower())$($script:PagCaptura[1]).png"))
+        $fs = [IO.File]::Create((Join-Path $env:MCKAY_CAPTURA "$prefijo-$($TemaActual.ToLower())$($script:PagCaptura[1])$(if ($McKayIdioma -ne 'es') { '-' + $McKayIdioma }).png"))
         try { $enc.Save($fs) } finally { $fs.Close() }
     }
     }

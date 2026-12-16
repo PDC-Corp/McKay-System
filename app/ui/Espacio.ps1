@@ -27,11 +27,11 @@ function New-EspBarra { param($D)
     $fila.Margin = New-Object System.Windows.Thickness(0, 0, 0, 8)
     $cab = New-Object System.Windows.Controls.Grid
     $t1 = New-Object System.Windows.Controls.TextBlock
-    $t1.Text = if ($lleno) { "$($D.Nombre) · casi lleno" } else { "$($D.Nombre)" }
+    $t1.Text = Tr $(if ($lleno) { "$($D.Nombre) · casi lleno" } else { "$($D.Nombre)" })
     $t1.FontWeight = [System.Windows.FontWeights]::SemiBold; $t1.FontSize = 13.5
     $t1.Foreground = Pincel $(if ($lleno) { $Pal.BAD } else { $Pal.INK })
     $t2 = New-Object System.Windows.Controls.TextBlock
-    $t2.Text = if ($lib -gt 0) { "$(Format-Bytes $lib) libres de $(Format-Bytes ($tot + $lib))" } else { "$(Format-Bytes $tot) revisados" }
+    $t2.Text = Tr $(if ($lib -gt 0) { "$(Format-Bytes $lib) libres de $(Format-Bytes ($tot + $lib))" } else { "$(Format-Bytes $tot) revisados" })
     $t2.FontSize = 12; $t2.Foreground = Pincel $Pal.MUTE; $t2.HorizontalAlignment = 'Right'; $t2.VerticalAlignment = 'Center'
     [void]$cab.Children.Add($t1); [void]$cab.Children.Add($t2)
     $bd = New-Object System.Windows.Controls.Border
@@ -92,7 +92,7 @@ function Set-EspDisco { param([string]$Disco)
     # Tarjetas: totales de lo que se está viendo
     [double]$sob = 0; [double]$tu = 0; [double]$jue = 0; [double]$wn = 0
     foreach ($d in $ver) { $sob += [double]$d.sobra; $tu += [double]$d.tuyo; $jue += [double]$d.juegos; $wn += [double]$d.windows }
-    $txtEspSobra.Text = Format-Bytes $sob; $txtEspTuyo.Text = Format-Bytes $tu; $txtEspJuegos.Text = Format-Bytes $jue; $txtEspWindows.Text = Format-Bytes $wn
+    $txtEspSobra.Text = Tr (Format-Bytes $sob); $txtEspTuyo.Text = Tr (Format-Bytes $tu); $txtEspJuegos.Text = Tr (Format-Bytes $jue); $txtEspWindows.Text = Tr (Format-Bytes $wn)
     $primera = 'detalle'
     foreach ($t in 'sobra', 'tuyo', 'juegos') { if (@($script:ModItems | Where-Object { Test-EspTab $_ $t }).Count) { $primera = $t; break } }
     Set-EspTab $(if ($script:EspTab -and @($script:ModItems | Where-Object { Test-EspTab $_ $script:EspTab }).Count) { $script:EspTab } else { $primera })
@@ -124,7 +124,7 @@ function Set-EspTab { param([string]$Tab)
         'juegos'  { 'Para no perder partidas guardadas, los juegos se desinstalan desde su launcher (Steam, Epic, Xbox...).' }
         default   { 'Lo que Windows necesita y el detalle completo: qué tipo de archivos ocupan más, carpetas principales y archivos más grandes.' }
     }
-    if (-not @($script:ModItems | Where-Object { Test-EspTab $_ $Tab }).Count) { $txtEspTab.Text = 'No hay nada en esta parte.' }
+    if (-not @($script:ModItems | Where-Object { Test-EspTab $_ $Tab }).Count) { $txtEspTab.Text = Tr ('No hay nada en esta parte.') }
 }
 foreach ($b in $btnEspSobra, $btnEspTuyo, $btnEspJuegos, $btnEspWindows) { $b.Add_Click({ Set-EspTab "$($this.Tag)" }) }
 

@@ -1488,6 +1488,16 @@
                   </Grid>
                   <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Idioma" VerticalAlignment="Center"/>
+                    <WrapPanel Grid.Column="1" Orientation="Horizontal">
+                      <RadioButton x:Name="rbIdiAuto" GroupName="idioma" Margin="0,0,16,0" Content="Automático (el de Windows)"/>
+                      <RadioButton x:Name="rbIdiEs" GroupName="idioma" Margin="0,0,16,0" Content="Español"/>
+                      <RadioButton x:Name="rbIdiEn" GroupName="idioma" Margin="0,0,16,0" Content="English"/>
+                      <RadioButton x:Name="rbIdiPt" GroupName="idioma" Content="Português (Brasil)"/>
+                    </WrapPanel>
+                  </Grid>
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="200"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <TextBlock Text="Avisos de Windows" VerticalAlignment="Center"/>
                     <CheckBox x:Name="chkAjAvisos" Grid.Column="1" Content="Avisarme cuando termina una tarea larga"/>
                   </Grid>

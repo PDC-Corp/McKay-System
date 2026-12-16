@@ -16,7 +16,7 @@ try {
         $script:VerAnterior = "$(Get-Content (Join-Path $script:DirAnterior 'version.txt') -Raw -ErrorAction Stop)".Trim()
     }
 } catch {}
-if ($script:VerAnterior -and $script:VerAnterior -ne $McKayVersion) { $btnVolverVer.Content = "Volver a la $($script:VerAnterior)"; $btnVolverVer.Visibility = 'Visible' }
+if ($script:VerAnterior -and $script:VerAnterior -ne $McKayVersion) { $btnVolverVer.Content = Tr ("Volver a la $($script:VerAnterior)"); $btnVolverVer.Visibility = 'Visible' }
 $btnVolverVer.Add_Click({
     Show-Dialogo -Titulo "¿Volver a la versión $($script:VerAnterior)?" -Texto 'McKay System se cierra, cambia a la versión anterior y se vuelve a abrir. Tus informes, historial y respaldos no se tocan. Después podés volver a actualizar cuando quieras.' -Si 'Volver' -No 'Cancelar' -Icono 'E7A7' -Tono 'Ambar' -AlAceptar {
         $scr = Join-Path $env:TEMP 'McKay-volver.ps1'

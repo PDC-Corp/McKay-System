@@ -46,6 +46,21 @@ foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
 }
 $env:MCKAY_TEMA = $null
 
+Write-Host '== 3b. Interfaz en otros idiomas (y textos que todavía no tienen traducción)'
+foreach ($idi in 'en', 'pt') {
+    $env:MCKAY_IDIOMA = $idi; $env:MCKAY_TEMA = 'Daedalus'
+    $env:MCKAY_TEXTOS_FALTAN = Join-Path $env:TEMP "faltan-$idi.txt"
+    Remove-Item $env:MCKAY_TEXTOS_FALTAN -ErrorAction SilentlyContinue
+    $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
+    $null = $p.Handle
+    if (-not $p.WaitForExit(180000)) { try { $p.Kill() } catch {}; Write-Host "::error::La interfaz en '$idi' no terminó en 3 minutos."; $fallas++ }
+    elseif ($p.ExitCode -ne 0) { Write-Host "::error::La prueba de la interfaz en '$idi' falló (código $($p.ExitCode))."; $fallas++ }
+    $faltan = @(if (Test-Path $env:MCKAY_TEXTOS_FALTAN) { Get-Content $env:MCKAY_TEXTOS_FALTAN -Encoding UTF8 | Where-Object { $_ } | Sort-Object -Unique })
+    Write-Host "   $idi`: $($faltan.Count) textos sin traducir"
+    foreach ($x in $faltan) { Write-Host "FALTA($idi): $x" }
+}
+$env:MCKAY_IDIOMA = $null; $env:MCKAY_TEXTOS_FALTAN = $null; $env:MCKAY_TEMA = $null
+
 Write-Host '== 4. Módulos (Analizar)'
 $perfil = $env:USERPROFILE
 $casos = @(
