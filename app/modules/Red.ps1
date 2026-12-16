@@ -94,7 +94,7 @@ function Test-Velocidad {
 
 # Tiempo típico (mediana) que tarda un DNS en responder nombres que no tiene guardados
 function Test-Dns { param([string]$Servidor)
-    $nombres = 'wikipedia.org', 'mercadolibre.com.ar', 'github.com', 'netflix.com', 'clarin.com', 'spotify.com', 'twitch.tv', 'reddit.com', 'microsoft.com', 'apple.com'
+    $nombres = 'wikipedia.org', 'mercadolibre.com.ar', 'youtube.com', 'netflix.com', 'clarin.com', 'spotify.com', 'twitch.tv', 'reddit.com', 'microsoft.com', 'apple.com'
     $ms = New-Object System.Collections.Generic.List[double]
     foreach ($n in $nombres) {
         $sw = [Diagnostics.Stopwatch]::StartNew()

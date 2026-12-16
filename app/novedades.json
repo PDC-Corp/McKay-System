@@ -1,5 +1,12 @@
 ﻿[
   {
+    "Version": "3.8.6",
+    "Fecha": "2026-12-16",
+    "Cambios": [
+      "Ajustes chicos en el informe del diagnóstico y en la prueba de internet."
+    ]
+  },
+  {
     "Version": "3.8.5",
     "Fecha": "2026-12-16",
     "Cambios": [
@@ -101,7 +108,7 @@
     "Fecha": "2026-12-14",
     "Cambios": [
       "Licencia más clara y corta.",
-      "Nueva dirección de la página: pdc-corp.github.io/McKay-System."
+      "La página de McKay System tiene una dirección nueva."
     ]
   },
   {
