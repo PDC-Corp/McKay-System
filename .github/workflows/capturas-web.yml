@@ -25,7 +25,7 @@ jobs:
             $null = $p.Handle
             if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {} }
           }
-          Get-ChildItem dist
+          foreach ($png in Get-ChildItem dist -Filter '*.png') { Write-Host ("CAPTURA64:$($png.BaseName):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))) }
       - uses: actions/upload-artifact@v4
         with:
           name: capturas

@@ -60,3 +60,16 @@ jobs:
           archivos=(dist/McKay-System.exe dist/McKay-System.exe.sha256 dist/McKay-System.zip dist/McKay-System.zip.sha256)
           for f in dist/colores-*.png dist/McKay-System-para-Store.msix; do [ -e "$f" ] && archivos+=("$f"); done
           gh release create "${{ steps.ver.outputs.tag }}" "${archivos[@]}" --target "${{ github.sha }}" --title "McKay System ${{ steps.ver.outputs.tag }}" --notes-file dist/notas.md
+      # La página ofrece el instalador desde su propia dirección (descargas/McKay-System.exe), no desde GitHub
+      - name: Instalador en la página
+        if: steps.ver.outputs.nueva == 'si'
+        shell: bash
+        run: |
+          mkdir -p descargas && cp dist/McKay-System.exe descargas/McKay-System.exe
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add descargas/McKay-System.exe
+          if ! git diff --cached --quiet; then
+            git commit -q -m "Instalador de la página: McKay System ${{ steps.ver.outputs.tag }}"
+            git pull -q --rebase origin main && git push -q origin HEAD:main
+          fi
