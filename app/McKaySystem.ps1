@@ -378,6 +378,21 @@ $Xaml = @'
 
     <!-- Tarjeta blanca con sombra suave (la sombra va aparte para que el texto quede nítido) -->
     <SolidColorBrush x:Key="ChkOn" Color="{{ACC}}"/>
+    <Style x:Key="CardAurora" TargetType="ContentControl">
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <Grid>
+              <Border CornerRadius="12" Background="{{AUR}}" Margin="1,0,1,0"/>
+              <Border CornerRadius="12" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" Margin="0,3,0,0" Padding="{TemplateBinding Padding}">
+                <ContentPresenter/>
+              </Border>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Card" TargetType="ContentControl">
       <Setter Property="Padding" Value="18"/>
       <Setter Property="Template">
@@ -1383,10 +1398,10 @@ $Xaml = @'
                     <TextBlock Style="{StaticResource Ico}" Text="&#xE72E;" FontSize="12" Foreground="{{MUTE}}" Margin="0,0,6,0"/>
                     <TextBlock x:Name="txtModSub" Style="{StaticResource Mute}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
-                  <Border x:Name="bxAurora" Background="{{AURT}}" BorderBrush="{{AURB}}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+                  <Border x:Name="bxAurora" Background="{{AURT}}" BorderBrush="{{AURB}}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="El motor Aurora hace todo lo que está a su alcance para encontrar y recuperar tus archivos.">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource Ico}" Text="&#xE945;" FontSize="12" Foreground="{{AUR}}" Margin="0,0,6,0"/>
-                      <TextBlock Text="Motor Aurora: hace todo lo que está a su alcance para encontrar y recuperar tus archivos." FontSize="12" Foreground="{{AUR}}" TextWrapping="Wrap"/>
+                      <TextBlock Text="Motor Aurora" FontSize="12" FontWeight="SemiBold" Foreground="{{AUR}}"/>
                     </StackPanel>
                   </Border>
                   <Border x:Name="bxModAdmin" Background="{{WARNT}}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
@@ -1448,7 +1463,6 @@ $Xaml = @'
 
                 <ContentControl x:Name="bxModResumen" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,13" Visibility="Collapsed">
                   <Grid>
-                    <Border x:Name="bdAurLinea" Height="3" VerticalAlignment="Top" Margin="-17,-12,-17,0" CornerRadius="11,11,0,0" Background="{{AUR}}" Visibility="Collapsed" IsHitTestVisible="False"/>
                     <StackPanel>
                       <TextBlock x:Name="txtModResLbl" Style="{StaticResource Mute}"/>
                       <TextBlock x:Name="txtModResNum" FontSize="28" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
@@ -1815,8 +1829,7 @@ $Xaml = @'
                             <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" TextWrapping="Wrap" Text="Los componentes de terceros y sus licencias están en «Ver licencias»."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
                     <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>
@@ -2767,7 +2780,7 @@ function Show-Modulo { param([string]$Clave)
         $txtModIniIco.Text = if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' }
         $bxAurora.Visibility = if ($Clave -eq 'Recuperar') { 'Visible' } else { 'Collapsed' }
         # Detalles cobre del motor Aurora (solo en Recuperar archivos): filo del resumen y casillas marcadas de la lista
-        $bdAurLinea.Visibility = $bxAurora.Visibility
+        $bxModResumen.Style = $Win.FindResource($(if ($Clave -eq 'Recuperar') { 'CardAurora' } else { 'Card' }))
         $lstMod.Resources['ChkOn'] = Pincel $(if ($Clave -eq 'Recuperar') { $Pal.AUR } else { $Pal.ACC })
         $txtDetNota.Text = if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' }
         $txtModAnalizar.Text = 'Analizar'
