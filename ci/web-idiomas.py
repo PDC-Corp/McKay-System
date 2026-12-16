@@ -419,6 +419,10 @@ def armar(nombre, lista, idioma):
         faltan.append('(selector de idioma)')
     for a, b in RUTAS:
         s = s.replace(a, b)
+    # Capturas de la app en el mismo idioma (capturas/<nombre>-en.webp, -pt.webp)
+    s = re.sub(r'(\.\./capturas/colores-[a-z-]+?)\.webp', lambda m: m.group(1) + '-' + idioma + '.webp', s)
+    s = s.replace('`../capturas/colores-${tema}${pag}.webp`', '`../capturas/colores-${tema}${pag}-' + idioma + '.webp`')
+    s = s.replace('i.src=`../capturas/colores-${t}${p}.webp`', 'i.src=`../capturas/colores-${t}${p}-' + idioma + '.webp`')
     for fila in COMUN:          # textos que no están en todas las páginas
         s = s.replace(fila[0], fila[col])
     # La privacidad en castellano trae un resumen en inglés al final: en la traducción sobra

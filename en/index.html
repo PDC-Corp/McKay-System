@@ -11,7 +11,7 @@
 <meta name="description" content="McKay System checks your Windows PC, tells you what's wrong in plain words and fixes it with your OK. Free, no ads, and every change can be undone.">
 <meta property="og:title" content="McKay System · A healthy, fast PC, no tech skills needed">
 <meta property="og:description" content="Diagnostics with a health score, cleanup, optimization and repair for Windows 10 and 11. Free and ad-free.">
-<meta property="og:image" content="../capturas/colores-daedalus.webp">
+<meta property="og:image" content="../capturas/colores-daedalus-en.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -240,7 +240,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       <button type="button" data-pag="-diagnostico" aria-pressed="false">Diagnostics</button>
       <button type="button" data-pag="-recuperar-resultados" aria-pressed="false">Recover files</button>
     </div>
-    <div class="frame"><img id="shot" src="../capturas/colores-daedalus.webp" width="1240" height="720" alt="McKay System home with the Daedalus color: health score, Right now and What to do first"></div>
+    <div class="frame"><img id="shot" src="../capturas/colores-daedalus-en.webp" width="1240" height="720" alt="McKay System home with the Daedalus color: health score, Right now and What to do first"></div>
   </div>
 </header>
 
@@ -282,7 +282,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
           <li><svg class="i"><use href="#i-check"/></svg>It only looks: it doesn't change anything</li>
         </ul>
       </div>
-      <div class="fi"><img src="../capturas/colores-daedalus-diagnostico.webp" width="1240" height="720" loading="lazy" alt="Diagnostics with a health score per area and the list of what it found"></div>
+      <div class="fi"><img src="../capturas/colores-daedalus-diagnostico-en.webp" width="1240" height="720" loading="lazy" alt="Diagnostics with a health score per area and the list of what it found"></div>
     </div>
 
     <div class="feat inv rv">
@@ -295,7 +295,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
           <li><svg class="i"><use href="#i-check"/></svg>Explains the most common error codes</li>
         </ul>
       </div>
-      <div class="fi"><img src="../capturas/colores-daedalus-asistente.webp" width="1240" height="720" loading="lazy" alt="What's wrong with my PC? screen with symptom cards to pick"></div>
+      <div class="fi"><img src="../capturas/colores-daedalus-asistente-en.webp" width="1240" height="720" loading="lazy" alt="What's wrong with my PC? screen with symptom cards to pick"></div>
     </div>
 
     <div class="feat rv">
@@ -308,7 +308,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
           <li><svg class="i"><use href="#i-check"/></svg>Everything goes into the History, with a button to undo it</li>
         </ul>
       </div>
-      <div class="fi"><img src="../capturas/colores-daedalus-limpiar.webp" width="1240" height="720" loading="lazy" alt="Clean showing how much can be freed and the list of what will be deleted, with checkboxes"></div>
+      <div class="fi"><img src="../capturas/colores-daedalus-limpiar-en.webp" width="1240" height="720" loading="lazy" alt="Clean showing how much can be freed and the list of what will be deleted, with checkboxes"></div>
     </div>
 
     <div class="feat inv rv" id="recuperar">
@@ -322,7 +322,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
           <li><svg class="i"><use href="#i-check"/></svg>It only reads the disk: what's recovered is saved on another disk or a USB drive</li>
         </ul>
       </div>
-      <div class="fi"><img src="../capturas/colores-daedalus-recuperar-resultados.webp" width="1240" height="720" loading="lazy" alt="Recover files showing the deleted files that can be recovered, with the Aurora engine"></div>
+      <div class="fi"><img src="../capturas/colores-daedalus-recuperar-resultados-en.webp" width="1240" height="720" loading="lazy" alt="Recover files showing the deleted files that can be recovered, with the Aurora engine"></div>
     </div>
   </div>
 </section>
@@ -415,10 +415,10 @@ const nomT={daedalus:"Daedalus",oscuro:"Dark",claro:"Light"},nomP={"":"Home","-d
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.tema!==undefined){tema=b.dataset.tema;document.querySelectorAll("[data-tema]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
   else{pag=b.dataset.pag;document.querySelectorAll("[data-pag]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
-  img.src=`../capturas/colores-${tema}${pag}.webp`;
+  img.src=`../capturas/colores-${tema}${pag}-en.webp`;
   img.alt=`McKay System ${nomP[pag]} with the ${nomT[tema]} color`;
 }));
-["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico","-recuperar-resultados"].forEach(p=>{const i=new Image();i.src=`../capturas/colores-${t}${p}.webp`}));
+["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico","-recuperar-resultados"].forEach(p=>{const i=new Image();i.src=`../capturas/colores-${t}${p}-en.webp`}));
 
 // Las secciones, como en el menú de la app
 const grps=[
