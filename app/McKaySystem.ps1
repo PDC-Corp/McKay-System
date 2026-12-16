@@ -2163,7 +2163,7 @@ $script:Saludo = if ($hora -lt 6) { 'Buenas noches' } elseif ($hora -lt 13) { 'B
 $script:NombreWindows = Get-NombreWindows
 $txtSaludo.Text = Tr (Get-TextoSaludo "$((Get-AjustesApp).Nombre)")
 $txtSaludo.Add_MouseLeftButtonUp({ Show-Pagina 'Acerca'; [void]$txtAjNombre.Focus(); $txtAjNombre.SelectAll() })
-$fh = (Get-Date).ToString("dddd d 'de' MMMM", $Es)
+$fh = switch ($McKayIdioma) { 'en' { (Get-Date).ToString('dddd, MMMM d', $McKayEs) } 'pt' { (Get-Date).ToString("dddd, d 'de' MMMM", $McKayEs) } default { (Get-Date).ToString("dddd d 'de' MMMM", $Es) } }
 $txtFechaHoy.Text = Tr ($fh.Substring(0, 1).ToUpper() + $fh.Substring(1))
 
 if (-not $McKayPortatil) { Remove-TareaVieja }

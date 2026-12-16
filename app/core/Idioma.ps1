@@ -79,7 +79,7 @@ function Tr { param([AllowNull()][AllowEmptyString()][string]$Texto)
             $r = $p.Fmt
             for ($i = 0; $i -lt 10; $i++) {
                 $g = $m.Groups["g$i"]
-                if ($g.Success) { $v = $g.Value; if ($script:TrTextos.ContainsKey($v)) { $v = $script:TrTextos[$v] }; $r = $r.Replace("{$i}", $v) }
+                if ($g.Success) { $v = $g.Value; if ($v -match '[A-Za-zÁÉÍÓÚáéíóúñÑ]{2}' -and $v.Length -lt $Texto.Length) { $v = Tr $v }; $r = $r.Replace("{$i}", $v) }
             }
             break
         }

@@ -174,11 +174,11 @@ Probar 'Guía de bienvenida' {
     $err = { param($m) throw [System.Management.Automation.MethodException]::new($m) }
     $clic = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
     Show-Bienvenida
-    if ($ovBienvenida.Visibility -ne 'Visible' -or $txtBvPaso.Text -ne "1 de $($Bienvenida.Count)" -or $btnBvAtras.Visibility -ne 'Collapsed') { & $err 'La guía no arranca en el primer paso' }
+    if ($ovBienvenida.Visibility -ne 'Visible' -or $txtBvPaso.Text -ne (Tr "1 de $($Bienvenida.Count)") -or $btnBvAtras.Visibility -ne 'Collapsed') { & $err 'La guía no arranca en el primer paso' }
     for ($i = 1; $i -lt $Bienvenida.Count; $i++) { & $clic $btnBvSig }
-    if ($btnBvSig.Content -ne 'Empezar' -or $spBvPuntos.Children.Count -ne $Bienvenida.Count) { & $err 'La guía no llega al último paso' }
+    if ($btnBvSig.Content -ne (Tr 'Empezar') -or $spBvPuntos.Children.Count -ne $Bienvenida.Count) { & $err 'La guía no llega al último paso' }
     & $clic $btnBvAtras
-    if ($txtBvPaso.Text -ne "$($Bienvenida.Count - 1) de $($Bienvenida.Count)") { & $err 'Atrás no vuelve un paso' }
+    if ($txtBvPaso.Text -ne (Tr "$($Bienvenida.Count - 1) de $($Bienvenida.Count)")) { & $err 'Atrás no vuelve un paso' }
     $ovBienvenida.Visibility = 'Collapsed'
 }
 Probar 'Aceptar la licencia' {
