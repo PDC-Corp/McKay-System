@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suporte · McKay System</title>
+<link rel="alternate" hreflang="es" href=".././soporte.html">
+<link rel="alternate" hreflang="en" href="../en/soporte.html">
+<link rel="alternate" hreflang="pt-BR" href="../pt/soporte.html">
+<link rel="icon" type="image/png" href="../favicon.png">
+<meta name="description" content="Suporte do McKay System: escreva para nós ou mande um relato de problema, com capturas se quiser.">
+<style>
+:root{color-scheme:dark;--bg:#14181c;--srf:#1f252b;--sur:#191e23;--ink:#e6eaee;--mute:#9ca6b0;--line:#38424c;--acc:#4a9be8;--acch:#66adf0;--ok:#3cc48e;--warn:#e5a84a;--bad:#f2756a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:48px 20px 72px}
+a{color:var(--acch)}
+h1{font:600 clamp(30px,4vw,40px)/1.15 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:0 0 6px}
+h2{font:600 21px/1.3 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;margin:36px 0 8px}
+p,li{color:#cfd5db}
+.meta{color:var(--mute);font-size:14px}
+.box{background:var(--srf);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:22px}
+.correo{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.correo b{font-size:18px;word-break:break-all}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--sur);color:var(--ink);border-radius:8px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:#46505b;background:#262d35}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--acch)}
+.btn:disabled{opacity:.55;cursor:default}
+label{display:block;font-weight:600;font-size:15px;margin-top:18px}
+.ayuda{color:var(--mute);font-size:13.5px;margin:4px 0 0}
+textarea,input[type=email]{width:100%;margin-top:6px;background:var(--sur);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;font-size:15px}
+textarea{min-height:130px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#adjs{list-style:none;padding:0;margin:8px 0 0}
+#adjs li{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0;border-top:1px solid var(--line)}
+#adjs button{background:none;border:0;color:var(--acch);cursor:pointer;font:inherit;font-size:14px}
+.acts{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+#estado{margin-top:14px;font-size:15px}
+#estado.ok{color:var(--ok)}#estado.warn{color:var(--warn)}#estado.bad{color:var(--bad)}
+ul.pasos{padding-left:20px}
+.idi{font-size:14px;color:#9ca6b0;white-space:nowrap}.idi a{color:#c9d6ea;text-decoration:none}.idi a:hover{color:#fff}.idi b{color:#fff;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<p class="meta" style="display:flex;justify-content:space-between;gap:12px"><a href="./">← McKay System</a><span class="idi"><a href="../" hreflang="es" lang="es">ES</a> · <a href="../en/" hreflang="en" lang="en">EN</a> · <b>PT</b></span></p>
+<h1>Suporte</h1>
+<p>Algo não funcionou bem ou você tem uma dúvida? Escreva para nós. Respondemos o quanto antes (nossa equipe fala espanhol; você pode escrever em português).</p>
+
+<div class="box">
+  <div class="correo">
+    <span>E-mail de suporte:</span>
+    <b>mckaysystem.soporte@gmail.com</b>
+    <button class="btn" type="button" id="copiar">Copiar</button>
+    <a class="btn" href="mailto:mckaysystem.soporte@gmail.com?subject=D%C3%BAvida%20sobre%20McKay%20System">Escrever um e-mail</a>
+  </div>
+</div>
+
+<section id="formulario" hidden>
+<h2>Mande uma mensagem daqui</h2>
+<p>Não precisa abrir seu e-mail. Conte o que aconteceu e, se quiser, adicione uma captura de tela.</p>
+<form id="f" class="box" novalidate>
+  <label for="desc" style="margin-top:0">O que aconteceu? Como podemos ajudar?</label>
+  <textarea id="desc" maxlength="5000" required placeholder="Por exemplo: «No Otimizar aparece “Algo deu errado” assim que toco em Analisar»."></textarea>
+  <label for="correo">Seu e-mail (opcional)</label>
+  <input type="email" id="correo" maxlength="200" autocomplete="email" placeholder="nome@exemplo.com">
+  <p class="ayuda">Só se quiser que respondamos. Se deixar vazio, a mensagem chega igual.</p>
+  <div class="trampa" aria-hidden="true"><label for="sitio">Não preencher</label><input type="text" id="sitio" tabindex="-1" autocomplete="off"></div>
+  <label>Capturas ou arquivos (opcional)</label>
+  <p class="ayuda">Imagens PNG ou JPG e arquivos de texto (.txt ou .log). Até 3, de 4 MB cada.</p>
+  <input type="file" id="archivo" accept=".png,.jpg,.jpeg,.txt,.log,image/png,image/jpeg,text/plain" multiple hidden>
+  <button class="btn" type="button" id="adjuntar" style="margin-top:8px">Anexar captura ou arquivo</button>
+  <ul id="adjs"></ul>
+  <div class="acts">
+    <button class="btn pri" type="submit" id="enviar">Enviar</button>
+    <span class="meta">É enviado só quando você toca em Enviar.</span>
+  </div>
+  <div id="estado" role="status" aria-live="polite"></div>
+</form>
+</section>
+
+<h2>Antes de escrever</h2>
+<ul class="pasos">
+  <li><b>Pelo app você também pode relatar um problema:</b> quando algo dá errado aparece o botão «Relatar um problema», e ele também está em «Sobre». Assim chega com a versão do app e do Windows, o que ajuda a encontrar o erro.</li>
+  <li><b>Se algo precisa de permissões de administrador e o app não consegue pedir:</b> feche-o, procure no menu Iniciar, clique com o botão direito e escolha «Executar como administrador» (pode estar dentro de «Mais»).</li>
+  <li><b>Apagou um arquivo sem querer?</b> Use o quanto antes «Recuperar arquivos» (em Ferramentas) e evite salvar coisas novas nesse disco até procurar: assim há mais chances de trazê-lo de volta.</li>
+  <li><b>Para ter a última versão:</b> a da Microsoft Store se atualiza sozinha pela Store. A baixada pelo site avisa quando há uma nova. As duas estão na <a href="./#descargar">página de downloads</a>.</li>
+</ul>
+
+<p class="meta" style="margin-top:40px">O que você mandar é usado só para te responder e consertar o problema. Mais detalhes na <a href="privacidad.html">política de privacidade</a>.<br>McKay System · © 2026 PDC. Todos os direitos reservados · <a href="licencia.html">Licença Orión 2.0</a>.<br>Windows e Microsoft Store são marcas da Microsoft. O McKay System não é afiliado à Microsoft.</p>
+</main>
+<script>
+// Buzón de reportes (script de Google de la cuenta de soporte). Vacío = solo se muestra el correo.
+const BUZON = "https://script.google.com/macros/s/AKfycby6oHfjsIAxebBtuvMxvPlgCHw0KLwJ55vP7W_1LCFhm3cSTgKgXNtIHK_gb4OxtTsG/exec";
+const CORREO = "mckaysystem.soporte@gmail.com";
+const TIPOS = ["png", "jpg", "jpeg", "txt", "log"], MAX = 3, MAX_BYTES = 4 * 1024 * 1024, MAX_TOTAL = 8 * 1024 * 1024;
+const $ = id => document.getElementById(id);
+let adjuntos = [];
+
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText(CORREO); $("copiar").textContent = "Copiado!"; }
+  catch { $("copiar").textContent = "Não foi possível copiar"; }
+  setTimeout(() => $("copiar").textContent = "Copiar", 2000);
+};
+
+function estado(t, c) { const e = $("estado"); e.textContent = t; e.className = c || ""; }
+function tam(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+
+// El contenido tiene que ser lo que dice el nombre: imagen de verdad, o texto sin bytes de programa
+async function valido(f) {
+  const ext = (f.name.split(".").pop() || "").toLowerCase();
+  if (!TIPOS.includes(ext)) return "só dá para anexar imagens PNG ou JPG e arquivos .txt ou .log.";
+  if (!f.size) return "está vazio.";
+  if (f.size > MAX_BYTES) return "é muito grande (o máximo é 4 MB).";
+  const b = new Uint8Array(await f.slice(0, 65536).arrayBuffer());
+  if (ext === "png" && !(b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47)) return "não é uma imagem PNG de verdade.";
+  if ((ext === "jpg" || ext === "jpeg") && !(b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF)) return "não é uma imagem JPG de verdade.";
+  if (ext === "txt" || ext === "log") {
+    const uni = (b[0] === 0xFF && b[1] === 0xFE) || (b[0] === 0xFE && b[1] === 0xFF);
+    if ((b[0] === 0x4D && b[1] === 0x5A) || (!uni && b.includes(0))) return "não parece um arquivo de texto.";
+  }
+  return "";
+}
+
+function dibujar() {
+  const ul = $("adjs"); ul.innerHTML = "";
+  adjuntos.forEach((f, i) => {
+    const li = document.createElement("li");
+    const s = document.createElement("span"); s.textContent = `${f.name} (${tam(f.size)})`;
+    const q = document.createElement("button"); q.type = "button"; q.textContent = "Remover";
+    q.onclick = () => { adjuntos.splice(i, 1); dibujar(); };
+    li.append(s, q); ul.append(li);
+  });
+}
+
+$("adjuntar").onclick = () => $("archivo").click();
+$("archivo").onchange = async e => {
+  const avisos = [];
+  for (const f of e.target.files) {
+    if (adjuntos.length >= MAX) { avisos.push(`Foram adicionados os primeiros ${MAX}: é o máximo.`); break; }
+    const m = await valido(f);
+    if (m) { avisos.push(`«${f.name}»: ${m}`); continue; }
+    if (adjuntos.reduce((a, x) => a + x.size, 0) + f.size > MAX_TOTAL) { avisos.push(`«${f.name}»: juntos não podem passar de 8 MB.`); continue; }
+    adjuntos.push(f);
+  }
+  e.target.value = ""; dibujar();
+  estado(avisos.join(" "), avisos.length ? "warn" : "");
+};
+
+function base64(f) {
+  return new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = mal; r.readAsDataURL(f); });
+}
+
+$("f").onsubmit = async e => {
+  e.preventDefault();
+  const desc = $("desc").value.trim(), correo = $("correo").value.trim();
+  if (!desc) { estado("Conte em uma linha o que aconteceu, assim entendemos o problema.", "warn"); $("desc").focus(); return; }
+  if (correo && !/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(correo)) { estado("Esse e-mail não parece estar bem escrito. Corrija ou deixe vazio.", "warn"); $("correo").focus(); return; }
+  // Límite desde este navegador: 3 mensajes por hora (el buzón además tiene su propio límite)
+  let envios = []; try { envios = JSON.parse(localStorage.getItem("mckay_envios") || "[]").filter(t => Date.now() - t < 3600000); } catch (x) {}
+  if (envios.length >= 3) { estado(`Você já mandou várias mensagens na última hora. Tente mais tarde ou escreva para ${CORREO}.`, "warn"); return; }
+  $("enviar").disabled = true; estado("Enviando...", "");
+  try {
+    const datos = {
+      descripcion: desc, correo, origen: "web", sitio_web: $("sitio").value,
+      equipo: "Navegador (pt): " + navigator.userAgent,
+      adjuntos: await Promise.all(adjuntos.map(async f => ({ nombre: f.name, datos: await base64(f) })))
+    };
+    const r = await fetch(BUZON, { method: "POST", body: JSON.stringify(datos) });
+    const j = await r.json();
+    if (j.ok) {
+      try { envios.push(Date.now()); localStorage.setItem("mckay_envios", JSON.stringify(envios)); } catch (x) {}
+      $("f").reset(); adjuntos = []; dibujar();
+      estado(correo ? "Pronto, obrigado! Respondemos no seu e-mail." : "Pronto, obrigado! Sua mensagem chegou.", "ok");
+    } else if (j.error === "muchos") {
+      estado(`Chegaram mensagens demais ao mesmo tempo. Tente daqui a pouco ou escreva para ${CORREO}.`, "warn");
+    } else {
+      estado(`Não foi possível enviar. Escreva para ${CORREO}.`, "bad");
+    }
+  } catch {
+    estado(`Não foi possível enviar (tem internet?). Escreva para ${CORREO}.`, "bad");
+  } finally { $("enviar").disabled = false; }
+};
+
+if (BUZON) $("formulario").hidden = false;
+</script>
+</body>
+</html>
