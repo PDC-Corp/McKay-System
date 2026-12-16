@@ -140,11 +140,15 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 - **Modo Store:** `$McKayStore` es verdadero si corre desde `WindowsApps` o con `MCKAY_STORE=1`. No consulta GitHub ni ofrece actualizar.
 - **Datos del usuario:** `%LOCALAPPDATA%\McKaySystem\` → `informes`, `historial`, `manual`, `logs`, `respaldos`.
 
+- **Idiomas (3.9.0): castellano, inglés y portugués (Brasil).** El castellano (con «vos») es el original y no cambia. `core/Idioma.ps1` elige el idioma: variable `MCKAY_IDIOMA` → `Idioma` de ajustes.json (`auto`, `es`, `en`, `pt`) → idioma de Windows (es→es, pt→pt, cualquier otro→en). Se cambia en Ajustes › Idioma (pide reabrir). `Tr "texto"` busca el texto en castellano en `app/idiomas/en.json` o `pt.json` (clave = texto en castellano, valor = traducción); si no está, lo deja en castellano. Plantillas: `{0}` es cualquier texto, `{0:n}` solo un número; lo que entra en `{0}` también se traduce. Un texto de varias oraciones que no tiene clave se traduce oración por oración, y uno de varias líneas, línea por línea. Las claves distinguen mayúsculas («Completo» y «completo»): por eso el archivo se lee con el lector de .NET y no con `ConvertFrom-Json`. Dónde se aplica: el XAML antes de armar la ventana (`Convert-XamlIdioma`), las listas (`Convert-ListaIdioma`), los ítems de los módulos (se guardan `GrupoEs`, `TituloEs`, `DetalleEs` para la lógica y se muestra lo traducido), los diálogos, el informe y la ficha técnica (`Convert-HtmlIdioma` traduce el texto visible del HTML), el TXT para IA (`Convert-TextoIdioma`) y la consola de pruebas manuales. Lo que **queda en castellano a propósito:** el registro técnico y el contenido de «Reportar un problema» (para que Juan los entienda). **Licencia:** el texto oficial es el castellano; en inglés y portugués la app muestra primero la traducción de cortesía (`app/licencias/Licencia-Orion.en.txt` / `.pt.txt`) y después el texto oficial. **Pruebas:** la sección 3b de `ci/Probar.ps1` abre la ventana en en y pt y lista las líneas `FALTA(en|pt):` (textos sin traducir que aparecieron); casi todas son nombres de programas, rutas o datos. **Para sumar un texto nuevo:** escribirlo en castellano como siempre y agregar su clave en los dos JSON; si no se agrega, se ve en castellano (no se rompe nada).
+- **Página en otros idiomas:** `en/` y `pt/` se arman con `python3 ci/web-idiomas.py` desde las páginas en castellano (index, soporte, privacidad, licencia). Si se cambia un texto en castellano, hay que cambiarlo también en la lista del script; si no, el script avisa «FALTA» y no deja la página a medias. La privacidad y la licencia en inglés y portugués dicen que son traducciones de cortesía y enlazan al texto oficial.
+
 ### Estructura del repositorio
 
 ```
 run.ps1                 instalador de una línea (solo ASCII)
 index.html              página web (GitHub Pages)
+en/, pt/                la página en inglés y portugués (las arma ci/web-idiomas.py)
 privacidad.html         política de privacidad
 soporte.html            página de soporte (correo + formulario al buzón)
 buzon/                  Buzon.gs (script de Google) y COMO-ACTIVARLO.md
@@ -157,7 +161,8 @@ app/
   McKaySystem.ps1       la app (ventana WPF)
   version.txt           versión; cambiarla en main publica una versión nueva
   novedades.json        cambios de cada versión
-  licencias/            Licencia-Orion.txt y Apache-2.0.txt (este último lo exige la licencia Apache)
+  licencias/            Licencia-Orion.txt (oficial), .en.txt y .pt.txt (traducciones de cortesía), Apache-2.0.txt y MIT-ntfstool.txt
+  idiomas/              en.json y pt.json: traducciones (clave = texto en castellano)
   core/                 Common, Tareas, Elevado, ElevadoCliente, Reporte, Escaner.cs, BuscaRestos.cs, Recuperar.cs...
   modules/              un archivo por sección
   ui/                   Ventana.xaml (diseño), Secciones (ficha de cada sección), Temas, Inicio, Espacio, Version, Prueba (prueba automática de la ventana)
@@ -169,7 +174,7 @@ docs/                   este documento y otros
 
 ## 6. Pruebas y publicación automática (GitHub Actions)
 
-- **`pruebas.yml`:** corre `ci/Probar.ps1` en un Windows de GitHub: sintaxis, C#, lanzador, ventana en los 3 temas, módulos y el ayudante con permisos (incluye que rechace pedidos sin firma o peligrosos). Para una rama se lanza a mano (workflow_dispatch). Después corre **PSScriptAnalyzer** (revisión de código de Microsoft): solo avisa, no hace fallar. Con la opción `capturas_web` (`gh workflow run pruebas.yml --ref <rama> -f capturas_web=true`) además hace un diagnóstico real y saca las capturas para la página (líneas `CAPTURA64` en el registro); en las capturas la tarjeta del equipo dice «Notebook Lenovo IdeaPad / Windows 11 Home» para no mostrar la máquina virtual. No crear ramas aparte para capturas.
+- **`pruebas.yml`:** corre `ci/Probar.ps1` en un Windows de GitHub: sintaxis, C#, lanzador, ventana en los 3 temas, módulos y el ayudante con permisos (incluye que rechace pedidos sin firma o peligrosos). Para una rama se lanza a mano (workflow_dispatch). Después corre **PSScriptAnalyzer** (revisión de código de Microsoft): solo avisa, no hace fallar. Con la opción `capturas_web` (`gh workflow run pruebas.yml --ref <rama> -f capturas_web=true`, y `-f capturas_idioma=en|pt|todos` para otros idiomas; esas capturas terminan en `-en` / `-pt`) además hace un diagnóstico real y saca las capturas para la página (líneas `CAPTURA64` en el registro); en las capturas la tarjeta del equipo dice «Notebook Lenovo IdeaPad / Windows 11 Home» para no mostrar la máquina virtual. No crear ramas aparte para capturas.
 - **`publicar.yml`:** se dispara cuando cambia `app/version.txt` en `main`. Corre las pruebas, arma `McKay-System.zip`, `McKay-System.exe`, sus `.sha256` y `McKay-System-para-Store.msix`, y crea la etiqueta y el release solo.
 - **Recuperar archivos** se prueba con discos virtuales (VHD) que crea Windows con diskpart (`ci/Disco.ps1`): NTFS, FAT32 y exFAT. Se ponen archivos, se borran (algunos por la papelera, que se vacía), se busca, se recupera y se compara byte por byte con el original; se prueban los filtros, que no deje guardar en el mismo disco y que después de llenar el disco no prometa nada que salga roto. También el módulo completo con papelera, copia .bak de AutoCAD y una copia de Windows (sección 7 de `ci/Probar.ps1`). La búsqueda a fondo se prueba con archivos reales (JPG, PNG, GIF, BMP, PDF, DOCX, MP4, WAV y un plano) en discos formateados (FAT32, exFAT y NTFS): tienen que salir idénticos. El Historial de archivos se prueba con una copia armada en el disco virtual.
 - **`vista-previa.yml`:** capturas de todas las pantallas (push a la rama `vista-previa`).
@@ -258,7 +263,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 - Probar la 3.6.x en la PC de Juan: Limpiar (totales y lo liberado), el pedido único de permisos, las barras, "Abrir con permisos" en la versión de la Store.
 - "Qué ocupa el disco" sigue mandando a la papelera (se dejó así a propósito; cambiarlo solo si Juan lo pide).
 - Sin resolver: "Qué ocupa el disco" a veces se cancela al cambiar de página y volver.
-- Versión en inglés (plan en `docs/VERSION-EN-INGLES.md`) y 4.0 "Aurora".
+- 4.0 "Aurora". (La versión en inglés y portugués se hizo en la 3.9.0.)
 - `docs/McKay-System-Documento-de-traspaso.pdf` es una versión vieja de este documento.
 
 ## 13. Cómo trabajamos y cómo retomar
