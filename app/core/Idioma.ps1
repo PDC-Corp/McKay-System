@@ -93,6 +93,14 @@ function Tr { param([AllowNull()][AllowEmptyString()][string]$Texto)
             break
         }
     }
+    if ($null -eq $r -and -not $Texto.Contains("`n") -and $Texto -match '\.\s+\S') {
+        # Varias oraciones armadas juntas ("Estaba en X. Lo borraste el ... Se puede recuperar entero."): cada una por separado
+        $oraciones = [regex]::Split($Texto, '(?<=\.)\s+')
+        if ($oraciones.Count -gt 1) {
+            $tr = @($oraciones | ForEach-Object { Tr $_ })
+            if (($tr -join ' ') -ne ($oraciones -join ' ')) { $r = $tr -join ' ' }
+        }
+    }
     if ($null -eq $r -and $Texto.Contains("`n")) {
         # Texto de varias líneas: cada línea por separado
         $lineas = $Texto -split "(`r?`n)"

@@ -160,13 +160,13 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     Show-Pagina 'Ficha'
     $script:Guardado['Recuperar'] = @{ Items = $res; Fase = 'Resultados'; Fecha = (Get-Date).AddMinutes(-1); Marcas = $null }
     Show-Pagina 'Recuperar'
-    if ($bxModFiltro.Visibility -ne 'Visible' -or $spModTipo.Visibility -ne 'Collapsed' -or $txtModFiltroPh.Text -ne 'Buscar por nombre') { & $err 'Recuperar archivos: falta el buscador por nombre en los resultados' }
-    if ("$($btnVerOcultos.Content)" -notmatch 'ya no se pueden') { & $err 'Recuperar archivos: el botón de los que ya no se pueden recuperar no se ve bien' }
+    if ($bxModFiltro.Visibility -ne 'Visible' -or $spModTipo.Visibility -ne 'Collapsed' -or $txtModFiltroPh.Text -ne (Tr 'Buscar por nombre')) { & $err 'Recuperar archivos: falta el buscador por nombre en los resultados' }
+    if ("$($btnVerOcultos.Content)" -notmatch $(if ($McKayIdioma -eq 'en') { "can't be recovered" } elseif ($McKayIdioma -eq 'pt') { 'não dá mais' } else { 'ya no se pueden' })) { & $err 'Recuperar archivos: el botón de los que ya no se pueden recuperar no se ve bien' }
     if (@($lstMod.Items).Count -ne 3) { & $err "Recuperar archivos: los que ya no se pueden tendrían que empezar escondidos ($(@($lstMod.Items).Count) visibles)" }
     $txtModFiltro.Text = 'plano'
     if (@($lstMod.Items).Count -ne 1) { & $err 'Recuperar archivos: el buscador por nombre no filtra' }
     $txtModFiltro.Text = ''
-    if ($txtModAnalizar.Text -ne 'Buscar otra cosa') { & $err 'Recuperar archivos: el botón para volver a las preguntas no dice «Buscar otra cosa»' }
+    if ($txtModAnalizar.Text -ne (Tr 'Buscar otra cosa')) { & $err 'Recuperar archivos: el botón para volver a las preguntas no dice «Buscar otra cosa»' }
     $script:Guardado.Clear()
     Show-Pagina 'Inicio'
 }
