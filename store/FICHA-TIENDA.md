@@ -54,7 +54,7 @@ Partner Center pide explicar por qué la app usa `runFullTrust`. Texto para pega
 
 ### Notas para la certificación (Notes for certification)
 
-> No account or login is needed. To test: open McKay System; the Home page shows a live summary. "Diagnóstico" → "Diagnosticar ahora" runs a read-only analysis (5–8 minutes) and shows a health score. "Limpiar" → "Analizar ahora" lists what can be cleaned; nothing is deleted until the user presses the apply button. Administrator rights are only requested (UAC) when applying changes that need them. "Recuperar archivos" (file recovery) asks a few questions, then requests administrator rights to read the disk in read-only mode; recovered files are saved only to a different drive chosen by the user. The app is in Spanish.
+> No account or login is needed. To test: open McKay System; the Home page shows a live summary. "Diagnóstico" → "Diagnosticar ahora" runs a read-only analysis (5–8 minutes) and shows a health score. "Limpiar" → "Analizar ahora" lists what can be cleaned; nothing is deleted until the user presses the apply button. Administrator rights are only requested (UAC) when applying changes that need them. "Recuperar archivos" (file recovery) asks a few questions, then requests administrator rights to read the disk in read-only mode; recovered files are saved only to a different drive chosen by the user. The app is in Spanish, English and Portuguese: it follows the Windows display language and can be changed in Settings (Ajustes › Idioma).
 
 ## 6. Ficha de la Store (idioma: español)
 
@@ -154,6 +154,157 @@ Texto de cada captura: "El estado de tu PC, de un vistazo", "Un puntaje de salud
 
 - **Copyright:** © 2026 PDC. Todos los derechos reservados.
 - **Información adicional de licencia:** Licencia Orión 2.0. Incluye código adaptado de Bulk Crap Uninstaller (Apache 2.0), detallado en la app, en Acerca de › Licencias.
+
+
+## 7. Ficha de la Store en inglés (idioma: English)
+
+Partner Center muestra una ficha por cada idioma que declara el paquete (es-AR, en-US y pt-BR). Las capturas de cada idioma salen con `gh workflow run pruebas.yml --ref main -f capturas_tienda=true -f capturas_idioma=en` (terminan en `-en`).
+
+### Short description
+
+Windows diagnostics and maintenance: clear, safe and ad-free.
+
+### Description
+
+McKay System is a diagnostics and maintenance tool for Windows 10 and 11, designed so that anyone can understand what's going on with their PC and keep it in shape, without risks.
+
+It checks the computer from end to end, explains every finding in plain language and applies changes only when you approve them. Every change is logged and can be undone.
+
+FULL DIAGNOSTICS
+Hardware, disk health, memory, drivers, Windows and security, summed up in a score from 0 to 100 with the recommended actions in order of priority.
+
+FIXES BY SYMPTOM
+Is the PC slow, without internet, without sound or overheating? Pick the symptom and McKay System checks just that, with fixes from the simplest to the deepest.
+
+YOU'RE IN CONTROL
+Before applying any change you see the exact list and what each item does. Anything that might be yours comes unchecked, and your documents, photos and downloads are never touched.
+
+EVERYTHING IN ONE APP
+• Full maintenance in one step, with a restore point
+• Cleanup of temporary files, caches and program leftovers
+• Program updates, starting with those that have security flaws
+• Optimization of startup, ads and Windows privacy
+• Deep uninstall, with a backup of what's removed
+• Recovery of deleted files (photos, drawings, documents), even from an emptied Recycle Bin
+• Windows repair with its official tools
+• Drivers, security, performance, internet and disk usage
+• Spec sheet of the computer, ideal for replacing parts or selling the PC
+• Change history to go back whenever you want
+
+NO SURPRISES
+Free, no ads, no accounts and no paid version. It doesn't collect personal data: everything stays on your PC. Available in English, Spanish and Portuguese.
+
+### What's new in this version
+
+Now in English and Portuguese: the whole app follows your Windows language, and you can change it in Settings. New Recover files section, with the Aurora engine: deleted photos, drawings, documents and videos, even from an emptied Recycle Bin or a formatted USB drive. Home shows processor, memory and disk usage live. Optimize adds more privacy and performance settings.
+
+### Features
+
+- Full diagnostics with a health score from 0 to 100
+- Fixes by symptom: slow, no internet, no sound, overheating
+- Full maintenance in one step, with a restore point
+- Every change is reviewed before applying it and can be undone
+- Your documents, photos and downloads are never touched
+- Cleanup of temporary files, caches and program leftovers
+- Program updates with security first
+- Optimization of startup, ads and privacy
+- Deep uninstall with backup
+- Recovery of deleted files, even from an emptied Recycle Bin or a formatted USB drive
+- Windows repair with its official tools
+- Driver and security checks
+- Internet speed test and DNS comparison
+- Spec sheet for replacing parts or selling the PC
+- Live PC usage: processor, memory, disk and what uses the most
+- Welcome guide and clear explanations at every step
+- Three visual styles: Daedalus, Dark and Light
+- Free, ad-free and no accounts
+
+### Keywords
+
+PC maintenance, PC cleaner, optimize Windows, diagnostics, repair Windows, drivers, speed up PC
+
+### Screenshot captions
+
+"Your PC's status at a glance", "A health score and what to do first", "Fixes for what's going on", "Every change, reviewed before applying it", "Get back what you deleted by mistake".
+
+### License terms
+
+Paste the Spanish text (`app/licencias/Licencia-Orion.txt`, official) followed by the courtesy translation `app/licencias/Licencia-Orion.en.txt`.
+
+## 8. Ficha de la Store en portugués (idioma: Português (Brasil))
+
+Capturas: `gh workflow run pruebas.yml --ref main -f capturas_tienda=true -f capturas_idioma=pt` (terminan en `-pt`).
+
+### Descrição curta
+
+Diagnóstico e manutenção para Windows: claro, seguro e sem publicidade.
+
+### Descrição
+
+O McKay System é uma ferramenta de diagnóstico e manutenção para Windows 10 e 11, pensada para que qualquer pessoa entenda o que o seu PC tem e o mantenha em forma, sem riscos.
+
+Verifica o computador de ponta a ponta, explica cada descoberta em linguagem clara e aplica alterações só quando você aprova. Cada alteração fica registrada e pode ser desfeita.
+
+DIAGNÓSTICO COMPLETO
+Hardware, saúde dos discos, memória, drivers, Windows e segurança, resumidos numa pontuação de 0 a 100 com as ações recomendadas em ordem de prioridade.
+
+SOLUÇÕES POR SINTOMA
+O PC está lento, sem internet, sem som ou esquentando? Você escolhe o sintoma e o McKay System verifica só isso, com soluções da mais simples à mais profunda.
+
+VOCÊ NO CONTROLE
+Antes de aplicar qualquer alteração você vê a lista exata e o que faz cada item. O que poderia ser seu vem desmarcado, e seus documentos, fotos e downloads nunca são tocados.
+
+TUDO NUM SÓ APP
+• Manutenção completa num passo, com ponto de restauração
+• Limpeza de arquivos temporários, caches e restos de programas
+• Atualização de programas, começando pelos que têm falhas de segurança
+• Otimização da inicialização, da publicidade e da privacidade do Windows
+• Desinstalação a fundo, com backup do que é removido
+• Recuperação de arquivos apagados (fotos, desenhos, documentos), mesmo da Lixeira esvaziada
+• Reparo do Windows com suas ferramentas oficiais
+• Drivers, segurança, desempenho, internet e uso do disco
+• Ficha técnica do computador, ideal para trocar peças ou vender o PC
+• Histórico de alterações para voltar atrás quando quiser
+
+SEM SURPRESAS
+Grátis, sem publicidade, sem contas e sem versão paga. Não coleta dados pessoais: tudo fica no seu PC. Disponível em português, espanhol e inglês.
+
+### Novidades desta versão
+
+Agora em português e inglês: o app inteiro segue o idioma do seu Windows, e dá para mudar em Configurações. Nova seção Recuperar arquivos, com o motor Aurora: fotos, desenhos, documentos e vídeos apagados, mesmo da Lixeira esvaziada ou de um pendrive formatado. O Início mostra ao vivo o uso do processador, da memória e do disco. O Otimizar ganha mais ajustes de privacidade e desempenho.
+
+### Recursos
+
+- Diagnóstico completo com pontuação de saúde de 0 a 100
+- Soluções por sintoma: lento, sem internet, sem som, esquentando
+- Manutenção completa num passo, com ponto de restauração
+- Cada alteração é revisada antes de ser aplicada e pode ser desfeita
+- Seus documentos, fotos e downloads nunca são tocados
+- Limpeza de temporários, caches e restos de programas
+- Atualização de programas com prioridade em segurança
+- Otimização da inicialização, da publicidade e da privacidade
+- Desinstalação a fundo com backup
+- Recuperação de arquivos apagados, mesmo da Lixeira esvaziada ou de um pendrive formatado
+- Reparo do Windows com suas ferramentas oficiais
+- Verificação de drivers e de segurança
+- Teste de velocidade da internet e comparação de DNS
+- Ficha técnica para trocar peças ou vender o PC
+- Uso do PC ao vivo: processador, memória, disco e o que mais consome
+- Guia de boas-vindas e explicações claras em cada passo
+- Três estilos visuais: Daedalus, Escuro e Claro
+- Grátis, sem publicidade e sem contas
+
+### Palavras-chave
+
+manutenção PC, limpar PC, otimizar Windows, diagnóstico, reparar Windows, drivers, acelerar PC
+
+### Texto das capturas
+
+"O estado do seu PC, num relance", "Uma pontuação de saúde e o que fazer primeiro", "Soluções para o que está acontecendo", "Cada alteração, revisada antes de aplicar", "Recupere o que apagou sem querer".
+
+### Termos de licença
+
+Colar o texto em espanhol (`app/licencias/Licencia-Orion.txt`, oficial) seguido da tradução de cortesia `app/licencias/Licencia-Orion.pt.txt`.
 
 ---
 
