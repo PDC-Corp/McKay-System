@@ -36,6 +36,7 @@ $salida = & $csc /nologo /target:winexe /win32icon:"$app\McKaySystem.ico" /r:Sys
 if ($LASTEXITCODE) { Write-Host "::error file=lanzador/McKaySystem.cs::No compila: $($salida -join ' ')"; $fallas++ } else { Write-Host '   OK McKay System.exe' }
 
 Write-Host '== 3. Interfaz (con cada tema de colores)'
+$env:MCKAY_IDIOMA = 'es'   # el Windows de las pruebas está en inglés: las pruebas de siempre van en castellano
 foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
     Write-Host "   Tema $tema"
     $env:MCKAY_TEMA = $tema
@@ -59,7 +60,7 @@ foreach ($idi in 'en', 'pt') {
     Write-Host "   $idi`: $($faltan.Count) textos sin traducir"
     foreach ($x in $faltan) { Write-Host "FALTA($idi): $x" }
 }
-$env:MCKAY_IDIOMA = $null; $env:MCKAY_TEXTOS_FALTAN = $null; $env:MCKAY_TEMA = $null
+$env:MCKAY_IDIOMA = 'es'; $env:MCKAY_TEXTOS_FALTAN = $null; $env:MCKAY_TEMA = $null
 
 Write-Host '== 4. Módulos (Analizar)'
 $perfil = $env:USERPROFILE

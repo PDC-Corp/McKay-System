@@ -64,6 +64,7 @@ jobs:
           New-Item -ItemType Directory $datos -Force | Out-Null
           [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99","GuiaVista":true,"IconoPreguntado":true}')
           $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
+          $env:MCKAY_IDIOMA = 'es'
           $temas = if ('${{ inputs.capturas_tienda }}' -eq 'true') { $env:MCKAY_CAPTURA_TAM = '1920x1080'; @('Daedalus') } else { @('Daedalus', 'Oscuro', 'Claro') }
           foreach ($tema in $temas) {
             $env:MCKAY_TEMA = $tema

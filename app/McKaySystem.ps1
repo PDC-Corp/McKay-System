@@ -1816,9 +1816,9 @@ $btnModReportar.Add_Click({ Show-Reporte -Seccion "$($ModInfo[$script:ModActual]
 $btnRepCancelar.Add_Click({ $ovRep.Visibility = 'Collapsed' })
 $btnRepVista.Add_Click({
     if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Visibility = 'Collapsed'; $txtRepVistaBtn.Text = Tr ('Ver todo lo que se envía') }
-    else { $txtRepVista.Text = Tr (Get-ReporteActual); $txtRepVista.Visibility = 'Visible'; $txtRepVistaBtn.Text = Tr ('Ocultar'); $txtRepVista.ScrollToHome() }
+    else { $txtRepVista.Text = Get-ReporteActual; $txtRepVista.Visibility = 'Visible'; $txtRepVistaBtn.Text = Tr ('Ocultar'); $txtRepVista.ScrollToHome() }
 })
-$txtRepDesc.Add_TextChanged({ if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Text = Tr (Get-ReporteActual) } })
+$txtRepDesc.Add_TextChanged({ if ($txtRepVista.Visibility -eq 'Visible') { $txtRepVista.Text = Get-ReporteActual } })
 $btnRepCopiar.Add_Click({
     try { [System.Windows.Clipboard]::SetText((Get-ReporteActual)); Set-RepEstado "Copiado. Pegalo en un correo a $McKaySoporte." $Pal.OK }
     catch { Set-RepEstado 'No se pudo copiar. Probá de nuevo.' $Pal.WARN }
@@ -1948,7 +1948,7 @@ McKay System incluye partes basadas en el trabajo de otras personas. Sus licenci
 
 • Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
 "@ + $(if ($mit) { $sep + "LICENCIA MIT DE NTFSTOOL`r`n`r`n" + $mit } else { '' })
-    $txtLicTexto.Text = Tr ($t.Trim())
+    $txtLicTexto.Text = $t.Trim()
     $txtLicVer.Text = Tr ("Versión $McKayVersion · © 2026 PDC · Licencia Orión 2.0 · Gratuito y hecho para ayudar")
     $ovLic.Visibility = 'Visible'
     $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()
