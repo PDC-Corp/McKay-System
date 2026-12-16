@@ -1,6 +1,6 @@
 ﻿#requires -version 5.1
 # MCKAY SYSTEM - Colores de la app: Daedalus (el de fábrica), Oscuro y Claro
-# Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
+# Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 2.0.
 # Se carga con punto (dot-source) desde McKaySystem.ps1, antes de armar cualquier ventana.
 # En los tres se respeta la regla: verde = bien · ámbar = revisar · rojo = problema · gris = info;
 # el azul es solo para botones, links y lo seleccionado.

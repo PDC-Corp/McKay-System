@@ -1,6 +1,6 @@
 ﻿#requires -version 5.1
 # MCKAY SYSTEM - arma el paquete MSIX para Microsoft Store (lo usa GitHub al publicar).
-# Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0.
+# Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 2.0.
 # Necesita "app\McKay System.exe" ya compilado. Deja dist\McKay-System-para-Store.msix.
 # El paquete va sin firmar: la Store lo firma después de revisarlo.
 param([string]$Salida = 'dist')

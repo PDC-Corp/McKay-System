@@ -2,7 +2,7 @@
 <#
     MCKAY SYSTEM - aplicación principal
     --------------------------------
-    Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 1.0
+    Copyright (c) 2026 PDC. Todos los derechos reservados. Licencia Orión 2.0
     (ver licencias\Licencia-Orion.txt): no se puede modificar ni redistribuir
     modificado sin autorización escrita de PDC.
 
@@ -378,6 +378,21 @@ $Xaml = @'
 
     <!-- Tarjeta blanca con sombra suave (la sombra va aparte para que el texto quede nítido) -->
     <SolidColorBrush x:Key="ChkOn" Color="{{ACC}}"/>
+    <Style x:Key="CardAurora" TargetType="ContentControl">
+      <Setter Property="Padding" Value="18"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <Grid>
+              <Border CornerRadius="12" Background="{{AUR}}" Margin="1,0,1,0"/>
+              <Border CornerRadius="12" Background="{{SRF}}" BorderBrush="{{LINE}}" BorderThickness="1" Margin="0,3,0,0" Padding="{TemplateBinding Padding}">
+                <ContentPresenter/>
+              </Border>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="Card" TargetType="ContentControl">
       <Setter Property="Padding" Value="18"/>
       <Setter Property="Template">
@@ -1383,10 +1398,10 @@ $Xaml = @'
                     <TextBlock Style="{StaticResource Ico}" Text="&#xE72E;" FontSize="12" Foreground="{{MUTE}}" Margin="0,0,6,0"/>
                     <TextBlock x:Name="txtModSub" Style="{StaticResource Mute}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                   </StackPanel>
-                  <Border x:Name="bxAurora" Background="{{AURT}}" BorderBrush="{{AURB}}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
+                  <Border x:Name="bxAurora" Background="{{AURT}}" BorderBrush="{{AURB}}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="El motor Aurora hace todo lo que está a su alcance para encontrar y recuperar tus archivos.">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource Ico}" Text="&#xE945;" FontSize="12" Foreground="{{AUR}}" Margin="0,0,6,0"/>
-                      <TextBlock Text="Motor Aurora: hace todo lo que está a su alcance para encontrar y recuperar tus archivos." FontSize="12" Foreground="{{AUR}}" TextWrapping="Wrap"/>
+                      <TextBlock Text="Motor Aurora" FontSize="12" FontWeight="SemiBold" Foreground="{{AUR}}"/>
                     </StackPanel>
                   </Border>
                   <Border x:Name="bxModAdmin" Background="{{WARNT}}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0" HorizontalAlignment="Left" Visibility="Collapsed">
@@ -1448,7 +1463,6 @@ $Xaml = @'
 
                 <ContentControl x:Name="bxModResumen" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="18,13" Visibility="Collapsed">
                   <Grid>
-                    <Border x:Name="bdAurLinea" Height="3" VerticalAlignment="Top" Margin="-17,-12,-17,0" CornerRadius="11,11,0,0" Background="{{AUR}}" Visibility="Collapsed" IsHitTestVisible="False"/>
                     <StackPanel>
                       <TextBlock x:Name="txtModResLbl" Style="{StaticResource Mute}"/>
                       <TextBlock x:Name="txtModResNum" FontSize="28" FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"/>
@@ -1815,8 +1829,7 @@ $Xaml = @'
                             <ContentControl Style="{StaticResource Card}" Margin="0,14,0,0" Padding="20,16">
                 <StackPanel>
                   <TextBlock Text="Créditos y licencias" Style="{StaticResource H2}"/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,0" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."/>
-                  <TextBlock Style="{StaticResource Mute}" Margin="0,8,0,12" TextWrapping="Wrap" Text="Los componentes de terceros y sus licencias están en «Ver licencias»."/>
+                  <TextBlock Style="{StaticResource Mute}" Margin="0,3,0,12" TextWrapping="Wrap" Text="McKay System · © 2026 PDC. Todos los derechos reservados. Gratuito y hecho para ayudar: para que cualquiera pueda cuidar su PC sin saber de computadoras. Uso sujeto a la Licencia Orión 2.0."/>
                   <WrapPanel>
                     <Button x:Name="btnWeb" Style="{StaticResource Btn}" Content="Página" Margin="0,0,8,0"/>
                     <Button x:Name="btnPrivacidad" Style="{StaticResource Btn}" Content="Privacidad" Margin="0,0,8,0"/>
@@ -2767,7 +2780,7 @@ function Show-Modulo { param([string]$Clave)
         $txtModIniIco.Text = if ($NavIcono.ContainsKey($Clave)) { Glifo $NavIcono[$Clave] } else { Glifo 'E946' }
         $bxAurora.Visibility = if ($Clave -eq 'Recuperar') { 'Visible' } else { 'Collapsed' }
         # Detalles cobre del motor Aurora (solo en Recuperar archivos): filo del resumen y casillas marcadas de la lista
-        $bdAurLinea.Visibility = $bxAurora.Visibility
+        $bxModResumen.Style = $Win.FindResource($(if ($Clave -eq 'Recuperar') { 'CardAurora' } else { 'Card' }))
         $lstMod.Resources['ChkOn'] = Pincel $(if ($Clave -eq 'Recuperar') { $Pal.AUR } else { $Pal.ACC })
         $txtDetNota.Text = if ($ModNota.ContainsKey($Clave)) { $ModNota[$Clave] } else { 'Nada se aplica hasta que toques el botón de abajo.' }
         $txtModAnalizar.Text = 'Analizar'
@@ -3222,7 +3235,7 @@ function Complete-Modulo {
         Show-ResultadoAnalisis $s
         # Se guarda para mostrarlo de nuevo si la persona se va a otra sección y vuelve
         $script:Guardado[$script:ModActual] = @{ Items = @($s.Items); Fase = "$($s.Fase)"; Fecha = Get-Date; Marcas = $null }
-        $txtModHace.Visibility = 'Collapsed'
+        $spModHace.Visibility = 'Collapsed'
     } else {
         $r = $s.Resumen
         $tit = if ($r) { "$($r.Titulo)" } else { 'Terminado' }
@@ -3737,14 +3750,14 @@ $btnRepEnviar.Add_Click({
 function Show-Licencia {
     $f = Join-Path $AppDir 'licencias\Licencia-Orion.txt'
     $t = $null; try { if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) } } catch {}
-    if (-not $t) { $t = "McKay System · © 2026 PDC. Todos los derechos reservados.`r`nLicencia Orión 1.0: uso libre y gratuito. Para modificarlo o redistribuirlo hace falta autorización de PDC.`r`n`r`nMcKay System no recopila datos personales." }
+    if (-not $t) { $t = "McKay System · © 2026 PDC. Todos los derechos reservados.`r`nLicencia Orión 2.0: licencia de uso. McKay System es gratuito y está hecho para ayudar; el programa sigue siendo de PDC.`r`n`r`nMcKay System no recopila datos personales." }
     # Después de la licencia de McKay System: el motor Aurora y los componentes de terceros, con sus avisos
     $mit = ''; try { $mit = [IO.File]::ReadAllText((Join-Path $AppDir 'licencias\MIT-ntfstool.txt'), [Text.Encoding]::UTF8).Trim() } catch {}
     $sep = "`r`n`r`n" + ('─' * 40) + "`r`n`r`n"
     $t = $t.Trim() + $sep + @"
 MOTOR AURORA
 
-Recuperar archivos funciona con el motor Aurora, desarrollado por PDC para McKay System y cubierto por la Licencia Orión 1.0. Solo lee los discos: nunca escribe en el disco que revisa, y lo recuperado se guarda siempre en otro disco o en un pendrive. Busca en la papelera, en las copias automáticas de los programas, en las copias de Windows y en el propio disco, incluso por el contenido de los archivos cuando ya no queda su nombre.
+Recuperar archivos funciona con el motor Aurora, desarrollado por PDC para McKay System y cubierto por la Licencia Orión 2.0. Solo lee los discos: nunca escribe en el disco que revisa, y lo recuperado se guarda siempre en otro disco o en un pendrive. Busca en la papelera, en las copias automáticas de los programas, en las copias de Windows y en el propio disco, incluso por el contenido de los archivos cuando ya no queda su nombre.
 "@ + $sep + @"
 COMPONENTES DE TERCEROS
 
@@ -3759,7 +3772,7 @@ McKay System incluye partes basadas en el trabajo de otras personas. Sus licenci
 • Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.
 "@ + $(if ($mit) { $sep + "LICENCIA MIT DE NTFSTOOL`r`n`r`n" + $mit } else { '' })
     $txtLicTexto.Text = $t.Trim()
-    $txtLicVer.Text = "Versión $McKayVersion · © 2026 PDC · Licencia Orión 1.0"
+    $txtLicVer.Text = "Versión $McKayVersion · © 2026 PDC · Licencia Orión 2.0 · Gratuito y hecho para ayudar"
     $ovLic.Visibility = 'Visible'
     $txtLicTexto.ScrollToHome(); [void]$btnLicCerrar.Focus()
 }
@@ -3781,7 +3794,7 @@ $btnBuscarAct.Add_Click({
             $txtAct.Text = "Hay una versión nueva: $rem (tenés la $McKayVersion)."
             $btnInstalarAct.Visibility = 'Visible'
         } else { $txtAct.Text = "Tenés la última versión ($McKayVersion)." }
-    } catch { $txtAct.Text = 'No se pudo consultar GitHub. ¿Hay conexión a internet?' }
+    } catch { $txtAct.Text = 'No se pudo buscar actualizaciones. ¿Hay conexión a internet?' }
 })
 # Vuelve a abrir la app con permisos de administrador. Si no se puede (dijeron que no en el aviso de
 # Windows, o Windows no deja hacerlo), la app sigue abierta y se explica por qué.
@@ -3826,7 +3839,7 @@ function Start-Actualizacion {
         $script:CerrarYa = $true; $Win.Close(); return
     } catch { Write-McKayLog 'App' "No se pudo actualizar desde la app: $($_.Exception.Message)" }
     Show-Dialogo -Titulo 'No se pudo actualizar desde la app' -Texto 'Windows o el antivirus no dejaron abrir el instalador. Bajá la versión nueva desde la página: es un solo archivo, lo abrís y se instala encima sin perder nada.' -Si 'Abrir la descarga' -No 'Ahora no' -Icono 'E896' -Tono 'Ambar' -AlAceptar {
-        Start-Process "https://github.com/$McKayRepo/releases/latest/download/McKay-System.exe"
+        Start-Process ($McKayWeb + '#descargar')
     }
 }
 $btnInstalarAct.Add_Click({ Start-Actualizacion })

@@ -35,7 +35,7 @@ El nombre viene del científico Rodney McKay, de la serie *Stargate Atlantis*. A
 | Microsoft Partner Center | Cuenta de desarrollador individual, nombre de editor **juangates** |
 | Identidad del paquete (Store) | Name `juangates.McKaySystem` · Publisher `CN=E1E7BD21-F030-4586-9138-F2354220F6D4` · PublisherDisplayName `juangates`. **No se cambia nunca** |
 | Copyright | © 2026 PDC (desde la 3.7.0; antes "Juan"). PDC es la marca con la que Juan publica |
-| Licencia | Licencia Orión 1.0 (propia, no es de código abierto). Hasta la 3.0.0 era MIT |
+| Licencia | Licencia Orión 2.0 desde la 3.8.4 (licencia de uso, propietaria; la app sigue siendo gratuita). Antes Orión 1.0; hasta la 3.0.0, MIT |
 
 Comando para instalar desde PowerShell:
 
@@ -83,7 +83,7 @@ Estas reglas las fijó Juan y valen para cualquier cambio futuro.
 
 - Orden de la página: Ajustes, Actualizaciones, Tus datos, Ayuda y soporte (Reportar un problema, Ver la guía de bienvenida, Página de soporte), Créditos y licencias (Página, Privacidad, Ver licencias). "Ver licencias" lleva arriba el logo, la versión y "© 2026 PDC".
 - Botones de créditos: Página, Privacidad y Ver licencias. **No** se muestra que es de código abierto, ni GitHub, ni Bulk Crap Uninstaller, ni "con la asistencia de Claude".
-- Créditos: "McKay System · © 2026 PDC. Todos los derechos reservados. Se distribuye con la Licencia Orión 1.0: uso libre y gratuito; para modificarlo o redistribuirlo hace falta autorización de PDC."
+- Créditos (desde la 3.8.4): "McKay System · © 2026 PDC. Todos los derechos reservados. Gratuito y hecho para ayudar: para que cualquiera pueda cuidar su PC sin saber de computadoras. Uso sujeto a la Licencia Orión 2.0." En la app no se menciona GitHub en ningún texto (errores de actualización, informe de reporte, descargas: van a la página).
 - **Marca:** en la app, la web, la licencia, el instalador y el copyright de la Store va **PDC**. En la Store el editor sigue siendo "juangates" hasta que Juan decida cambiarlo en Partner Center (Configuración de la cuenta › Nombre del editor). Si lo cambia: Microsoft revisa la cuenta de nuevo, y hay que poner el nombre nuevo en `PublisherDisplayName` de `store/identidad.json` y subir un paquete nuevo; `Name` y `Publisher` (CN) no cambian, así que la app sigue siendo la misma para quien ya la tiene.
 - **Créditos (desde la 3.8.3, decidido por Juan):** en Ajustes › Créditos y licencias solo va McKay System; los componentes de terceros van dentro de «Ver licencias», que muestra la Licencia Orión, el motor Aurora, los componentes de terceros y el texto MIT de ntfstool. Atribución obligatoria (Apache 2.0): **"Desinstalar a fondo © Marcin Szeniak, Apache 2.0"** (dentro de Ver licencias). El código adaptado (`core/BuscaRestos.cs`) se deja como está.
 - Atribución de Recuperar archivos (MIT): **"Recuperar archivos funciona con el motor Aurora, basado en ntfstool © thewhiteninja (MIT) y en las firmas de archivos de Foremost (dominio público)"**. El texto de la licencia MIT va en `app/licencias/MIT-ntfstool.txt` (lo exige la licencia). PhotoRec, RecuperaBit y Kickass Undelete son GPL: solo se tomaron ideas, nada de código.
@@ -182,10 +182,18 @@ docs/                   este documento y otros
 
 ## 8. Página web
 
-- Secciones: portada, números, "¿Te suena?", funciones con capturas, las 16 secciones, seguridad, comparación, novedades (se leen en vivo de GitHub), descargas, preguntas frecuentes, llamado final y pie.
-- **Descargas:** arriba de todo, a lo ancho, "Descargar desde Microsoft Store" (enlace fijo a la Store, siempre lleva a la versión publicada ahí, con aviso de que puede tener unos días de demora). Debajo, el instalador `.exe`, el comando y el ZIP.
+- **Regla (desde 3.8.4): la página no menciona ni enlaza a GitHub.** Solo queda la dirección github.io (un dominio propio cuesta plata; Juan decidió dejarla).
+- Secciones: portada (con «Nuevo: Recuperar archivos»), números, "¿Te suena?", funciones con capturas (Diagnóstico, ¿Qué le pasa a mi PC?, Limpiar y Recuperar archivos con el motor Aurora), las 17 secciones agrupadas como el menú de la app, seguridad, comparación, "Lo nuevo" (texto fijo y sencillo, sin lista por versión), descargas, preguntas, llamado final y pie.
+- Cambiador de capturas en la portada: Daedalus/Oscuro/Claro × Inicio/Diagnóstico/Recuperar archivos (`capturas/colores-<tema>[-diagnostico|-recuperar-resultados].webp`, salen de las capturas de la prueba de interfaz).
+- **Descargas:** dos tarjetas: Microsoft Store y el instalador `McKay-System.exe`, que se sirve desde la propia página (`descargas/McKay-System.exe`). Al publicar una versión, `publicar.yml` copia el .exe nuevo ahí y lo sube a main. Sin comando ni ZIP en la página (siguen adjuntos en la versión, para uso interno).
+- El número de versión de la página se lee de `app/version.txt` (misma dirección).
+- Pie: «Licencia Orión 2.0» enlaza a `licencia.html` (mismo texto que `app/licencias/Licencia-Orion.txt`: si cambia uno, cambiar el otro). `privacidad.html` habla del "servicio que aloja las descargas" en lugar de nombrar a GitHub.
 
-## 9. Licencia Orión 1.0 (versión actual, corta)
+## 9. Licencia Orión 2.0 (versión actual)
+
+Desde la 3.8.4 (Juan decidió "sellar" la app: más privada, pero gratuita). Preámbulo: McKay System es gratuito y está hecho para ayudar; la licencia da permiso de uso y el programa sigue siendo de PDC. Secciones: 1. Qué podés hacer (usarlo sin costo, en tus equipos y los de otros para ayudarlos; recomendarlo con los enlaces oficiales). 2. Qué no podés hacer sin autorización (copiar o distribuir fuera de los enlaces oficiales, modificar o desarmar el código, usar código/textos/diseño/nombre/logo/motor Aurora, venderlo, quitar avisos). 3. Propiedad. 4. Componentes de terceros (Apache 2.0 y MIT, en Ver licencias). 5. Sin garantía. 6. Microsoft Store. 7. Privacidad. 8. Cambios. Texto en `app/licencias/Licencia-Orion.txt` y `LICENSE`.
+
+### Orión 1.0 (anterior, corta)
 
 Secciones: 1. Uso (gratis, en tus equipos y para ayudar a otros; compartir enlaces oficiales o copias sin modificar). 2. Restricciones (sin autorización no se modifica, no se distribuye modificado, no se reutiliza código/textos/nombre/logo, no se vende, no se quita el aviso). 3. Sin garantía. 4. Microsoft Store. 5. Privacidad ("McKay System no recopila datos personales. Solo se envía lo que vos elijas mandar desde «Reportar un problema»."). Titular: PDC. Contacto: mckaysystem.soporte@gmail.com.
 
@@ -234,6 +242,7 @@ No menciona a Claude, ni código abierto, ni GitHub, ni terceros (la atribución
 
 ## 12. Pendientes
 
+- **Sellar la app (pedido de Juan):** nivel 1 (textos sin GitHub en la app) y nivel 2 (Licencia Orión 2.0) hechos en la 3.8.4. Falta el nivel 3, junto con la página: repositorio de código privado + repositorio público solo con instaladores (y que la app se actualice desde ahí), dominio propio para la página (hoy `github.io`), sacar GitHub y "código a la vista" de la web y del README. Opcional: empaquetar los scripts dentro del `.exe` para que no queden a la vista en la PC (frena al curioso, no es protección perfecta).
 - **Partner Center (3.8.3):** cambiar el contacto de soporte a `https://pdc-corp.github.io/McKay-System/soporte.html`, el sitio web a `https://pdc-corp.github.io/McKay-System/` y la política de privacidad a `https://pdc-corp.github.io/McKay-System/privacidad.html`. Subir el `.msix` de la 3.8.3 (ya verificado: versión 3.8.3.0, identidad correcta, editor "juangates"), después de que Juan pruebe Recuperar archivos, y enviar, con la descripción nueva de `store/FICHA-TIENDA.md`. Si Juan cambia antes el nombre de editor, hay que cambiar `PublisherDisplayName` en `store/identidad.json` y publicar una versión nueva. Los links de Propiedades ya los cambió Juan. El buzón ya está activado y probado.
 - Probar la 3.7.0 en la PC de Juan y en la que Optimizar fallaba. Juan conviene que la instale desde el `.exe` de la página: su 3.6.5 actualiza con el instalador viejo.
 - En la Store: probar el ícono del escritorio y la guía para abrir como administrador cuando Microsoft publique la 3.7.0.

@@ -8,7 +8,7 @@
 <meta name="description" content="McKay System revisa tu PC con Windows, te dice qué tiene en palabras simples y lo arregla con tu confirmación. Gratis, sin publicidad, en castellano y con cada cambio que se puede deshacer.">
 <meta property="og:title" content="McKay System · Tu PC sana y rápida, sin saber de computadoras">
 <meta property="og:description" content="Diagnóstico con puntaje de salud, limpieza, optimización y reparación para Windows 10 y 11. Gratis, sin publicidad y en castellano.">
-<meta property="og:image" content="https://pdc-corp.github.io/McKay-System/capturas/colores-daedalus.webp">
+<meta property="og:image" content="capturas/colores-daedalus.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -16,7 +16,7 @@
    Mismos colores que el tema Daedalus de la app: gris acero de nave con luces de consola azules.
    Recorrido: promesa → prueba visual → problemas que resuelve → cómo lo hace (capturas reales)
    → todo lo que incluye → por qué confiar → comparación → novedades → preguntas → descarga.
-   Lo que cambia con cada versión (número, descarga, novedades) se lee de GitHub al abrir la página. */
+   El número de versión se lee de app/version.txt al abrir la página. */
 :root{color-scheme:dark;--bg:#14181c;--bg2:#1b2026;--srf:#252c33;--srf2:#1f252b;--ink:#e6eaee;--mute:#9ca6b0;--soft:#707a85;--line:#38424c;--acc:#4a9be8;--acch:#66adf0;--cyan:#4fe0ff;--ok:#3cc48e;--warn:#e5a84a;--bad:#f2756a;--font:"Segoe UI Variable Text","Segoe UI",Figtree,system-ui,sans-serif;--disp:"Segoe UI Variable Display","Segoe UI",Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
@@ -130,8 +130,8 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .ver ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 .ver li{margin:4px 0}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
-.opt.tienda{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.opt.tienda .tx{flex:1 1 320px;min-width:0}
+.opt{display:flex;flex-direction:column;align-items:flex-start}.opt .tx{width:100%}.opt.tienda{gap:18px}
+.opt.tienda .tx{flex:1}
 .opt.tienda h3{margin-bottom:6px}
 .opt.tienda .hash{margin-top:8px}
 .opt{background:var(--srf);border:1px solid var(--line);border-radius:12px;padding:26px}
@@ -187,7 +187,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 <symbol id="i-snail" viewBox="0 0 24 24"><path d="M4 17h12a4 4 0 1 0-4-4"/><path d="M12 13a2 2 0 1 1 2 2M4 17l-1-5M6 12l-1-4"/></symbol>
 <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1.5 1 2 2.5 2 4 1-2 1-5 1-8z"/></symbol>
 <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></symbol>
-<symbol id="i-git" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5a3 3 0 0 0-.9-2.3c3-.3 6-1.5 6-6.5a5 5 0 0 0-1.4-3.5 4.7 4.7 0 0 0-.1-3.5s-1.1-.3-3.6 1.4a12 12 0 0 0-6.4 0C6.1 1.5 5 1.8 5 1.8a4.7 4.7 0 0 0-.1 3.5A5 5 0 0 0 3.5 8.7c0 5 3 6.2 6 6.5a3 3 0 0 0-.9 2.3V21"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
 </svg>
 
 <header class="hero">
@@ -195,12 +195,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
     <a class="logo" href="#"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="mkg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#245BE8"/><stop offset="1" stop-color="#0B1F5C"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#mkg1)"/><path d="M17.3 46.7V19.8L32 37.1L46.7 19.8V46.7" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53.4" cy="10.6" r="3.5" fill="#4FE0FF"/></svg>McKay System</a>
     <a class="l" href="#como">Cómo funciona</a>
     <a class="l" href="#incluye">Qué incluye</a>
+    <a class="l" href="#recuperar">Recuperar archivos</a>
     <a class="l" href="#confianza">Seguridad</a>
     <a class="l" href="#preguntas">Preguntas</a>
     <a class="btn pri" href="#descargar">Descargar</a>
   </nav>
   <div class="htxt">
-    <a class="pill" href="#novedades"><b>Nuevo</b><span class="vActual">Última versión</span> · ver qué cambió</a>
+    <a class="pill" href="#recuperar"><b>Nuevo</b><span>Recuperar archivos, con el motor Aurora</span></a>
     <h1>Tu PC sana y rápida, <em>sin saber de computadoras</em></h1>
     <p>McKay System revisa tu Windows de punta a punta, te dice qué tiene en palabras simples y lo arregla solo cuando vos decís que sí. Todo se puede deshacer.</p>
     <div class="acts">
@@ -222,13 +223,14 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       <span style="width:12px"></span>
       <button type="button" data-pag="" aria-pressed="true">Inicio</button>
       <button type="button" data-pag="-diagnostico" aria-pressed="false">Diagnóstico</button>
+      <button type="button" data-pag="-recuperar-resultados" aria-pressed="false">Recuperar archivos</button>
     </div>
     <div class="frame"><img id="shot" src="capturas/colores-daedalus.webp" width="1240" height="720" alt="Inicio de McKay System con el color Daedalus: puntaje de salud, Ahora mismo y Qué hacer primero"></div>
   </div>
 </header>
 
 <div class="stats" aria-label="McKay System en números">
-  <div class="stat"><b>16</b><span>herramientas en una sola app</span></div>
+  <div class="stat"><b>17</b><span>herramientas en una sola app</span></div>
   <div class="stat"><b>0</b><span>datos personales recopilados</span></div>
   <div class="stat"><b>$0</b><span>sin versión paga ni publicidad</span></div>
   <div class="stat"><b>100 %</b><span>de los cambios se pueden deshacer</span></div>
@@ -293,6 +295,20 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       </div>
       <div class="fi"><img src="capturas/colores-daedalus-limpiar.webp" width="1240" height="720" loading="lazy" alt="Limpiar mostrando cuánto se puede liberar y la lista de lo que se va a borrar, con casillas"></div>
     </div>
+
+    <div class="feat inv rv" id="recuperar">
+      <div class="ft">
+        <div class="kick" style="color:#e8956a">4 · Recuperar archivos · Motor Aurora</div>
+        <h3>¿Borraste algo sin querer? Hay muchas chances de traerlo de vuelta</h3>
+        <p>Fotos, planos de AutoCAD, documentos, videos y más, incluso si ya vaciaste la papelera o formateaste el pendrive. Contestás qué buscás y cuándo lo borraste (siempre con «No sé»), y el motor Aurora hace todo lo que está a su alcance para encontrarlo.</p>
+        <ul>
+          <li><svg class="i"><use href="#i-check"/></svg>Busca en la papelera, en las copias automáticas de tus programas, en las copias de Windows y en el propio disco</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Te dice de cada archivo si se recupera entero, en parte o ya no, sin promesas vacías</li>
+          <li><svg class="i"><use href="#i-check"/></svg>Solo lee el disco: lo recuperado se guarda en otro disco o un pendrive</li>
+        </ul>
+      </div>
+      <div class="fi"><img src="capturas/colores-daedalus-recuperar-resultados.webp" width="1240" height="720" loading="lazy" alt="Recuperar archivos mostrando los archivos borrados que se pueden recuperar, con el motor Aurora"></div>
+    </div>
   </div>
 </section>
 
@@ -325,10 +341,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
 
 <section class="band" id="novedades">
   <div class="in">
-    <div class="center rv"><div class="kick">Novedades</div><h2>Mejora todo el tiempo</h2>
-      <p class="lead">Cada versión pasa pruebas automáticas en Windows antes de publicarse, y la app te avisa cuando hay una nueva.</p></div>
-    <div class="nov" id="nov"><p class="lead">Cargando…</p></div>
-    <p class="center" style="margin-top:20px"><a href="https://github.com/PDC-Corp/McKay-System/releases">Ver todas las versiones</a></p>
+    <div class="center rv"><div class="kick">Novedades</div><h2>Lo nuevo en McKay System</h2>
+      <p class="lead">Cada versión pasa pruebas en Windows antes de publicarse, y la app te avisa cuando hay una nueva. <span class="vActual"></span></p></div>
+    <div class="nov rv">
+      <article class="ver"><h4 style="color:#e8956a">Recuperar archivos, con el motor Aurora</h4><ul><li>Fotos, planos, documentos y videos borrados, incluso de la papelera vaciada o de un pendrive formateado.</li><li>Te dice de cada archivo si se recupera entero, en parte o ya no, y cuánto puede tardar la búsqueda.</li></ul></article>
+      <article class="ver"><h4>Más clara y ordenada</h4><ul><li>Menú en grupos: revisar, mantener, reparar y herramientas.</li><li>Guía de bienvenida y ajustes siempre a mano.</li></ul></article>
+      <article class="ver"><h4>Ayuda cuando la necesitás</h4><ul><li>Reportá un problema directo a soporte, con capturas, sin salir de la app.</li><li>Ficha técnica completa para cambiar o ampliar partes de tu PC.</li></ul></article>
+    </div>
   </div>
 </section>
 
@@ -338,19 +357,12 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
       <p class="lead">Bajás un archivo, lo abrís y listo. Gratis y sin registrarte.</p></div>
     <div class="opts">
       <div class="opt tienda"><div class="tx"><h3>Descargar desde Microsoft Store</h3><p>Se instala desde la tienda de Windows y se actualiza sola. El botón te lleva siempre a la versión publicada en la Store.</p>
-        <div class="hash">Microsoft revisa cada versión antes de publicarla, así que la Store puede tener la última con unos días de demora. Si querés la más nueva ya mismo, usá las opciones de abajo.</div></div>
+        <div class="hash">Microsoft revisa cada versión antes de publicarla, así que la Store puede tener la última con unos días de demora. Si querés la más nueva ya mismo, usá la descarga directa.</div></div>
         <a class="btn pri" href="https://apps.microsoft.com/detail/9P3FZHGJWW7B" rel="noopener"><svg class="i"><use href="#i-save"/></svg>Abrir en Microsoft Store</a></div>
       <div class="opt" style="border-color:var(--acc)"><h3>Descargar McKay System</h3><p>Un solo archivo. Lo abrís y se instala solo, sin consolas ni pasos raros.</p>
         <ol><li>Descargá «McKay-System.exe».</li><li>Abrilo. Si Windows muestra «Windows protegió tu PC», tocá «Más información» y «Ejecutar de todas formas».</li><li>Se instala, crea el acceso en el menú Inicio y en el Escritorio, y se abre.</li></ol>
-        <a class="btn pri" href="https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.exe"><svg class="i"><use href="#i-save"/></svg>Descargar McKay System <span class="vNum" style="font-weight:500;opacity:.85"></span></a>
+        <a class="btn pri" href="descargas/McKay-System.exe" download><svg class="i"><use href="#i-save"/></svg>Descargar McKay System <span class="vNum" style="font-weight:500;opacity:.85"></span></a>
         <div class="hash">No pide permisos de administrador para instalarse. Las actualizaciones después se hacen desde la app.</div></div>
-      <div class="opt"><h3>Otras formas</h3><p>Para quien prefiere un comando, o usarla desde un pendrive.</p>
-        <ol><li><b>Con un comando:</b> abrí PowerShell, pegá esto y apretá Enter.</li></ol>
-        <pre id="one2">irm https://raw.githubusercontent.com/PDC-Corp/McKay-System/main/run.ps1 | iex</pre>
-        <button class="btn" type="button" id="cp2"><svg class="i"><use href="#i-copy"/></svg>Copiar comando</button>
-        <ol start="2" style="margin-top:20px"><li><b>Versión portátil (ZIP):</b> descomprimila y abrí «McKay System.exe» dentro de la carpeta app.</li></ol>
-        <a class="btn" href="https://github.com/PDC-Corp/McKay-System/releases/latest/download/McKay-System.zip"><svg class="i"><use href="#i-save"/></svg>Descargar ZIP</a>
-        <div class="hash">Para comprobar una descarga, compará el resultado con su archivo .sha256 de la misma versión en GitHub:<code>Get-FileHash .\McKay-System.exe -Algorithm SHA256</code></div></div>
     </div>
   </div>
 </section>
@@ -366,38 +378,38 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betwee
   <div class="in rv">
     <h2>Dale a tu PC la revisión que se merece</h2>
     <p>Gratis, en castellano y sin sorpresas. Si algo no te convence, lo deshacés.</p>
-    <div class="acts"><a class="btn pri" href="#descargar"><svg class="i"><use href="#i-save"/></svg>Descargar gratis</a><a class="btn" href="https://github.com/PDC-Corp/McKay-System"><svg class="i"><use href="#i-git"/></svg>Ver en GitHub</a></div>
+    <div class="acts"><a class="btn pri" href="#descargar"><svg class="i"><use href="#i-save"/></svg>Descargar gratis</a><a class="btn" href="#recuperar"><svg class="i"><use href="#i-restore"/></svg>Recuperar archivos</a></div>
   </div>
 </section>
 
 <footer class="band" style="padding-block:28px">
-  <div class="in"><span>McKay System · © 2026 PDC. Todos los derechos reservados · <a href="https://github.com/PDC-Corp/McKay-System/blob/main/LICENSE">Licencia Orión 1.0</a> · <a href="privacidad.html">Privacidad</a> · <a href="soporte.html">Soporte</a><br><small>Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.</small></span><a href="https://github.com/PDC-Corp/McKay-System">github.com/PDC-Corp/McKay-System</a></div>
+  <div class="in"><span>McKay System · © 2026 PDC. Todos los derechos reservados · Gratuito y hecho para ayudar · <a href="licencia.html">Licencia Orión 2.0</a> · <a href="privacidad.html">Privacidad</a> · <a href="soporte.html">Soporte</a><br><small>Windows y Microsoft Store son marcas de Microsoft. McKay System no está afiliado a Microsoft.</small></span></div>
 </footer>
 
 <script>
 {
-const repo="PDC-Corp/McKay-System";
 const ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // Capturas de la cabecera: color y pantalla
 let tema="daedalus",pag="";
 const img=document.getElementById("shot");
-const nomT={daedalus:"Daedalus",oscuro:"Oscuro",claro:"Claro"},nomP={"":"Inicio","-diagnostico":"Diagnóstico"};
+const nomT={daedalus:"Daedalus",oscuro:"Oscuro",claro:"Claro"},nomP={"":"Inicio","-diagnostico":"Diagnóstico","-recuperar-resultados":"Recuperar archivos"};
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.tema!==undefined){tema=b.dataset.tema;document.querySelectorAll("[data-tema]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
   else{pag=b.dataset.pag;document.querySelectorAll("[data-pag]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
   img.src=`capturas/colores-${tema}${pag}.webp`;
   img.alt=`${nomP[pag]} de McKay System con el color ${nomT[tema]}`;
 }));
-["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico"].forEach(p=>{const i=new Image();i.src=`capturas/colores-${t}${p}.webp`}));
+["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico","-recuperar-resultados"].forEach(p=>{const i=new Image();i.src=`capturas/colores-${t}${p}.webp`}));
 
 // Las secciones, como en el menú de la app
 const grps=[
- ["Empezar",[["home","Inicio","Puntaje, qué hacer primero y cómo anda la PC ahora mismo."],["bolt","Mantenimiento completo","Revisa todo junto y aplica lo recomendado en orden."],["help","¿Qué le pasa a mi PC?","Marcás el síntoma y revisa solo eso."]]],
- ["Revisar",[["pulse","Diagnóstico","Hardware, discos, drivers, Windows y seguridad, con informe."],["disk","Qué ocupa el disco","Lo que se puede borrar, lo tuyo, los juegos y Windows."],["gauge","Rendimiento","Velocidad del procesador, la memoria y el disco."],["shield","Seguridad","Lo que el antivirus no te muestra."],["wifi","Internet y red","Velocidad, Wi-Fi, estabilidad y DNS más rápido."]]],
- ["Mantener",[["sync","Actualizar","Lo urgente primero: programas con fallas de seguridad."],["broom","Limpiar","Temporales, cachés y restos, con tus archivos bajo candado."],["sliders","Optimizar","Lo que arranca solo, publicidad y apps que sobran."],["box","Desinstalar a fondo","El programa y todos sus restos, con respaldo."]]],
- ["Reparar",[["wrench","Reparar Windows","DISM, SFC y más, solo lo que hace falta."],["chip","Drivers","Dispositivos con problemas y drivers oficiales."],["undo","Historial de cambios","Todo lo que cambió, con su botón para volver atrás."],["copy","Recuperar archivos","Fotos, planos, documentos y videos borrados, incluso de la papelera vaciada."],["doc","Ficha técnica","Todo el equipo en una página, ideal para vender o comprar."]]]
+ ["Empezar",[["home","Inicio","Puntaje de salud, qué hacer primero y cómo anda la PC ahora mismo."],["bolt","Mantenimiento completo","Revisa todo junto y aplica lo recomendado, en orden."],["help","¿Qué le pasa a mi PC?","Marcás el síntoma y revisa solo eso."]]],
+ ["Revisar",[["pulse","Diagnóstico","Hardware, discos, drivers, Windows y seguridad, con informe para guardar."],["gauge","Rendimiento","Velocidad del procesador, la memoria y el disco."],["wifi","Internet y red","Velocidad, Wi-Fi, estabilidad y DNS más rápido."],["disk","Qué ocupa el disco","Lo que se puede borrar, lo tuyo, los juegos y Windows."]]],
+ ["Mantener",[["shield","Seguridad","Lo que el antivirus no te muestra."],["sync","Actualizar","Lo urgente primero: programas con fallas de seguridad."],["broom","Limpiar","Temporales, cachés y restos, con tus archivos bajo candado."],["sliders","Optimizar","Lo que arranca solo, publicidad y apps que sobran."],["box","Desinstalar a fondo","El programa y todos sus restos, con respaldo."]]],
+ ["Reparar",[["wrench","Reparar Windows","Las herramientas oficiales de Windows, solo lo que hace falta."],["chip","Drivers","Dispositivos con problemas y drivers oficiales."]]],
+ ["Herramientas",[["undo","Historial de cambios","Todo lo que cambió, con su botón para volver atrás."],["restore","Recuperar archivos","Motor Aurora: fotos, planos, documentos y videos borrados, incluso de la papelera vaciada."],["doc","Ficha técnica","Todo el equipo en una página, para ampliarlo, venderlo o comprarlo."]]]
 ];
 document.getElementById("grps").innerHTML=grps.map(g=>`<div class="grp rv"><h3>${g[0]}</h3><div class="mods">${g[1].map(m=>`<article class="mod"><span class="ic">${ic(m[0])}</span><div><h4>${m[1]}</h4><p>${m[2]}</p></div></article>`).join("")}</div></div>`).join("");
 
@@ -411,33 +423,27 @@ const pts=[
 ];
 document.getElementById("pts").innerHTML=pts.map(p=>`<div class="pt rv"><h4>${ic(p[0])}${p[1]}</h4><p>${p[2]}</p></div>`).join("");
 
-const cmp=["Gratis de verdad, sin versión paga para \"arreglar\"","Sin publicidad ni programas de regalo","Te muestra cada cambio antes de hacerlo","Cada cambio se puede deshacer","Explica en castellano simple, sin alarmas","Nunca toca tus archivos personales","Código a la vista para revisarlo"];
+const cmp=["Gratis de verdad, sin versión paga para \"arreglar\"","Sin publicidad ni programas de regalo","Te muestra cada cambio antes de hacerlo","Cada cambio se puede deshacer","Explica en castellano simple, sin alarmas","Nunca toca tus archivos personales","Recupera archivos borrados sin cobrar por hacerlo"];
 document.getElementById("cmpb").innerHTML=cmp.map(c=>`<tr><td>${esc(c)}</td><td class="us"><span class="y">✓ Sí</span></td><td><span class="n">No siempre</span></td></tr>`).join("");
 
 const qs=[
- ["¿Es seguro usarlo en mi compu?","Las secciones que revisan no cambian nada. Las que cambian algo usan las herramientas oficiales de Windows (winget, DISM, SFC), muestran antes la lista exacta y guardan un respaldo. Además, el código está a la vista en GitHub."],
+ ["¿Es seguro usarlo en mi compu?","Las secciones que revisan no cambian nada. Las que cambian algo usan las herramientas oficiales de Windows (winget, DISM, SFC), muestran antes la lista exacta y guardan un respaldo. Cada versión pasa pruebas automáticas en Windows antes de publicarse."],
  ["¿Es gratis de verdad?","Sí. No hay versión paga, ni publicidad, ni programas extra. Tampoco te pide crear una cuenta."],
  ["¿Necesita permisos de administrador?","Para abrirla, no. Windows te los pide recién cuando aplicás algo que los necesita, como reparar Windows o cambiar un ajuste de seguridad."],
- ["¿Por qué Windows dice «Windows protegió tu PC»?","Windows muestra ese aviso con programas nuevos que todavía no conoce, aunque no tengan nada malo. Tocá «Más información» y «Ejecutar de todas formas». Si preferís no verlo, usá el comando de PowerShell, que instala lo mismo."],
+ ["¿Por qué Windows dice «Windows protegió tu PC»?","Windows muestra ese aviso con programas nuevos que todavía no conoce, aunque no tengan nada malo. Tocá «Más información» y «Ejecutar de todas formas». Si preferís no verlo, instalala desde Microsoft Store."],
  ["¿Necesito internet?","Para revisar la PC, no. Para actualizar programas, buscar drivers, medir la velocidad o bajar una versión nueva de la app, sí."],
  ["¿Funciona en mi PC?","En Windows 10 y 11, en notebooks y PCs de escritorio de cualquier marca."],
- ["¿Se lo puedo pasar a un amigo?","Sí, mandale el link de esta página. Se usa gratis; lo que no se puede, sin autorización, es modificarlo ni repartir versiones cambiadas (Licencia Orión 1.0)."]
+ ["¿Puedo recuperar algo que borré hace tiempo?","Muchas veces sí. El motor Aurora busca en la papelera, en las copias automáticas de tus programas, en las copias de Windows y en el propio disco, y te dice de cada archivo si se recupera entero, en parte o ya no. Cuanto antes busques y menos uses ese disco, más chances hay. En discos SSD, Windows suele borrar el contenido al rato, así que ahí las chances son menores."],
+ ["¿Se lo puedo pasar a un amigo?","Sí, mandale el link de esta página. Se usa gratis; lo que no se puede, sin autorización, es modificarlo, venderlo ni repartir versiones cambiadas (Licencia Orión 2.0)."]
 ];
 document.getElementById("qs").innerHTML=qs.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join("");
 
-// Versión publicada y novedades, leídas de GitHub (así la página nunca queda atrasada)
-fetch(`https://api.github.com/repos/${repo}/releases/latest`).then(r=>r.ok?r.json():null).then(j=>{
-  if(!j||!j.tag_name)return;const v=j.tag_name.replace(/^v/,"");
-  document.querySelectorAll(".vActual").forEach(e=>e.textContent=`Versión ${v}`);
+// Versión publicada, leída de la propia página (así nunca queda atrasada)
+fetch("app/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{
+  v=v.trim();if(!/^\d+(\.\d+)+$/.test(v))return;
+  document.querySelectorAll(".vActual").forEach(e=>e.textContent=`Versión actual: ${v}.`);
   document.querySelectorAll(".vNum").forEach(e=>e.textContent=`· ${v}`);
 }).catch(()=>{});
-fetch(`https://raw.githubusercontent.com/${repo}/main/app/novedades.json`).then(r=>r.json()).then(lista=>{
-  lista=[].concat(lista).slice(0,3);
-  document.getElementById("nov").innerHTML=lista.map(v=>`<article class="ver"><h4>Versión ${esc(v.Version)}${v.Fecha?`<small>${esc(v.Fecha.split("-").reverse().join("/"))}</small>`:""}</h4><ul>${[].concat(v.Cambios).map(c=>`<li>${esc(c)}</li>`).join("")}</ul></article>`).join("");
-}).catch(()=>{document.getElementById("nov").innerHTML=`<p class="lead">No se pudieron cargar. <a href="https://github.com/${repo}/releases">Miralas en GitHub</a>.</p>`});
-
-const copiar=(btn,id,txt)=>btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById(id).textContent);btn.lastChild.textContent="Copiado"}catch(e){btn.lastChild.textContent="Seleccioná y copiá"}setTimeout(()=>btn.lastChild.textContent=txt,1800)});
-copiar(document.getElementById("cp2"),"one2","Copiar comando");
 
 // Aparecer al bajar
 const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.12}):null;
