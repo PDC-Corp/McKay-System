@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      capturas_web:
+        description: 'Sacar también las capturas para la página (con un diagnóstico real)'
+        type: boolean
+        default: false
 jobs:
   windows:
     name: Windows (PowerShell 5.1)
@@ -37,3 +42,28 @@ jobs:
           name: ficha-de-prueba
           path: dist-prueba/
           if-no-files-found: ignore
+  # Capturas para la página: un diagnóstico real de la PC de pruebas y la app con cada color.
+  # Se piden a mano (Run workflow, marcando "capturas_web"). Salen en el registro como líneas CAPTURA64.
+  capturas-web:
+    if: github.event_name == 'workflow_dispatch' && inputs.capturas_web
+    name: Capturas para la página
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capturas
+        shell: powershell
+        run: |
+          $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PWD\app\modules\Diagnostico.ps1`"" -NoNewWindow -PassThru
+          $null = $p.Handle; [void]$p.WaitForExit(600000)
+          $datos = Join-Path $env:LOCALAPPDATA 'McKaySystem'
+          New-Item -ItemType Directory $datos -Force | Out-Null
+          [IO.File]::WriteAllText((Join-Path $datos 'ajustes.json'), '{"Nombre":"Juan","UltimaVersionVista":"99","GuiaVista":true,"IconoPreguntado":true}')
+          $env:MCKAY_CAPTURA = Join-Path $PWD 'dist'
+          foreach ($tema in 'Daedalus', 'Oscuro', 'Claro') {
+            $env:MCKAY_TEMA = $tema
+            $p = Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -Sta -File `"$PWD\app\McKaySystem.ps1`" -Prueba" -NoNewWindow -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(240000)) { try { $p.Kill() } catch {} }
+          }
+          foreach ($png in Get-ChildItem dist -Filter '*.png') { Write-Host ("CAPTURA64:$($png.BaseName):" + [Convert]::ToBase64String([IO.File]::ReadAllBytes($png.FullName))) }
