@@ -182,8 +182,12 @@ docs/                   este documento y otros
 
 ## 8. Página web
 
-- Secciones: portada, números, "¿Te suena?", funciones con capturas, las 16 secciones, seguridad, comparación, novedades (se leen en vivo de GitHub), descargas, preguntas frecuentes, llamado final y pie.
-- **Descargas:** arriba de todo, a lo ancho, "Descargar desde Microsoft Store" (enlace fijo a la Store, siempre lleva a la versión publicada ahí, con aviso de que puede tener unos días de demora). Debajo, el instalador `.exe`, el comando y el ZIP.
+- **Regla (desde 3.8.4): la página no menciona ni enlaza a GitHub.** Solo queda la dirección github.io (un dominio propio cuesta plata; Juan decidió dejarla).
+- Secciones: portada (con «Nuevo: Recuperar archivos»), números, "¿Te suena?", funciones con capturas (Diagnóstico, ¿Qué le pasa a mi PC?, Limpiar y Recuperar archivos con el motor Aurora), las 17 secciones agrupadas como el menú de la app, seguridad, comparación, "Lo nuevo" (texto fijo y sencillo, sin lista por versión), descargas, preguntas, llamado final y pie.
+- Cambiador de capturas en la portada: Daedalus/Oscuro/Claro × Inicio/Diagnóstico/Recuperar archivos (`capturas/colores-<tema>[-diagnostico|-recuperar-resultados].webp`, salen de las capturas de la prueba de interfaz).
+- **Descargas:** dos tarjetas: Microsoft Store y el instalador `McKay-System.exe`, que se sirve desde la propia página (`descargas/McKay-System.exe`). Al publicar una versión, `publicar.yml` copia el .exe nuevo ahí y lo sube a main. Sin comando ni ZIP en la página (siguen adjuntos en la versión, para uso interno).
+- El número de versión de la página se lee de `app/version.txt` (misma dirección).
+- Pie: «Licencia Orión 2.0» enlaza a `licencia.html` (mismo texto que `app/licencias/Licencia-Orion.txt`: si cambia uno, cambiar el otro). `privacidad.html` habla del "servicio que aloja las descargas" en lugar de nombrar a GitHub.
 
 ## 9. Licencia Orión 2.0 (versión actual)
 

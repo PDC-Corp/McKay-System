@@ -130,8 +130,8 @@ nav .btn{min-height:40px;padding:0 16px;font-size:15px}
 .ver ul{margin:10px 0 0;padding-left:18px;color:var(--mute);font-size:15px}
 .ver li{margin:4px 0}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
-.opt.tienda{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
-.opt.tienda .tx{flex:1 1 320px;min-width:0}
+.opt{display:flex;flex-direction:column;align-items:flex-start}.opt .tx{width:100%}.opt.tienda{gap:18px}
+.opt.tienda .tx{flex:1}
 .opt.tienda h3{margin-bottom:6px}
 .opt.tienda .hash{margin-top:8px}
 .opt{background:var(--srf);border:1px solid var(--line);border-radius:12px;padding:26px}
@@ -394,14 +394,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 // Capturas de la cabecera: color y pantalla
 let tema="daedalus",pag="";
 const img=document.getElementById("shot");
-const nomT={daedalus:"Daedalus",oscuro:"Oscuro",claro:"Claro"},nomP={"":"Inicio","-diagnostico":"Diagnóstico"};
+const nomT={daedalus:"Daedalus",oscuro:"Oscuro",claro:"Claro"},nomP={"":"Inicio","-diagnostico":"Diagnóstico","-recuperar-resultados":"Recuperar archivos"};
 document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
   if(b.dataset.tema!==undefined){tema=b.dataset.tema;document.querySelectorAll("[data-tema]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
   else{pag=b.dataset.pag;document.querySelectorAll("[data-pag]").forEach(x=>x.setAttribute("aria-pressed",x===b))}
   img.src=`capturas/colores-${tema}${pag}.webp`;
   img.alt=`${nomP[pag]} de McKay System con el color ${nomT[tema]}`;
 }));
-["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico"].forEach(p=>{const i=new Image();i.src=`capturas/colores-${t}${p}.webp`}));
+["daedalus","oscuro","claro"].forEach(t=>["","-diagnostico","-recuperar-resultados"].forEach(p=>{const i=new Image();i.src=`capturas/colores-${t}${p}.webp`}));
 
 // Las secciones, como en el menú de la app
 const grps=[
