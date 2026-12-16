@@ -34,7 +34,7 @@ jobs:
           $omitir = 'PSAvoidUsingWriteHost', 'PSUseShouldProcessForStateChangingFunctions', 'PSUseApprovedVerbs', 'PSUseSingularNouns', 'PSAvoidGlobalVars', 'PSAvoidUsingPositionalParameters', 'PSUseBOMForUnicodeEncodedFile', 'PSAvoidUsingEmptyCatchBlock', 'PSUseDeclaredVarsMoreThanAssignments', 'PSAvoidUsingInvokeExpression', 'PSReviewUnusedParameter', 'PSAvoidUsingPlainTextForPassword', 'PSUseOutputTypeCorrectly', 'PSAvoidTrailingWhitespace'
           $r = @(foreach ($p in "app", "ci") { Invoke-ScriptAnalyzer -Path $p -Recurse -Severity Error, Warning -ExcludeRule $omitir })
           foreach ($x in $r) { Write-Host "::warning file=$($x.ScriptPath -replace [regex]::Escape("$PWD\"), ''),line=$($x.Line)::$($x.RuleName): $($x.Message)" }
-          Write-Host "::notice::Revisión del código: $($r.Count) avisos"
+          Write-Host "::notice::Revision del codigo (PSScriptAnalyzer): $($r.Count) avisos"
       - name: Guardar la ficha técnica de prueba
         if: always()
         uses: actions/upload-artifact@v4
