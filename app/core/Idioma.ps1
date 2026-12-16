@@ -35,16 +35,22 @@ $McKayIdioma = Get-IdiomaElegido
 $McKayEs = [Globalization.CultureInfo]::InvariantCulture
 try { $McKayEs = [Globalization.CultureInfo]::GetCultureInfo(@{ es = 'es-AR'; en = 'en-US'; pt = 'pt-BR' }[$McKayIdioma]) } catch {}
 
-$script:TrTextos = @{}
+# Distingue mayúsculas: "Completo" y "completo" pueden tener traducciones distintas
+$script:TrTextos = New-Object 'System.Collections.Generic.Dictionary[string,string]'
 $script:TrYa = New-Object System.Collections.Generic.HashSet[string]   # textos ya traducidos (no se vuelven a traducir)
 $script:TrPlantillas = New-Object System.Collections.Generic.List[object]
-$script:TrCache = @{}
+$script:TrCache = New-Object 'System.Collections.Generic.Dictionary[string,string]'
 $script:TrFaltan = $null
 if ($McKayIdioma -ne 'es') {
     try {
         $archivo = Join-Path (Split-Path -Parent $PSScriptRoot) "idiomas\$McKayIdioma.json"
-        $json = [IO.File]::ReadAllText($archivo, [Text.Encoding]::UTF8) | ConvertFrom-Json
-        foreach ($p in $json.PSObject.Properties) {
+        # ConvertFrom-Json de PowerShell 5.1 falla con claves que solo cambian en mayúsculas: se lee con el lector de .NET
+        Add-Type -AssemblyName System.Web.Extensions
+        $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
+        $ser.MaxJsonLength = [int]::MaxValue
+        $json = $ser.DeserializeObject([IO.File]::ReadAllText($archivo, [Text.Encoding]::UTF8))
+        foreach ($p in $json.GetEnumerator()) {
+            $p = [pscustomobject]@{ Name = [string]$p.Key; Value = [string]$p.Value }
             if ($p.Name.StartsWith('_')) { continue }
             $script:TrTextos[$p.Name] = "$($p.Value)"; [void]$script:TrYa.Add("$($p.Value)")
             if ($p.Name -match '\{\d(:n)?\}') {
@@ -57,7 +63,10 @@ if ($McKayIdioma -ne 'es') {
         # Las plantillas más largas (más específicas) se prueban primero
         $ord = @($script:TrPlantillas | Sort-Object { $_.Largo } -Descending)
         $script:TrPlantillas.Clear(); foreach ($o in $ord) { $script:TrPlantillas.Add($o) }
-    } catch {}
+    } catch {
+        # En las pruebas, que se vea si el archivo del idioma no se pudo leer
+        if ($env:MCKAY_TEXTOS_FALTAN) { try { [IO.File]::AppendAllText($env:MCKAY_TEXTOS_FALTAN, "ERROR AL CARGAR EL IDIOMA: $($_.Exception.Message)`r`n", [Text.Encoding]::UTF8) } catch {} }
+    }
     if ($env:MCKAY_TEXTOS_FALTAN) { $script:TrFaltan = New-Object System.Collections.Generic.HashSet[string] }
 }
 
