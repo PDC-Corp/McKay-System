@@ -343,6 +343,12 @@ try {
         if ($hechos -notcontains 'Prueba McKay.dwg') { Falla 'Módulo: la copia .bak no se guardó como .dwg.' } else { Bien 'la copia .bak quedó como .dwg' }
         if ($hayCopia) { if ($hechos -notcontains 'Solo en copia.png') { Falla 'Módulo: falta lo de la copia de Windows.' } elseif ([Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $carp.FullName 'Solo en copia.png'))) -ne [Convert]::ToBase64String($orig['Solo en copia.png'])) { Falla 'Módulo: lo de la copia de Windows no es idéntico.' } else { Bien 'copia de Windows recuperada idéntica' } }
         if (@($s.Resumen.Avisos).Count) { Falla "Módulo: avisos al recuperar: $(@($s.Resumen.Avisos) -join ' | ')" }
+        if (@($s.Resumen.Hechos).Count -ne $sel.Count) { Falla "Módulo: dice que recuperó $(@($s.Resumen.Hechos).Count) de $($sel.Count) (la lista no podría anotarlos)." } else { Bien 'avisa qué recuperó, para anotarlo en la lista' }
+    }
+    # 3a. Seguir recuperando con la misma búsqueda (sin analizar de nuevo): el disco no cambió, tiene que salir igual
+    if ($iRec) {
+        $s3 = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iRec.Id, "destino:$destino") -Sync $s3
+        if ($s3.Error -or @($s3.Resumen.Hechos).Count -ne 1 -or @($s3.Resumen.Avisos).Count) { Falla "Módulo: no se pudo recuperar por segunda vez con la misma búsqueda ($($s3.Error) $(@($s3.Resumen.Avisos) -join ' | '))" } else { Bien 'se puede volver a recuperar con la misma búsqueda' }
     }
     # 3b. Historial de archivos de Windows (copia en un disco externo)
     $u = $env:USERNAME

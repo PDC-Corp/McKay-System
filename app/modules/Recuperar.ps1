@@ -546,6 +546,7 @@ $dest = Join-Path $destBase ("Recuperado por McKay {0}" -f (Get-Date).ToString('
 New-Item -ItemType Directory -Path $dest -Force -ErrorAction Stop | Out-Null
 $raizDest = [IO.Path]::GetPathRoot($dest).ToUpper()
 $ok = 0; $dudosos = 0
+$hechos = New-Object System.Collections.Generic.List[string]
 $i = 0
 foreach ($id in $lista) {
     $i++; $nombre = $null
@@ -561,7 +562,7 @@ foreach ($id in $lista) {
                 $archivo = Get-DestinoLibre $dest $nombre
                 $estado = [McKay.Recupera]::Copiar($a, $archivo)
                 if ($a.Recuperable -lt 100 -or $estado -in 'distinto', 'vacio') { $dudosos++; Log "   ? $nombre ($($a.Recuperable) %, $estado)" } else { Log "   OK $nombre" }
-                $ok++
+                $ok++; $hechos.Add($id)
             }
             'papelera' {
                 $ruta = $p[1]
@@ -569,13 +570,13 @@ foreach ($id in $lista) {
                 $nombre = if ($info) { $info.Nombre } else { Split-Path $ruta -Leaf }
                 Paso "Copiando $nombre de la papelera" $lista.Count
                 Copy-Item -LiteralPath $ruta -Destination (Get-DestinoLibre $dest $nombre) -Recurse -Force -ErrorAction Stop
-                Log "   OK $nombre"; $ok++
+                Log "   OK $nombre"; $ok++; $hechos.Add($id)
             }
             'historial' {
                 $nombre = $p[2]
                 Paso "Copiando $nombre del Historial de archivos" $lista.Count
                 Copy-Item -LiteralPath $p[1] -Destination (Get-DestinoLibre $dest $nombre) -Force -ErrorAction Stop
-                Log "   OK $nombre"; $ok++
+                Log "   OK $nombre"; $ok++; $hechos.Add($id)
             }
             'copia' {
                 $ruta = $p[1]; $ext = $p[2]
@@ -583,7 +584,7 @@ foreach ($id in $lista) {
                 if ($ext) { $nombre = [IO.Path]::GetFileNameWithoutExtension($nombre) + ".$ext" }
                 Paso "Copiando $nombre" $lista.Count
                 Copy-Item -LiteralPath $ruta -Destination (Get-DestinoLibre $dest $nombre) -Force -ErrorAction Stop
-                Log "   OK $nombre"; $ok++
+                Log "   OK $nombre"; $ok++; $hechos.Add($id)
             }
             'version' {
                 $link = Open-Sombra $p[1]
@@ -591,7 +592,7 @@ foreach ($id in $lista) {
                 $nombre = Split-Path $p[2] -Leaf
                 Paso "Copiando $nombre de una copia de Windows" $lista.Count
                 Copy-Item -LiteralPath ($link + $p[2]) -Destination (Get-DestinoLibre $dest $nombre) -Force -ErrorAction Stop
-                Log "   OK $nombre"; $ok++
+                Log "   OK $nombre"; $ok++; $hechos.Add($id)
             }
         }
     }
@@ -601,4 +602,4 @@ Close-Sombras
 Write-McKayLog 'Recuperar' "Recuperados $ok de $($lista.Count) en $dest"
 $txt = "Están en la carpeta «$(Split-Path $dest -Leaf)», dentro de $destBase."
 if ($dudosos) { $txt += " $dudosos podrían estar incompletos o dañados: probá abrirlos." }
-Set-Resumen -Titulo $(if ($ok -eq 1) { 'Se recuperó 1 archivo' } else { "Se recuperaron $ok archivos" }) -Texto $txt
+Set-Resumen -Titulo $(if ($ok -eq 1) { 'Se recuperó 1 archivo' } else { "Se recuperaron $ok archivos" }) -Texto $txt -Hechos $hechos.ToArray()

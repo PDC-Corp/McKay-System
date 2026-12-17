@@ -1,5 +1,14 @@
 ﻿[
   {
+    "Version": "3.9.2",
+    "Fecha": "2026-12-17",
+    "Cambios": [
+      "Recuperar archivos tiene «Marcar todo»: marca de una vez todo lo que se puede recuperar.",
+      "Después de recuperar, tocás «Recuperar otra cosa» y seguís con la misma lista, sin buscar de nuevo. Lo que ya recuperaste queda anotado.",
+      "La búsqueda no vence: podés dejarla buscando de noche y recuperar al otro día. Mientras busca, la PC no se suspende."
+    ]
+  },
+  {
     "Version": "3.9.1",
     "Fecha": "2026-12-17",
     "Cambios": [

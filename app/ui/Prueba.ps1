@@ -173,6 +173,28 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     if (@($lstMod.Items).Count -ne 1) { & $err 'Recuperar archivos: el buscador por nombre no filtra' }
     $txtModFiltro.Text = ''; Update-FiltroOrden
     if ($txtModAnalizar.Text -ne (Tr 'Buscar otra cosa')) { & $err 'Recuperar archivos: el botón para volver a las preguntas no dice «Buscar otra cosa»' }
+    # Marcar todo: solo lo que se ve y se puede recuperar (nunca lo escondido ni los avisos)
+    $clic = { param($b) $b.RaiseEvent((New-Object System.Windows.RoutedEventArgs([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent))) }
+    if ($btnModTodos.Visibility -ne 'Visible' -or $btnModNinguno.Visibility -ne 'Visible') { & $err 'Recuperar archivos: falta «Marcar todo» en los resultados' }
+    & $clic $btnModTodos
+    $marc = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id })
+    if ($marc.Count -ne 2 -or $marc -contains 'info:no|C|ntfs:77') { & $err "Recuperar archivos: «Marcar todo» marcó $($marc.Count) en vez de los 2 que se pueden recuperar" }
+    & $clic $btnModNinguno
+    if (@($script:ModItems | Where-Object { $_.Marcado }).Count) { & $err 'Recuperar archivos: «Ninguno» no desmarcó todo' }
+    # La búsqueda no vence: aunque pasen días o la PC se suspenda, se puede seguir recuperando
+    $script:Guardado['Recuperar'].Fecha = (Get-Date).AddDays(-2); $script:UltimaSuspension = Get-Date
+    if (Test-AnalisisViejo $script:Guardado['Recuperar'] 'Recuperar') { & $err 'Recuperar archivos: la búsqueda quedó vieja por tiempo o por suspender la PC' }
+    $script:UltimaSuspension = [datetime]::MinValue
+    # Después de recuperar uno, se vuelve a la misma lista con lo recuperado anotado y desmarcado
+    $script:ModItems[1].Marcado = $true
+    Set-RecHechos ([pscustomobject]@{ Resumen = [pscustomobject]@{ Hechos = @('papelera|C:\$Recycle.Bin\S-1\$RAB12.jpg') } })
+    Set-ModFin 'ok' 'Se recuperó 1 archivo' 'Están en la carpeta.'
+    if ("$($btnModOtra.Content)" -ne (Tr 'Recuperar otra cosa')) { & $err "Recuperar archivos: al terminar no ofrece «Recuperar otra cosa» ($($btnModOtra.Content))" }
+    & $clic $btnModOtra
+    if ($script:ModEstado -ne 'lista' -or @($script:ModItems).Count -ne 4) { & $err 'Recuperar archivos: «Recuperar otra cosa» no volvió a la misma lista' }
+    $f = @($script:ModItems | Where-Object { $_.Id -like 'papelera|*' })[0]
+    if ($f.Marcado -or "$($f.DetalleEs)" -notlike 'Ya lo recuperaste a las *') { & $err "Recuperar archivos: lo ya recuperado no quedó anotado y desmarcado ('$($f.DetalleEs)')" }
+    Set-ModFin 'ok' 'x' 'y'
     # Muchos archivos encontrados (un disco grande): la lista tiene que seguir respondiendo
     $muchos = @(for ($k = 0; $k -lt 3000; $k++) { & $it "rec|C|ntfs:$k|archivo$k.jpg|\Users\x" 'Borrados que se pueden recuperar' "archivo$k.jpg" })
     Show-Pagina 'Ficha'

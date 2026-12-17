@@ -291,8 +291,9 @@ function Save-Config { param($Config)
 function Get-EspacioLibre { (Get-PSDrive ($env:SystemDrive.TrimEnd(':'))).Free }
 
 # Resumen final que ve el usuario
-function Set-Resumen { param([string]$Titulo, [string]$Texto, [bool]$Reinicio = $false)
-    if ($Sync) { $Sync.Resumen = [pscustomobject]@{ Titulo = $Titulo; Texto = $Texto; Reinicio = $Reinicio; Avisos = $Avisos.ToArray() } }
+function Set-Resumen { param([string]$Titulo, [string]$Texto, [bool]$Reinicio = $false, [string[]]$Hechos = @())
+    # Hechos: los Ids que se aplicaron bien (Recuperar archivos los marca en la lista para seguir con otra cosa)
+    if ($Sync) { $Sync.Resumen = [pscustomobject]@{ Titulo = $Titulo; Texto = $Texto; Reinicio = $Reinicio; Avisos = $Avisos.ToArray(); Hechos = @($Hechos) } }
     foreach ($a in $Avisos) { Log "   No se pudo: $a" 'Yellow' }
     Log ''
     Log "== $Titulo" 'Green'

@@ -844,14 +844,17 @@ $TimerSueno.Add_Tick({
     $script:UltimoTic = $ahora
 })
 $TimerSueno.Start()
-# ¿El análisis guardado sigue sirviendo? No, si pasó más de media hora o la PC se suspendió después
-function Test-AnalisisViejo { param($G)
+# ¿El análisis guardado sigue sirviendo? No, si pasó más de media hora o la PC se suspendió después.
+# Recuperar archivos no vence: solo lee el disco, y al recuperar cada archivo se vuelve a revisar en el disco
+# (si ya no está o algo lo pisó, se dice en ese momento). Así se puede dejar buscando de noche y recuperar de a poco.
+function Test-AnalisisViejo { param($G, [string]$Clave = '')
     if (-not $G) { return $true }
+    if ($Clave -eq 'Recuperar') { return $false }
     (((Get-Date) - $G.Fecha).TotalMinutes -gt $MinutosAnalisis) -or ($script:UltimaSuspension -gt $G.Fecha)
 }
 function Get-HaceCuanto { param([datetime]$F)
     $min = [int][math]::Floor(((Get-Date) - $F).TotalMinutes)
-    if ($min -lt 1) { 'recién' } elseif ($min -eq 1) { 'hace 1 minuto' } elseif ($min -lt 60) { "hace $min minutos" } else { "a las $($F.ToString('HH:mm'))" }
+    if ($min -lt 1) { 'recién' } elseif ($min -eq 1) { 'hace 1 minuto' } elseif ($min -lt 60) { "hace $min minutos" } elseif ($F.Date -eq (Get-Date).Date) { "hoy a las $($F.ToString('HH:mm'))" } elseif ($F.Date -eq (Get-Date).Date.AddDays(-1)) { "ayer a las $($F.ToString('HH:mm'))" } else { "el $($F.ToString('dd/MM')) a las $($F.ToString('HH:mm'))" }
 }
 $TimerMod = New-Object System.Windows.Threading.DispatcherTimer
 $TimerMod.Interval = [TimeSpan]::FromMilliseconds(250)
@@ -881,7 +884,7 @@ function Restore-Analisis { param([string]$Clave)
     $script:AvisoViejo = $false
     $g = $script:Guardado[$Clave]
     if (-not $g) { return }
-    if (Test-AnalisisViejo $g) {
+    if (Test-AnalisisViejo $g $Clave) {
         [void]$script:Guardado.Remove($Clave)
         $txtModUltima.Text = Tr ("El último análisis ($(Get-HaceCuanto $g.Fecha)) quedó viejo$(if ($script:UltimaSuspension -gt $g.Fecha) { ': la PC se suspendió después' } else { '' }). Analizá de nuevo para ver cómo está la PC ahora.")
         $script:AvisoViejo = $true
@@ -896,7 +899,7 @@ function Restore-Analisis { param([string]$Clave)
             $script:EnLote = $false
             Update-Seleccion
         }
-        $txtModHace.Text = Tr ("Es el análisis de $(Get-HaceCuanto $g.Fecha). Si cambiaste algo en la PC, tocá «Analizar de nuevo».")
+        $txtModHace.Text = if ($Clave -eq 'Recuperar' -and $g.Fase -eq 'Resultados') { Tr ("Es la búsqueda de $(Get-HaceCuanto $g.Fecha). Cada archivo se vuelve a revisar en el disco al recuperarlo.") } else { Tr ("Es el análisis de $(Get-HaceCuanto $g.Fecha). Si cambiaste algo en la PC, tocá «Analizar de nuevo».") }
         $spModHace.Visibility = 'Visible'
     } catch {
         $script:EnLote = $false
@@ -1054,6 +1057,7 @@ function Set-ModFin { param([string]$Tipo, [string]$Titulo, [string]$Texto, [boo
     $txtModFinSub.Text = Tr ($Texto + $(if ($Reinicio) { "`n`nHace falta reiniciar la PC para terminar." } else { '' }))
     $btnModReiniciar.Visibility = if ($Reinicio) { 'Visible' } else { 'Collapsed' }
     $btnModComoAdmin.Visibility = 'Collapsed'
+    $btnModOtra.Content = Tr $(if ($script:ModActual -eq 'Recuperar' -and $script:Guardado.ContainsKey('Recuperar') -and $script:Guardado['Recuperar'].Fase -eq 'Resultados') { 'Recuperar otra cosa' } else { 'Analizar de nuevo' })
     # Si algo salió mal (o se cortó), se puede reportar desde acá con lo que mostró la app
     $btnModReportar.Visibility = if ($Tipo -ne 'ok') { 'Visible' } else { 'Collapsed' }
     $script:FinMostrado = "$Titulo`n$Texto".Trim()
@@ -1064,6 +1068,7 @@ function Start-Modulo { param([string]$Modo, [string[]]$Ids = @(), [string[]]$De
     if ($script:Trabajo) { Show-Dialogo -Titulo 'Esperá a que termine el diagnóstico' -Texto 'Cuando termine, vas a poder seguir.' -Si 'Entendido' -No '' -Icono 'E916'; return }
     if ($script:TrabajoMod) { return }
     $btnModAnalizar.IsEnabled = $false; $btnModAplicar.IsEnabled = $false
+    if ($script:ModActual -eq 'Recuperar') { Set-SinSuspender $true }   # la búsqueda a fondo puede durar horas
     $enCurso = @{ Espacio = 'Borrando'; Historial = 'Deshaciendo'; Ficha = 'Generando la ficha'; Desinstalar = 'Desinstalando'; Limpiar = 'Limpiando'; Actualizar = 'Actualizando'; Optimizar = 'Optimizando'; Seguridad = 'Arreglando'; Reparar = 'Reparando'; Drivers = 'Instalando drivers'; Mantenimiento = 'Haciendo el mantenimiento' }
     $bdModBarra.Background = if ($script:ModActual -eq 'Recuperar') { Pincel $Pal.AUR } else { Pincel $Pal.ACC }
     $txtModProgTit.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and @($Ids).Count) { if ($Modo -eq 'Ejecutar') { 'Recuperando con el motor Aurora' } else { 'El motor Aurora está buscando tus archivos' } } elseif ($Modo -eq 'Ejecutar') { if ($enCurso.ContainsKey($script:ModActual)) { $enCurso[$script:ModActual] } else { 'Aplicando lo marcado' } } elseif (@($Ids).Count) { 'Preparando la revisión' } else { 'Analizando' })
@@ -1354,6 +1359,10 @@ function Show-ResultadoAnalisis { param($s)
         $script:Orden = 'az'; $script:Tipo = 'todos'; $script:VerOcultos = $false; $txtModFiltro.Text = ''; $script:TimerFiltro.Stop(); Update-FiltroOrden
     }
     $script:ModFase = "$($s.Fase)"
+    if ($script:ModActual -eq 'Recuperar') {
+        $verTodo = if ("$($s.Fase)" -eq 'Resultados') { 'Visible' } else { 'Collapsed' }
+        $btnModTodos.Visibility = $verTodo; $btnModNinguno.Visibility = $verTodo
+    } else { $btnModNinguno.Visibility = 'Visible' }
     $txtModAnalizar.Text = Tr $(if ($script:ModActual -eq 'Recuperar' -and $s.Fase -eq 'Resultados') { 'Buscar otra cosa' } elseif ($s.Fase -eq 'Elegir') { 'Empezar de nuevo' } else { 'Analizar de nuevo' })
     $txtModAplicar.Text = Tr ('Aplicar lo marcado')
     Set-ModEstado 'lista'
@@ -1373,8 +1382,13 @@ function Complete-Modulo {
     $script:TrabajoMod = $null
     $btnModAnalizar.IsEnabled = $true
     $s = $script:SyncMod
-    # Después de aplicar, lo que se había analizado ya no vale
-    if ($s.Modo -eq 'Ejecutar') { [void]$script:Guardado.Remove($script:ModActual) }
+    # Después de aplicar, lo que se había analizado ya no vale (menos en Recuperar archivos: recuperar no cambia
+    # el disco revisado, así que la lista sigue sirviendo para recuperar otra cosa)
+    if ($s.Modo -eq 'Ejecutar') {
+        if ($script:ModActual -eq 'Recuperar' -and $script:Guardado.ContainsKey('Recuperar')) { Set-RecHechos $s }
+        else { [void]$script:Guardado.Remove($script:ModActual) }
+    }
+    if ($script:ModActual -eq 'Recuperar') { Set-SinSuspender $false }
     Set-Barra $cModA $cModB 100
     if ($s.Cancelado) {
         Set-ModFin 'cancel' 'Cancelado' 'Se detuvo a pedido tuyo. Lo que ya se había hecho queda hecho (está en el detalle técnico); lo que faltaba no se tocó.'
@@ -1477,11 +1491,27 @@ function Stop-ModuloActual { param([string]$Origen = 'botón Cancelar')
 }
 $btnModAnalizar.Add_Click({ Start-Modulo 'Analizar' })
 $btnModEmpezar.Add_Click({ Start-Modulo 'Analizar' })
-$btnModOtra.Add_Click({ Start-Modulo 'Analizar' })
+$btnModOtra.Add_Click({
+    # Recuperar archivos: vuelve a la misma lista para seguir recuperando, sin buscar de nuevo
+    if ($script:ModActual -eq 'Recuperar' -and $script:Guardado.ContainsKey('Recuperar') -and $script:Guardado['Recuperar'].Fase -eq 'Resultados') {
+        Restore-Analisis 'Recuperar'
+        if ($script:ModEstado -eq 'lista') { return }
+    }
+    Start-Modulo 'Analizar'
+})
 $btnModInicio.Add_Click({ Go-To 'Inicio' })
 $btnModDiag.Add_Click({ Go-To 'Diag' })
 $script:EnLote = $false
-$btnModTodos.Add_Click({ $script:EnLote = $true; foreach ($i in $script:ModItems) { if ($i.VerCheck -eq 'Visible') { $i.Marcado = $true } }; $script:EnLote = $false; Update-Seleccion })
+$btnModTodos.Add_Click({
+    $script:EnLote = $true
+    if ($script:ModActual -eq 'Recuperar') {
+        # Solo lo que se ve en la lista (respeta el buscador) y se puede recuperar; nunca lo escondido
+        foreach ($i in @($lstMod.ItemsSource)) { if ($i -and $i.VerCheck -eq 'Visible' -and -not $i.Oculto) { $i.Marcado = $true } }
+    } else {
+        foreach ($i in $script:ModItems) { if ($i.VerCheck -eq 'Visible') { $i.Marcado = $true } }
+    }
+    $script:EnLote = $false; Update-Seleccion
+})
 $btnModNinguno.Add_Click({ $script:EnLote = $true; foreach ($i in $script:ModItems) { $i.Marcado = $false }; $script:EnLote = $false; Update-Seleccion })
 $btnModLog.Add_Click({
     if ($txtModLog.Visibility -eq 'Visible') { $txtModLog.Visibility = 'Collapsed'; $txtModLogBtn.Text = Tr ('Ver detalle técnico') }
@@ -1511,7 +1541,7 @@ function Start-RecuperarMarcados { param([string[]]$Ids)
 $btnModAplicar.Add_Click({
     # Nada se aplica en base a un análisis viejo: si pasó mucho tiempo o la PC se suspendió, se vuelve a analizar
     $g = $script:Guardado[$script:ModActual]
-    if ($g -and (Test-AnalisisViejo $g)) {
+    if ($g -and (Test-AnalisisViejo $g $script:ModActual)) {
         $porque = if ($script:UltimaSuspension -gt $g.Fecha) { 'La PC se suspendió después de analizar' } else { "El análisis es de $(Get-HaceCuanto $g.Fecha)" }
         Show-Dialogo -Titulo 'Primero hay que analizar de nuevo' -Texto "$porque, y desde entonces la PC pudo cambiar. Para no tocar nada en base a información vieja, se vuelve a analizar y después elegís de nuevo." -Si 'Analizar de nuevo' -No 'Cancelar' -Icono 'E72C' -Tono 'Ambar' -AlAceptar { [void]$script:Guardado.Remove($script:ModActual); Start-Modulo 'Analizar' }
         return
@@ -1578,6 +1608,31 @@ function Get-EstimacionRecuperar { param([string[]]$Ids)
 }
 # Recuperar archivos: en cada pregunta, «No sé» y las opciones concretas no van juntas
 # Recuperar archivos: qué preguntas quedaron sin responder (cada una necesita al menos una opción, aunque sea «No sé»)
+# Recuperar archivos: lo que ya se recuperó queda en la lista, desmarcado y con la hora, para seguir con otra cosa
+function Set-RecHechos { param($S)
+    $g = $script:Guardado['Recuperar']
+    $hechos = @(); if ($S.Resumen -and $S.Resumen.Hechos) { $hechos = @($S.Resumen.Hechos) }
+    $hora = (Get-Date).ToString('HH:mm')
+    if ($hechos.Count) {
+        $set = New-Object 'System.Collections.Generic.HashSet[string]'
+        foreach ($h in $hechos) { [void]$set.Add("$h") }
+        foreach ($i in @($g.Items)) {
+            if ($i -and $set.Contains("$($i.Id)")) {
+                $det = "$($i.Detalle)" -replace '^Ya lo recuperaste a las \d\d:\d\d\. ', ''
+                $i.Detalle = "Ya lo recuperaste a las $hora. $det"
+            }
+        }
+    }
+    $g.Marcas = @()
+}
+# Recuperar archivos: mientras busca o recupera, que Windows no suspenda la PC (la pantalla sí se puede apagar)
+if (-not ('McKay.Energia' -as [type])) {
+    Add-Type -Namespace McKay -Name Energia -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
+}
+function Set-SinSuspender { param([bool]$Activo)
+    # ES_CONTINUOUS (0x80000000) + ES_SYSTEM_REQUIRED (0x1); solo ES_CONTINUOUS lo vuelve a la normalidad
+    try { [void][McKay.Energia]::SetThreadExecutionState($(if ($Activo) { [uint32]2147483649 } else { [uint32]2147483648 })) } catch {}
+}
 function Get-RecFaltan {
     $faltan = New-Object System.Collections.Generic.List[string]
     foreach ($pre in 'tipo', 'cuando', 'donde', 'disco') {

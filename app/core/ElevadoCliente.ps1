@@ -108,7 +108,7 @@ function Invoke-ConPermisos { param([string]$Ruta, [string]$Modo, [string[]]$Ids
     $r = $null; try { $r = Get-Content (Join-Path $dir "resultado.$n.json") -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch {}
     if ($r) {
         if ($r.Error -and -not $Sync.Error) { $Sync.Error = "$($r.Error)" }
-        if ($r.Resumen) { $Sync.Resumen = [pscustomobject]@{ Titulo = "$($r.Resumen.Titulo)"; Texto = "$($r.Resumen.Texto)"; Reinicio = [bool]$r.Resumen.Reinicio; Avisos = @($r.Resumen.Avisos | Where-Object { $_ }) } }
+        if ($r.Resumen) { $Sync.Resumen = [pscustomobject]@{ Titulo = "$($r.Resumen.Titulo)"; Texto = "$($r.Resumen.Texto)"; Reinicio = [bool]$r.Resumen.Reinicio; Avisos = @($r.Resumen.Avisos | Where-Object { $_ }); Hechos = @($r.Resumen.Hechos | Where-Object { $_ }) } }
         if ($r.Items) { $Sync.Items = @($r.Items | Where-Object { $_ }) }
         if ($r.Fase) { $Sync.Fase = "$($r.Fase)" }
     }
