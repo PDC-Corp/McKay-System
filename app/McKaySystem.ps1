@@ -977,7 +977,7 @@ function Update-Seleccion {
         $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
         $txtModResLbl.Text = Tr ('Vas a buscar')
         $txtModResNum.Text = Tr $(if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" })
-        $faltanRec = Get-RecFaltan
+        $faltanRec = @(Get-RecFaltan)
         $txtModResSub.Text = Tr $(if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } else { Get-EstimacionRecuperar @($marc | ForEach-Object { $_.Id }) })
         if ($faltanRec.Count) { $txtModSel.Text = (Tr 'Falta elegir:') + ' ' + (@($faltanRec | ForEach-Object { Tr $_ }) -join ' · ') }
         $btnModAplicar.IsEnabled = $true
@@ -1517,7 +1517,7 @@ $btnModAplicar.Add_Click({
         return
     }
     if ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Recuperar') {
-        $faltanRec = Get-RecFaltan
+        $faltanRec = @(Get-RecFaltan)
         if ($faltanRec.Count) {
             # Lleva la lista a la primera pregunta sin responder
             $prim = @($script:ModItems | Where-Object { "$($_.GrupoEs)" -eq $faltanRec[0] -or "$($_.Grupo)" -eq $faltanRec[0] })[0]
@@ -1589,7 +1589,7 @@ function Get-RecFaltan {
         }
         if ($grupo -and -not $hay) { $faltan.Add($grupo) }
     }
-    , $faltan.ToArray()
+    $faltan.ToArray()
 }
 function Set-RecExclusivo { param($It)
     if (-not $It -or -not $It.Marcado) { return }
