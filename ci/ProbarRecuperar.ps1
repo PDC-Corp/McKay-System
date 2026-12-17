@@ -360,6 +360,52 @@ try {
         if (-not $hecho -or [Convert]::ToBase64String([IO.File]::ReadAllBytes($hecho.FullName)) -ne [Convert]::ToBase64String($bHis)) { Falla 'Módulo: el Historial de archivos no recuperó la versión más nueva con su nombre original.' } else { Bien 'Historial de archivos: la versión más nueva, con su nombre original' }
     }
 
+    # 3c. Lo que abrió hace poco (Windows y AutoCAD), copias que siguen en la PC, carpeta de guardado de AutoCAD y la nube
+    New-Item -ItemType Directory "$($L):\Obra TP" -Force | Out-Null
+    [IO.File]::WriteAllBytes("$($L):\Obra TP\Plano borrado.dwg", (New-Contenido -Ext dwg -Tamano 50000 -Semilla 21))
+    $dirRec = Join-Path $env:APPDATA 'Microsoft\Windows\Recent'; New-Item -ItemType Directory $dirRec -Force | Out-Null
+    $lnkPrueba = Join-Path $dirRec 'Plano borrado McKay.lnk'
+    $sc = (New-Object -ComObject WScript.Shell).CreateShortcut($lnkPrueba); $sc.TargetPath = "$($L):\Obra TP\Plano borrado.dwg"; $sc.Save()
+    Remove-Item -LiteralPath "$($L):\Obra TP\Plano borrado.dwg" -Force
+    $acad = 'HKCU:\Software\Autodesk\AutoCAD\R99.0\ACAD-9999:409'
+    $dirSv = Join-Path $env:TEMP 'McKay guardado AutoCAD'; New-Item -ItemType Directory $dirSv -Force | Out-Null
+    [IO.File]::WriteAllBytes((Join-Path $dirSv 'Plano_1_1_1234.sv$'), (New-Contenido -Ext dwg -Tamano 40000 -Semilla 22))
+    New-Item -Path "$acad\Recent File List" -Force | Out-Null
+    New-ItemProperty -Path "$acad\Recent File List" -Name 'File1' -Value "$($L):\Obra TP\Corte AutoCAD.dwg" -Force | Out-Null
+    New-Item -Path "$acad\Profiles\<<Unnamed Profile>>\General" -Force | Out-Null
+    New-ItemProperty -Path "$acad\Profiles\<<Unnamed Profile>>\General" -Name 'SavefilePath' -Value $dirSv -Force | Out-Null
+    $dirViva = Join-Path $env:USERPROFILE 'McKay prueba copias'; New-Item -ItemType Directory $dirViva -Force | Out-Null
+    [IO.File]::WriteAllBytes((Join-Path $dirViva 'Plano vivo.dwg'), (New-Contenido -Ext dwg -Tamano 30000 -Semilla 23))
+    $dirDropbox = Join-Path $env:APPDATA 'Dropbox'; $habiaDropbox = Test-Path -LiteralPath $dirDropbox
+    New-Item -ItemType Directory $dirDropbox -Force | Out-Null
+    try {
+        $reloj = [Diagnostics.Stopwatch]::StartNew()
+        $s = Nuevo-Sync; & $mod -Modo Analizar -Ids (@('tipo:planos', 'cuando:nose', 'donde:nose', "disco:$L") + $ctx) -Sync $s
+        Write-Host "         Búsqueda con planos: $($reloj.Elapsed.TotalSeconds.ToString('0.0')) s"
+        $lst3 = @($s.Items)
+        foreach ($i in @($lst3 | Where-Object { $_.Id -like 'info:reciente*' -or $_.Id -like 'nube:*' -or $_.Grupo -eq 'Copias que siguen en tu PC' -or $_.Titulo -like '*.sv$' })) { Write-Host ("         [{0}] {1} · {2}" -f $i.Grupo, $i.Titulo, $i.Detalle) }
+        if (-not @($lst3 | Where-Object { $_.Id -eq "info:reciente|$($L):\Obra TP\Plano borrado.dwg" }).Count) { Falla 'Módulo: no mostró el plano abierto hace poco (lista de Windows) que ya no está.' } else { Bien 'lo que abrió hace poco (Windows)' }
+        if (-not @($lst3 | Where-Object { $_.Id -eq "info:reciente|$($L):\Obra TP\Corte AutoCAD.dwg" }).Count) { Falla 'Módulo: no mostró el plano de la lista de recientes de AutoCAD.' } else { Bien 'lo que abrió hace poco (AutoCAD)' }
+        $iViva = @($lst3 | Where-Object { $_.Id -eq "copia|$(Join-Path $dirViva 'Plano vivo.dwg')|" })[0]
+        if (-not $iViva) { Falla 'Módulo: no encontró la copia que sigue en la PC.' } elseif ($iViva.Grupo -ne 'Copias que siguen en tu PC') { Falla "Módulo: la copia que sigue quedó en '$($iViva.Grupo)'." } else { Bien 'copias que siguen en la PC' }
+        if (-not @($lst3 | Where-Object { $_.Titulo -eq 'Plano_1_1_1234.sv$' -and $_.Id -like 'copia|*' }).Count) { Falla 'Módulo: no buscó en la carpeta de guardado que eligió AutoCAD.' } else { Bien 'carpeta de guardado de AutoCAD' }
+        $iNube = @($lst3 | Where-Object { $_.Id -eq 'nube:Dropbox' })[0]
+        if (-not $iNube -or $iNube.Url -ne 'https://www.dropbox.com/deleted_files') { Falla 'Módulo: no ofreció la papelera de Dropbox.' } else { Bien 'papelera de la nube' }
+        $s2 = Nuevo-Sync; & $mod -Modo Analizar -Ids (@('tipo:fotos', 'cuando:nose', 'donde:nose', "disco:$L") + $ctx) -Sync $s2
+        if (@($s2.Items | Where-Object { $_.Grupo -eq 'Copias que siguen en tu PC' -or $_.Id -like 'info:reciente*' }).Count) { Falla 'Módulo: con fotos no tendría que listar copias de planos ni planos recientes.' } else { Bien 'lo nuevo respeta el tipo elegido' }
+        if ($iViva) {
+            $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iViva.Id, "destino:$destino") -Sync $s
+            $hecho = @(Get-ChildItem $destino -Recurse -File -Filter 'Plano vivo.dwg')[0]
+            if (-not $hecho) { Falla 'Módulo: no copió la copia que sigue en la PC.' } else { Bien 'recupera la copia que sigue en la PC' }
+        }
+    }
+    finally {
+        Remove-Item -LiteralPath $lnkPrueba -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath 'HKCU:\Software\Autodesk\AutoCAD\R99.0' -Recurse -Force -ErrorAction SilentlyContinue
+        Remove-Item -LiteralPath $dirSv, $dirViva -Recurse -Force -ErrorAction SilentlyContinue
+        if (-not $habiaDropbox) { Remove-Item -LiteralPath $dirDropbox -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+
     # 4. Nunca en el mismo disco
     $s = Nuevo-Sync; & $mod -Modo Ejecutar -Ids @($iRec.Id, "destino:$($L):\") -Sync $s
     if (-not @($s.Resumen.Avisos | Where-Object { $_ -match 'mismo disco' }).Count) { Falla 'Módulo: dejó guardar en el mismo disco.' } else { Bien 'no deja guardar en el mismo disco' }

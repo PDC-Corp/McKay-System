@@ -87,6 +87,70 @@ function Get-Cabecera { param([string]$Ruta)
 }
 function Format-FechaRec { param([datetime]$F) if ($F -gt [datetime]'1990-01-01') { $F.ToString('dd/MM/yyyy') } else { '' } }
 
+# Configuración de AutoCAD de la persona (HKEY_USERS con su SID: con permisos de otra cuenta, HKCU sería de esa cuenta)
+function Get-ClavesAcad { param([string]$Sid)
+    foreach ($prod in 'AutoCAD', 'AutoCAD LT') {
+        foreach ($r in @(Get-ChildItem -LiteralPath "Registry::HKEY_USERS\$Sid\Software\Autodesk\$prod" -ErrorAction SilentlyContinue)) {
+            foreach ($a in @(Get-ChildItem -LiteralPath $r.PSPath -ErrorAction SilentlyContinue | Where-Object { $_.PSChildName -like 'ACAD*' })) { $a.PSPath }
+        }
+    }
+}
+# Carpetas donde AutoCAD guarda sus copias automáticas (.sv$), si la persona la cambió en Opciones
+function Get-CarpetasGuardadoAcad { param([string]$Sid)
+    foreach ($a in @(Get-ClavesAcad $Sid)) {
+        foreach ($pf in @(Get-ChildItem -LiteralPath "$a\Profiles" -ErrorAction SilentlyContinue)) {
+            $v = "$((Get-ItemProperty -LiteralPath "$($pf.PSPath)\General" -ErrorAction SilentlyContinue).SavefilePath)".Trim()
+            if ($v) { [Environment]::ExpandEnvironmentVariables($v).TrimEnd('\') }
+        }
+    }
+}
+# Los últimos planos que abrió AutoCAD (su lista de archivos recientes)
+function Get-RecientesAcad { param([string]$Sid)
+    foreach ($a in @(Get-ClavesAcad $Sid)) {
+        foreach ($k in @("$a\Recent File List") + @(Get-ChildItem -LiteralPath "$a\Profiles" -ErrorAction SilentlyContinue | ForEach-Object { "$($_.PSPath)\Recent File List" })) {
+            $pr = Get-ItemProperty -LiteralPath $k -ErrorAction SilentlyContinue
+            if ($pr) { foreach ($x in $pr.PSObject.Properties) { if ($x.Name -match '^File\d+$' -and "$($x.Value)".Trim()) { "$($x.Value)".Trim() } } }
+        }
+    }
+}
+# Recorre carpetas buscando archivos de ciertos tipos que siguen existiendo (rápido, en C#, con tiempo máximo)
+if (-not ('McKay.Vivas' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+namespace McKay {
+    public static class Vivas {
+        public static bool Completo;
+        public static List<string> Buscar(string[] raices, string[] exts, string[] saltear, int segundos, int maximo) {
+            HashSet<string> ext = new HashSet<string>(exts, StringComparer.OrdinalIgnoreCase);
+            HashSet<string> salta = new HashSet<string>(saltear, StringComparer.OrdinalIgnoreCase);
+            DateTime fin = DateTime.UtcNow.AddSeconds(segundos);
+            List<string> res = new List<string>();
+            Stack<string> pila = new Stack<string>();
+            for (int i = raices.Length - 1; i >= 0; i--) pila.Push(raices[i]);
+            while (pila.Count > 0 && res.Count < maximo && DateTime.UtcNow < fin) {
+                string d = pila.Pop();
+                try { foreach (string f in Directory.EnumerateFiles(d)) { string e = Path.GetExtension(f); if (e.Length > 1 && ext.Contains(e.Substring(1))) res.Add(f); } } catch { }
+                try {
+                    foreach (string s in Directory.EnumerateDirectories(d)) {
+                        try {
+                            DirectoryInfo di = new DirectoryInfo(s);
+                            if ((di.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                            if (salta.Contains(di.Name)) continue;
+                            pila.Push(s);
+                        } catch { }
+                    }
+                } catch { }
+            }
+            Completo = pila.Count == 0;
+            return res;
+        }
+    }
+}
+'@ -ErrorAction SilentlyContinue
+}
+
 # ====================================================================================
 if ($Modo -eq 'Analizar' -and -not @($Ids).Count) {
     Paso 'Preparando las preguntas' 1
@@ -145,7 +209,7 @@ if ($Modo -eq 'Analizar') {
     $elegidos = @($Ids | Where-Object { $_ -like 'disco:*' } | ForEach-Object { $_.Substring(6) })
     $discos = if (-not $elegidos.Count -or $elegidos -contains 'todos') { $todos } else { @($todos | Where-Object { $elegidos -contains $_.DeviceID.TrimEnd(':') }) }
     if ($rutasDonde.Count) { $discos = @($discos | Where-Object { $d = $_.DeviceID; @($rutasDonde | Where-Object { $_ -like "$d\*" }).Count }) }
-    $total = 3 + $discos.Count * $(if ($Ids -contains 'opc:profundo') { 2 } else { 1 })
+    $total = 5 + $discos.Count * $(if ($Ids -contains 'opc:profundo') { 2 } else { 1 })
     Log ("   Tipos: {0} · Desde: {1} · Carpetas: {2} · Discos: {3}" -f $(if ($script:Ext) { $tiposElegidos -join ', ' } else { 'todos' }), $(if ($script:Desde -gt [datetime]::MinValue) { $script:Desde.ToString('dd/MM/yyyy') } else { 'sin fecha' }), $(if ($rutasDonde) { $rutasDonde -join '; ' } else { 'todas' }), (@($discos | ForEach-Object { $_.DeviceID }) -join ' '))
     $vistos = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
 
@@ -190,7 +254,7 @@ if ($Modo -eq 'Analizar') {
                 if ((Get-Cabecera $f.FullName) -eq 'AC10') { Add-Copia $f 'Copia de respaldo de AutoCAD' 'Al recuperarla se guarda como .dwg, lista para abrir.' 'dwg' }
             }
         }
-        foreach ($c in @($temp, (Join-Path $local 'Temp')) | Select-Object -Unique) {
+        foreach ($c in @(@($temp, (Join-Path $local 'Temp')) + @(Get-CarpetasGuardadoAcad $sid) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
             foreach ($f in @(Invoke-SinCorte { Get-ChildItem -LiteralPath $c -Recurse -Force -File -Filter '*.sv$' -ErrorAction SilentlyContinue })) { Add-Copia $f 'Guardado automático de AutoCAD' 'Al recuperarlo se guarda como .dwg, listo para abrir.' 'dwg' }
         }
     }
@@ -210,6 +274,90 @@ if ($Modo -eq 'Analizar') {
     }
     Log "   Copias automáticas: $script:nCop"
 
+    # --- 2b. Lo que abrió hace poco y ya no está: Windows y AutoCAD guardan la ruta completa aunque el archivo se borre.
+    #         Sirve para saber cómo se llamaba la carpeta, y esas carpetas se suman a la búsqueda en las copias de Windows.
+    Paso 'Revisando lo que abriste hace poco' $total
+    $recientes = @{}
+    $dirRec = Join-Path $appdata 'Microsoft\Windows\Recent'
+    $sh = $null; try { $sh = New-Object -ComObject WScript.Shell } catch {}
+    if ($sh -and (Test-Path -LiteralPath $dirRec)) {
+        foreach ($lnk in @(Get-ChildItem -LiteralPath $dirRec -Filter '*.lnk' -File -Force -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 800)) {
+            $t = ''; try { $t = "$($sh.CreateShortcut($lnk.FullName).TargetPath)" } catch {}
+            if ($t -and -not $recientes.ContainsKey($t)) { $recientes[$t] = $lnk.LastWriteTime }
+        }
+    }
+    foreach ($t in @(Get-RecientesAcad $sid)) { if (-not $recientes.ContainsKey($t)) { $recientes[$t] = [datetime]::MinValue } }
+    $carpetasRecientes = New-Object System.Collections.Generic.List[string]
+    $nRecientes = 0
+    foreach ($t in @($recientes.Keys | Sort-Object { $recientes[$_] } -Descending)) {
+        if ($t -notmatch '^[A-Za-z]:\\[^\\]') { continue }
+        $extR = [IO.Path]::GetExtension($t).TrimStart('.').ToLower()
+        if (-not $extR -or $extR -in 'lnk', 'exe', 'url', 'msi', 'tmp') { continue }
+        if ($script:Ext -and $script:Ext -notcontains $extR) { continue }
+        if (-not (Test-Path -LiteralPath $t.Substring(0, 3))) { continue }    # un pendrive o disco que ahora no está conectado
+        if (Test-Path -LiteralPath $t) { continue }                          # sigue estando
+        if ($rutasDonde.Count -and -not @($rutasDonde | Where-Object { $t -like "$_\*" }).Count) { continue }
+        $carpR = Split-Path $t -Parent
+        if (-not $carpetasRecientes.Contains($carpR)) { $carpetasRecientes.Add($carpR) }
+        if ($nRecientes -ge 150) { continue }
+        $nRecientes++
+        $nomR = Split-Path $t -Leaf
+        $det = "Estaba en $carpR." + $(if ($recientes[$t] -gt [datetime]'1990-01-01') { " Lo abriste por última vez el $(Format-FechaRec $recientes[$t])." } else { '' }) + " Buscá «$nomR» en la lista para ver si se puede recuperar."
+        Add-Item -Id "info:reciente|$t" -Grupo 'Lo que abriste hace poco y ya no está' -Titulo $nomR -Detalle $det -Marcado $false -Fecha $(if ($recientes[$t] -gt [datetime]'1990-01-01') { [long]$recientes[$t].ToString('yyyyMMdd') } else { 0 })
+    }
+    Log "   Abiertos hace poco que ya no están: $nRecientes (en $($carpetasRecientes.Count) carpetas)"
+
+    # --- 2c. Copias que siguen en la PC: el mismo tipo de archivo en otras carpetas (descargas, adjuntos de Outlook,
+    #         WhatsApp, Teams, otros discos). Solo para planos, documentos y comprimidos: con fotos o música serían miles.
+    $nViv = 0
+    $extVivas = @($script:Ext | Where-Object { $_ -and (($Tipos['planos'][2] + ' ' + $Tipos['documentos'][2] + ' ' + $Tipos['comprimidos'][2]) -split ' ') -contains $_ })
+    if ($extVivas.Count) {
+        Paso 'Buscando copias que siguen en tu PC' $total
+        $perfil = Split-Path (Split-Path $appdata -Parent) -Parent
+        $raices = New-Object System.Collections.Generic.List[string]
+        if ($perfil -and (Test-Path -LiteralPath $perfil)) { $raices.Add($perfil) }
+        foreach ($d in $todos) {
+            foreach ($sub in @(Invoke-SinCorte { [IO.Directory]::GetDirectories("$($d.DeviceID)\") })) {
+                $hoja = Split-Path $sub -Leaf
+                if ($hoja -match '^(Windows|Program Files.*|ProgramData|Users|\$.*|System Volume Information|Recovery|PerfLogs|MSOCache|Config\.Msi|OneDriveTemp|FileHistory|Intel|AMD|NVIDIA|Drivers)$') { continue }
+                $raices.Add($sub)
+            }
+        }
+        $saltear = [string[]]@('node_modules', '.git', '$Recycle.Bin', 'System Volume Information', 'McKaySystem', 'WinSxS', 'Program Files', 'Program Files (x86)')
+        $vivas = @()
+        try { $vivas = @([McKay.Vivas]::Buscar([string[]]$raices.ToArray(), [string[]]$extVivas, $saltear, 45, 5000)) } catch { Log "   Copias que siguen: $($_.Exception.Message)" }
+        $infos = foreach ($v in $vivas) { if ($vistos.Contains($v)) { continue }; try { [IO.FileInfo]::new($v) } catch {} }
+        foreach ($fi in @($infos | Where-Object { $_ -and $_.Length -gt 0 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1000)) {
+            [void]$vistos.Add($fi.FullName); $nViv++
+            $lugar = switch -Regex ($fi.FullName) {
+                'WhatsApp' { ' Llegó por WhatsApp.'; break }
+                'Content\.Outlook|\\Outlook\\|\\INetCache\\' { ' Es un adjunto de correo que Windows guardó.'; break }
+                '\\(Microsoft\\Teams|MSTeams)' { ' Llegó por Teams.'; break }
+                'Telegram' { ' Llegó por Telegram.'; break }
+                '\\(Downloads|Descargas)\\' { ' Lo descargaste.'; break }
+                default { '' }
+            }
+            Add-Item -Id "copia|$($fi.FullName)|" -Grupo 'Copias que siguen en tu PC' -Titulo $fi.Name -Detalle ("Sigue en $($fi.DirectoryName). Modificado el $(Format-FechaRec $fi.LastWriteTime).$lugar Es una copia que todavía existe: se recupera entera.") -Tamano (Format-Tamano $fi.Length) -Marcado $false -Fecha ([long]$fi.LastWriteTime.ToString('yyyyMMdd'))
+        }
+        Log "   Copias que siguen en la PC: $nViv$(if (-not [McKay.Vivas]::Completo) { ' (se cortó por tiempo: no se recorrió todo)' })"
+    }
+
+    # --- 2d. La nube: lo borrado de OneDrive, Google Drive o Dropbox queda en su papelera web (el disco no la toca)
+    $perfilN = Split-Path (Split-Path $appdata -Parent) -Parent
+    $nubes = [ordered]@{}
+    if (@(Get-ChildItem -LiteralPath $perfilN -Directory -Filter 'OneDrive*' -ErrorAction SilentlyContinue).Count -or (Test-Path -LiteralPath "Registry::HKEY_USERS\$sid\Software\Microsoft\OneDrive\Accounts\Personal") -or (Test-Path -LiteralPath "Registry::HKEY_USERS\$sid\Software\Microsoft\OneDrive\Accounts\Business1")) {
+        $nubes['OneDrive'] = @('https://onedrive.com', 'Entrá con tu cuenta y abrí «Papelera de reciclaje» en el menú de la izquierda.')
+    }
+    if ((Test-Path -LiteralPath "Registry::HKEY_USERS\$sid\Software\Google\DriveFS") -or (Test-Path -LiteralPath (Join-Path $local 'Google\DriveFS'))) {
+        $nubes['Google Drive'] = @('https://drive.google.com/drive/trash', 'Se abre directamente su papelera.')
+    }
+    if ((Test-Path -LiteralPath (Join-Path $appdata 'Dropbox')) -or (Test-Path -LiteralPath (Join-Path $local 'Dropbox'))) {
+        $nubes['Dropbox'] = @('https://www.dropbox.com/deleted_files', 'Se abre directamente la lista de archivos borrados.')
+    }
+    foreach ($n in $nubes.Keys) {
+        Add-Item -Id "nube:$n" -Grupo 'Revisá también en la nube' -Titulo "Papelera de $n" -Detalle ("Si el archivo estaba en tu carpeta de $n, al borrarlo pasó a su papelera en la web. Ahí queda unos 30 días aunque el disco ya lo haya limpiado. $($nubes[$n][1])") -Url $nubes[$n][0] -Marcado $false
+    }
+
     # --- 3. Copias de Windows (puntos de restauración / versiones anteriores)
     Paso 'Buscando en las copias de Windows' $total
     $nVer = 0
@@ -223,6 +371,7 @@ if ($Modo -eq 'Analizar') {
         $link = Open-Sombra "$($sc.DeviceObject)"
         if (-not $link) { continue }
         $bases = if ($rutasDonde.Count) { @($rutasDonde | Where-Object { $_ -like "$letra\*" }) } elseif ($letra -eq $env:SystemDrive) { @($cu.Values | ForEach-Object { $_[1] } | Where-Object { $_ -like "$letra\*" }) } else { @("$letra\") }
+        $bases = @(@($bases) + @($carpetasRecientes | Where-Object { $_ -like "$letra\*" }))   # carpetas de lo que abrió hace poco
         $n = 0
         foreach ($b in ($bases | Select-Object -Unique)) {
             $rel = $b.Substring(2)
@@ -253,6 +402,7 @@ if ($Modo -eq 'Analizar') {
     foreach ($d in $todos) {
         foreach ($data in @(Invoke-SinCorte { Get-ChildItem -LiteralPath "$($d.DeviceID)\FileHistory\$usuario" -Directory -ErrorAction Stop | ForEach-Object { Join-Path $_.FullName 'Data' } | Where-Object { Test-Path -LiteralPath $_ } })) {
             $bases = if ($rutasDonde.Count) { $rutasDonde } else { @($cu.Values | ForEach-Object { $_[1] }) }
+            $bases = @(@($bases) + @($carpetasRecientes))
             foreach ($b in ($bases | Where-Object { $_ -match '^[A-Za-z]:\\' } | Select-Object -Unique)) {
                 $enCopia = Join-Path $data ($b.Substring(0, 1) + $b.Substring(2))
                 if (-not (Test-Path -LiteralPath $enCopia)) { continue }
@@ -355,7 +505,7 @@ if ($Modo -eq 'Analizar') {
             Add-Item -Id "info:ssd$l" -Grupo 'Para tener en cuenta' -Titulo "El disco $($d.DeviceID) es SSD" -Detalle 'En los discos SSD, Windows le avisa al disco cuando borrás algo y el disco lo limpia enseguida. Por eso aparecen los nombres pero ya no el contenido. Lo que sí puede servir: la papelera, las copias automáticas y las copias de Windows de arriba, o una copia en OneDrive, Google Drive, un pendrive o el correo.' -Marcado $false
         }
     }
-    if ($Items.Count -eq 0) {
+    if (-not @($Items | Where-Object { $_.Id -notlike 'nube:*' }).Count) {
         Add-Item -Id 'info:nada' -Grupo 'Resultado' -Titulo 'No se encontró nada con lo que elegiste' -Detalle $(if ($profundo) { 'Probá con «No sé» en la fecha, la carpeta o el tipo, o buscá en otro disco.' } else { 'Probá la «Búsqueda a fondo» (en Opciones, tocando «Buscar otra cosa»): encuentra archivos aunque ya no quede su nombre. También podés probar con «No sé» en la fecha, la carpeta o el tipo.' }) + ' Si estaba en OneDrive, Google Drive o el correo, mirá también su papelera en la web.' -Marcado $false
     }
     Add-Item -Id 'info:como' -Grupo 'Cómo seguir' -Titulo 'Marcá lo que querés y tocá «Recuperar»' -Detalle 'Te va a pedir una carpeta para guardarlo. Lo que se rescata del disco se guarda en OTRO disco o en un pendrive: si se guarda en el mismo, puede pisar justo lo que querés recuperar. Mientras tanto, conviene no instalar ni descargar nada en ese disco.' -Marcado $false
