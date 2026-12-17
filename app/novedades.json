@@ -1,5 +1,15 @@
 ﻿[
   {
+    "Version": "3.9.1",
+    "Fecha": "2026-12-17",
+    "Cambios": [
+      "Las listas largas van mucho más rápido: con miles de resultados la app ya no se traba al abrir, ordenar o marcar.",
+      "Recuperar archivos busca en más lugares: lo que abriste hace poco y ya no está, copias del mismo archivo que siguen en tu PC (descargas, WhatsApp, correo) y las carpetas de guardado automático de AutoCAD.",
+      "Si usás OneDrive, Google Drive o Dropbox, te avisa que mires también su papelera.",
+      "Las preguntas de Recuperar archivos son más claras: hay que responder cada una (o marcar «No sé»), se elige una sola fecha y cada período dice desde qué día busca."
+    ]
+  },
+  {
     "Version": "3.9.0",
     "Fecha": "2026-12-16",
     "Cambios": [
