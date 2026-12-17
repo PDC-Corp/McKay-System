@@ -85,6 +85,21 @@ function Test-FiltroArchivo { param([string]$Nombre, [datetime]$Fecha, [long]$Ta
 function Get-Cabecera { param([string]$Ruta)
     try { $s = [IO.File]::OpenRead($Ruta); try { $b = New-Object byte[] 4; $n = $s.Read($b, 0, 4); [Text.Encoding]::ASCII.GetString($b, 0, $n) } finally { $s.Dispose() } } catch { '' }
 }
+# ¿El archivo es de verdad de ese tipo? (por cómo empieza). Evita listar archivos de programas que solo comparten la extensión
+$FirmasVivas = @{
+    dwg = @('AC10'); pdf = @('%PDF'); docx = @('PK'); xlsx = @('PK'); pptx = @('PK'); docm = @('PK'); xlsm = @('PK'); odt = @('PK'); ods = @('PK'); odp = @('PK'); zip = @('PK'); skp = @('PK', 'ÿþÿ')
+    dwfx = @('PK'); doc = @('ÐÏ'); xls = @('ÐÏ'); ppt = @('ÐÏ'); pub = @('ÐÏ'); rvt = @('ÐÏ'); rfa = @('ÐÏ'); max = @('ÐÏ'); rar = @('Rar!'); '7z' = @("7z")
+    stp = @('ISO-10303-21'); step = @('ISO-10303-21'); ifc = @('ISO-10303-21'); rtf = @('{\rtf')
+}
+function Test-FirmaViva { param([string]$Ruta, [string]$Ext)
+    if (-not $FirmasVivas.ContainsKey($Ext)) { return $true }
+    try {
+        $s = [IO.File]::OpenRead($Ruta)
+        try { $b = New-Object byte[] 12; $n = $s.Read($b, 0, 12); $cab = [Text.Encoding]::GetEncoding(28591).GetString($b, 0, $n) } finally { $s.Dispose() }
+    } catch { return $false }
+    foreach ($f in $FirmasVivas[$Ext]) { if ($cab.StartsWith($f)) { return $true } }
+    $false
+}
 function Format-FechaRec { param([datetime]$F) if ($F -gt [datetime]'1990-01-01') { $F.ToString('dd/MM/yyyy') } else { '' } }
 
 # Configuración de AutoCAD de la persona (HKEY_USERS con su SID: con permisos de otra cuenta, HKCU sería de esa cuenta)
@@ -327,7 +342,7 @@ if ($Modo -eq 'Analizar') {
         $vivas = @()
         try { $vivas = @([McKay.Vivas]::Buscar([string[]]$raices.ToArray(), [string[]]$extVivas, $saltear, 45, 5000)) } catch { Log "   Copias que siguen: $($_.Exception.Message)" }
         $infos = foreach ($v in $vivas) { if ($vistos.Contains($v)) { continue }; try { [IO.FileInfo]::new($v) } catch {} }
-        foreach ($fi in @($infos | Where-Object { $_ -and $_.Length -gt 0 } | Sort-Object LastWriteTime -Descending | Select-Object -First 1000)) {
+        foreach ($fi in @($infos | Where-Object { $_ -and $_.Length -gt 0 } | Sort-Object LastWriteTime -Descending | Where-Object { Test-FirmaViva $_.FullName $_.Extension.TrimStart('.').ToLower() } | Select-Object -First 1000)) {
             [void]$vistos.Add($fi.FullName); $nViv++
             $lugar = switch -Regex ($fi.FullName) {
                 'WhatsApp' { ' Llegó por WhatsApp.'; break }
