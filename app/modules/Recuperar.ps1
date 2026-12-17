@@ -34,9 +34,9 @@ $Tipos = [ordered]@{
 }
 $Cuando = [ordered]@{
     hoy    = @('Hoy', 0)
-    semana = @('En la última semana', 7)
-    mes    = @('En el último mes', 31)
-    anio   = @('En el último año', 366)
+    semana = @('Últimos 7 días', 7)
+    mes    = @('Últimos 30 días', 30)
+    anio   = @('Último año', 365)
 }
 
 function Get-DiscosRecuperables {
@@ -171,8 +171,14 @@ if ($Modo -eq 'Analizar' -and -not @($Ids).Count) {
     Paso 'Preparando las preguntas' 1
     foreach ($k in $Tipos.Keys) { Add-Item -Id "tipo:$k" -Grupo '¿Qué buscás?' -Titulo $Tipos[$k][0] -Detalle $Tipos[$k][1] -Marcado $false }
     Add-Item -Id 'tipo:todo' -Grupo '¿Qué buscás?' -Titulo 'No sé / cualquier archivo' -Detalle 'Busca todo lo borrado. Después podés buscar por nombre en la lista.' -Marcado $true
-    foreach ($k in $Cuando.Keys) { Add-Item -Id "cuando:$k" -Grupo '¿Cuándo lo borraste?' -Titulo $Cuando[$k][0] -Detalle 'La fecha es aproximada: si no estás seguro, elegí «No sé».' -Marcado $false }
-    Add-Item -Id 'cuando:nose' -Grupo '¿Cuándo lo borraste?' -Titulo 'No sé' -Detalle 'Busca sin importar la fecha.' -Marcado $true
+    # Cada período dice desde qué fecha busca (siempre hasta hoy). La fecha es aproximada: Windows solo sabe con
+    # seguridad cuándo se borró algo si pasó por la papelera; si no, usa la última fecha que conoce del archivo.
+    foreach ($k in $Cuando.Keys) {
+        $desdeF = (Get-Date).Date.AddDays(-$Cuando[$k][1])
+        $det = if ($k -eq 'hoy') { 'Desde hoy a las 00:00.' } else { "Desde el $($desdeF.ToString('dd/MM/yyyy')) hasta hoy." }
+        Add-Item -Id "cuando:$k" -Grupo '¿Cuándo lo borraste?' -Titulo $Cuando[$k][0] -Detalle "$det La fecha es aproximada: Windows no siempre sabe cuándo se borró algo. Si dudás, elegí un período más largo o «No sé»." -Marcado $false
+    }
+    Add-Item -Id 'cuando:nose' -Grupo '¿Cuándo lo borraste?' -Titulo 'No sé' -Detalle 'Cualquier fecha. Es lo más seguro.' -Marcado $true
     $cu = Get-CarpetasUsuario
     foreach ($k in $cu.Keys) { Add-Item -Id "donde:$k" -Grupo '¿Dónde estaba?' -Titulo $cu[$k][0] -Detalle (@($cu[$k][1]) -join ' · ') -Marcado $false }
     Add-Item -Id 'donde:nose' -Grupo '¿Dónde estaba?' -Titulo 'No sé / en otro lado' -Detalle 'Busca en todas las carpetas (menos las de Windows y los programas).' -Marcado $true

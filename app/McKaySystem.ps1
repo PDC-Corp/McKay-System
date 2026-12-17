@@ -977,8 +977,10 @@ function Update-Seleccion {
         $resp = @($marc | Where-Object { $_.Id -like 'tipo:*' -and $_.Id -ne 'tipo:todo' })
         $txtModResLbl.Text = Tr ('Vas a buscar')
         $txtModResNum.Text = Tr $(if (-not $resp.Count) { 'De todo' } elseif ($resp.Count -eq 1) { ($resp[0].Titulo -split ' ')[0] } else { "$($resp.Count) tipos" })
+        $faltanRec = Get-RecFaltan
         $txtModResSub.Text = Tr $(if (-not @($marc | Where-Object { $_.Id -like 'disco:*' }).Count) { 'Elegí al menos un disco.' } else { Get-EstimacionRecuperar @($marc | ForEach-Object { $_.Id }) })
-        $btnModAplicar.IsEnabled = [bool]@($marc | Where-Object { $_.Id -like 'disco:*' }).Count
+        if ($faltanRec.Count) { $txtModSel.Text = (Tr 'Falta elegir:') + ' ' + (@($faltanRec | ForEach-Object { Tr $_ }) -join ' · ') }
+        $btnModAplicar.IsEnabled = $true
         $txtModAplicar.Text = Tr ('Buscar')
     } elseif ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Espacio') {
         $txtModResLbl.Text = Tr ('Elegidos'); $txtModResNum.Text = Tr ("$n"); $txtModResSub.Text = Tr ('Un disco entero tarda de 1 a 5 minutos.')
@@ -1514,6 +1516,17 @@ $btnModAplicar.Add_Click({
         Show-Dialogo -Titulo 'Primero hay que analizar de nuevo' -Texto "$porque, y desde entonces la PC pudo cambiar. Para no tocar nada en base a información vieja, se vuelve a analizar y después elegís de nuevo." -Si 'Analizar de nuevo' -No 'Cancelar' -Icono 'E72C' -Tono 'Ambar' -AlAceptar { [void]$script:Guardado.Remove($script:ModActual); Start-Modulo 'Analizar' }
         return
     }
+    if ($script:ModFase -eq 'Elegir' -and $script:ModActual -eq 'Recuperar') {
+        $faltanRec = Get-RecFaltan
+        if ($faltanRec.Count) {
+            # Lleva la lista a la primera pregunta sin responder
+            $prim = @($script:ModItems | Where-Object { "$($_.GrupoEs)" -eq $faltanRec[0] -or "$($_.Grupo)" -eq $faltanRec[0] })[0]
+            if ($prim) { try { $lstMod.ScrollIntoView($prim) } catch {} }
+            $cual = (@($faltanRec | ForEach-Object { "«$(Tr $_)»" }) -join ', ')
+            Show-Dialogo -Titulo 'Falta responder una pregunta' -Texto "Elegí una opción en $cual. Si no estás seguro, marcá «No sé»." -Si 'Entendido' -No '' -Icono 'E946' -Tono 'Ambar'
+            return
+        }
+    }
     if ($script:ModFase -eq 'Elegir') {
         $ele = @($script:ModItems | Where-Object { $_.Marcado } | ForEach-Object { $_.Id })
         if ($ele.Count -and $script:ModActual -eq 'Recuperar') { $ele += @(Get-ContextoRecuperar) }
@@ -1564,6 +1577,20 @@ function Get-EstimacionRecuperar { param([string[]]$Ids)
     "Con la búsqueda a fondo puede tardar $txt. Podés seguir usando la PC y cancelarla cuando quieras."
 }
 # Recuperar archivos: en cada pregunta, «No sé» y las opciones concretas no van juntas
+# Recuperar archivos: qué preguntas quedaron sin responder (cada una necesita al menos una opción, aunque sea «No sé»)
+function Get-RecFaltan {
+    $faltan = New-Object System.Collections.Generic.List[string]
+    foreach ($pre in 'tipo', 'cuando', 'donde', 'disco') {
+        $hay = $false; $grupo = ''
+        foreach ($o in $script:ModItems) {
+            if (-not "$($o.Id)".StartsWith("$($pre):")) { continue }
+            if (-not $grupo) { $grupo = if ($o.GrupoEs) { "$($o.GrupoEs)" } else { "$($o.Grupo)" } }
+            if ($o.Marcado) { $hay = $true; break }
+        }
+        if ($grupo -and -not $hay) { $faltan.Add($grupo) }
+    }
+    , $faltan.ToArray()
+}
 function Set-RecExclusivo { param($It)
     if (-not $It -or -not $It.Marcado) { return }
     $nose = "$($It.Id)" -match ':(todo|nose|todos)$'
@@ -1571,7 +1598,8 @@ function Set-RecExclusivo { param($It)
     foreach ($o in $script:ModItems) {
         if ($o -eq $It -or $o.Grupo -ne $It.Grupo -or "$($o.Id)" -like 'opc:*') { continue }
         $oNose = "$($o.Id)" -match ':(todo|nose|todos)$'
-        if ($nose -or $oNose) { $o.Marcado = $false }
+        # «¿Cuándo lo borraste?» se responde con una sola opción (los períodos se pisan entre sí)
+        if ($nose -or $oNose -or "$($It.Id)".StartsWith('cuando:')) { $o.Marcado = $false }
     }
     $script:EnLote = $false
 }

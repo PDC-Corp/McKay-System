@@ -152,9 +152,15 @@ Probar 'Recuperar archivos: preguntas y resultados' {
     $n = & $get 'tipo:todo'; $n.Marcado = $true; Set-RecExclusivo $n; Update-Seleccion
     if ((& $get 'tipo:fotos').Marcado -or (& $get 'tipo:planos').Marcado -or -not (& $get 'cuando:nose').Marcado) { & $err 'Recuperar archivos: «No sé» no desmarcó lo demás de su pregunta (o tocó otra pregunta)' }
     (& $get 'disco:C').Marcado = $false; Update-Seleccion
-    if ($btnModAplicar.IsEnabled) { & $err 'Recuperar archivos: deja buscar sin ningún disco elegido' }
+    if (@(Get-RecFaltan) -notcontains '¿En qué disco estaba?') { & $err 'Recuperar archivos: no avisa que falta elegir el disco' }
+    if ($txtModSel.Text -notlike "$(Tr 'Falta elegir:')*") { & $err "Recuperar archivos: abajo no dice qué falta elegir ('$($txtModSel.Text)')" }
     (& $get 'disco:C').Marcado = $true; Update-Seleccion
-    if (-not $btnModAplicar.IsEnabled) { & $err 'Recuperar archivos: no deja buscar con un disco elegido' }
+    if (@(Get-RecFaltan).Count -or -not $btnModAplicar.IsEnabled) { & $err "Recuperar archivos: con todo respondido igual dice que falta algo ($(@(Get-RecFaltan) -join ', '))" }
+    $c1 = & $get 'cuando:hoy'; $c1.Marcado = $true; Set-RecExclusivo $c1; Update-Seleccion
+    if ((& $get 'cuando:nose').Marcado) { & $err 'Recuperar archivos: al elegir una fecha no se desmarcó «No sé»' }
+    (& $get 'cuando:nose').Marcado = $false; Update-Seleccion
+    $c2 = & $get 'cuando:nose'; $c2.Marcado = $true; Set-RecExclusivo $c2; Update-Seleccion
+    if ((& $get 'cuando:hoy').Marcado) { & $err 'Recuperar archivos: se pueden marcar dos fechas a la vez' }
     $res = @((& $it 'rec|C|ntfs:41|Plano casa.dwg|\Users\x\Desktop' 'Borrados que se pueden recuperar' 'Plano casa.dwg'), (& $it 'papelera|C:\$Recycle.Bin\S-1\$RAB12.jpg' 'Todavía en la papelera' 'Foto.jpg'),
              (& $it 'info:no|C|ntfs:77' 'Borrados que ya no se pueden recuperar' 'Viejo.pdf' $false $true), (& $it 'info:como' 'Cómo seguir' 'Marcá lo que querés'))
     Show-Pagina 'Ficha'
